@@ -1,0 +1,25 @@
+﻿@inject UserSessionInitializer SessionInitializer
+@implements IDisposable
+
+@ChildContent
+
+@code {
+    [Parameter]
+    public RenderFragment ChildContent { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Initialiser après le premier rendu (quand le storage est disponible)
+            await SessionInitializer.InitializeAsync();
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        // Nettoyage si nécessaire
+    }
+}
+

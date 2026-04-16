@@ -1,0 +1,163 @@
+﻿@page "/Factures/FactureForm/{FactureId}"
+
+@using eHONO.Models
+@using eHONO.Services
+@using Microsoft.AspNetCore.Authorization
+@inject IFormConfigService FormConfigService
+
+@attribute [Authorize]
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject UserManager<ApplicationUser> UserManager
+@inject FactureService FactureService
+@inject NavigationManager Navigation
+
+<PageTitle>Formulaire Facture</PageTitle>
+
+@if (isLoading)
+{
+    <p>Chargement du formulaire...</p>
+}
+else if (formConfig == null)
+{
+    <p>Erreur lors du chargement de la configuration.</p>
+}
+else
+{
+    <div class="invoice-header">
+        <h2>Détails de la Facture</h2>
+        <BackButton />
+    </div>
+    <DynamicFormWithPresentation Config="@formConfig"
+                 FormDataModel="@formData"
+                 OnSubmit="@HandleSubmit"
+                 OnCancel="@HandleCancel" />
+}
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info">@message</div>
+}
+
+@code {
+    [Parameter]
+    public string? FactureId { get; set; }
+    private string CurrentUserName = string.Empty;
+    private string? IdForm = string.Empty;
+    private FormConfig? formConfig;
+    private FormData formData = new();
+    private bool isLoading = true;
+    private string? errorMessage;
+    private string? successMessage;
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        errorMessage = null;
+        await LoadFactureData();        
+
+    }
+    private async Task LoadFactureData()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            AuthenticationState? authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            ApplicationUser? currentUser = await UserManager.GetUserAsync(authState.User);
+
+            if (currentUser != null && !string.IsNullOrEmpty(FactureId))
+            {
+                CurrentUserName = currentUser.UserName ?? "";
+                // Charger la facture depuis le service
+                FactureModel? factureModel = await FactureService.GetFacture(currentUser.UserName ?? "", FactureId);
+                IdForm = factureModel?.IdForm;
+                formData.SetValue("NumeroCommande", factureModel?.NumeroCommande);
+                formData.SetValue("NumeroFacture", factureModel?.NumeroFacture ?? ""); //formModel.ReferenceFacture = factureModel.NumeroFacture;
+                formData.SetValue("DateReception", factureModel?.DateReception);
+                formData.SetValue("DateFacture", factureModel?.DateFacture); //formModel.DateFacture = factureModel.DateFacture.Value;
+                formData.SetValue("Devise", factureModel?.Devise); // formModel.Devise = factureModel.Devise;
+                formData.SetValue("MontantHTDevise", factureModel?.MontantHT); // formModel.MontantHT = factureModel.MontantHT;
+                formData.SetValue("MontantTTCDevise", factureModel?.MontantTTC); // formModel.MontantTTC = factureModel.MontantTTC
+                formData.SetValue("Statut", factureModel?.Statut);
+                //facture.NomFournisseur = doc.GetStringValue("Fournisseur");
+                //facture.CodeFournisseur = doc.GetStringValue("CodeFournisseur");
+
+                formConfig = await FormConfigService.LoadConfigWithPresentationAsync(CurrentUserName, IdForm??"");
+                formConfig.EditableFields.AddRange(factureModel?.EditableFields);
+            }
+            else
+            {
+                errorMessage = "Impossible de charger la facture. Identifiant manquant.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur lors du chargement de la facture: {ex.Message}");
+            errorMessage = $"Une erreur est survenue lors du chargement de la facture : {ex.Message}";
+            //factureModel = null;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+    // private void InitializeSampleData()
+    // {
+    //     // Données en lecture seule (seront affichées mais non modifiables)
+    //     formData.SetValue("ReferenceCACX3", "CAC-2025-001");
+    //     formData.SetValue("creation_date", DateTime.Now.AddDays(-5));
+    //     formData.SetValue("created_by", "Jean Dupont");
+    //     formData.SetValue("Statut", "En attente");
+    //     formData.SetValue("CodeFournisseur", "FORN-123");
+    //     formData.SetValue("DateFacture", DateTime.Now.AddDays(-3));
+    //     formData.SetValue("Devise", "EUR");
+    //     formData.SetValue("MontantHTDevise", 1250.50m);
+    //     formData.SetValue("MontantTTCDevise", 1500.60m);
+    //     formData.SetValue("ReferenceContrat", "CONT-2025-ABC");
+
+    //     // Données éditables (selon EditableFields dans le JSON)
+    //     formData.SetValue("ReferenceExterne", "");
+    //     formData.SetValue("DateReception", DateTime.Now);
+    //     formData.SetValue("Fournisseur", "");
+    // }
+
+    private async Task HandleSubmit(FormData data)
+    {
+        message = "Formulaire soumis avec succès !";
+
+        // Traiter les données
+        Console.WriteLine("Données soumises:");
+        foreach (var kvp in data.Values)
+        {
+            Console.WriteLine($"  {kvp.Key}: {kvp.Value}");
+        }
+
+        // Ici vous pouvez envoyer les données à votre API
+        // await ApiService.SaveFactureAsync(data);
+
+        StateHasChanged();
+    }
+
+    private void HandleCancel()
+    {
+        message = "Modification annulée";
+        StateHasChanged();
+    }
+}
+
+<style>
+    .alert {
+        padding: 15px;
+        margin: 20px auto;
+        max-width: 800px;
+        border-radius: 4px;
+    }
+
+    .alert-info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+    }
+</style>

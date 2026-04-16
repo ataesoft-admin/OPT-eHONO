@@ -1,0 +1,55 @@
+﻿@page "/Factures/Details/{View}/{Id}"
+@rendermode InteractiveServer
+@using eHONO.Services
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject UserManager<ApplicationUser> UserManager
+@inject FactureService FactureService
+@inject NavigationManager Navigation
+<h3>Details</h3>
+
+@code {
+    private ApplicationUser? currentUser;
+    [Parameter] 
+    public string? Id { get; set; }
+    [Parameter]
+    public string? View { get; set; }
+    private FactureModel? facture;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var userPrincipal = authState.User;
+        if (userPrincipal.Identity?.IsAuthenticated == true)
+        {
+            currentUser = await UserManager.GetUserAsync(userPrincipal);
+            Console.WriteLine($"Utilisateur connecté : {currentUser?.UserName}");
+            if (currentUser != null && !string.IsNullOrEmpty(Id))
+                facture = await FactureService.GetFacture(currentUser.UserName ?? "", Id);
+        }
+        
+    }
+
+    // void Retour() => Navigation.NavigateTo("/Factures/ListFactures/" + View);
+}
+
+@if (facture == null)
+{
+    <p>Chargement...</p>
+}
+else
+{
+    <h4>Détails de la facture</h4>
+    <dl class="row">
+        <dt class="col-sm-2">Numero de Commande:</dt>
+        <dd class="col-sm-10">@facture.NumeroCommande</dd>
+        <dt class="col-sm-2">ReferenceFacture</dt>
+        <dd class="col-sm-10">@facture.NumeroFacture</dd>
+        <dt class="col-sm-2">DateFacture</dt>
+        <dd class="col-sm-10">@facture.DateFacture?.ToString("dd/MM/yyyy")</dd>
+    </dl>
+    <BackButton />
+}

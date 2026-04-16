@@ -1,0 +1,476 @@
+﻿@typeparam TItem where TItem : class
+@using System.Reflection
+@using System.Linq.Expressions
+@using eHONO.Components.Grid
+
+<div class="container-fluid p-4">
+    @if (!string.IsNullOrEmpty(Title))
+    {
+        <h2 class="mb-4">@Title</h2>
+    }
+
+    <!-- Recherche globale -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" />
+                    </svg>
+                </span>
+                <input type="text" class="form-control" placeholder="Recherche globale..." 
+                       @bind="searchTerm" @bind:event="oninput" @bind:after="ApplyFilters" />
+            </div>
+        </div>
+        <div class="col-md-8 text-end">
+            <span class="text-muted">Total: @filteredData.Count élément(s)</span>
+        </div>
+    </div>
+
+    <!-- Grille de données -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-primary">
+                <tr>
+                    @foreach (var column in Columns)
+                    {
+                        <th style="@(column.Width != null ? $"width: {column.Width};" : "")">
+                            @if (!column.IsActionColumn)
+                            {
+                                <div class="d-flex align-items-center justify-content-between">
+                                    @if (column.Sortable)
+                                    {
+                                        <span @onclick="() => SortBy(column.PropertyName)" style="cursor: pointer;">
+                                            @column.Header @GetSortIcon(column.PropertyName)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>@column.Header</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div>@column.Header</div>
+                            }
+                            @if (column.Filterable && !column.IsActionColumn)
+                            {
+                                @if (column.FilterType == ColumnFilterType.Text)
+                                {
+                                    <input type="text" class="form-control form-control-sm mt-1" 
+                                           value="@GetColumnFilter(column.PropertyName)"
+                                           @oninput="e => UpdateColumnFilter(column.PropertyName, e.Value?.ToString())"
+                                           placeholder="Filtrer..." />
+                                }
+                                else if (column.FilterType == ColumnFilterType.Number)
+                                {
+                                    <input type="number" class="form-control form-control-sm mt-1" 
+                                           value="@GetColumnFilter(column.PropertyName)"
+                                           @oninput="e => UpdateColumnFilter(column.PropertyName, e.Value?.ToString())"
+                                           placeholder="Min..." />
+                                }
+                                else if (column.FilterType == ColumnFilterType.Select && column.SelectOptions != null)
+                                {
+                                    <select class="form-select form-select-sm mt-1" 
+                                            value="@GetColumnFilter(column.PropertyName)"
+                                            @onchange="e => UpdateColumnFilter(column.PropertyName, e.Value?.ToString())">
+                                        <option value="">Tous</option>
+                                        @foreach (var option in column.SelectOptions)
+                                        {
+                                            <option value="@option">@option</option>
+                                        }
+                                    </select>
+                                }
+                                else if (column.FilterType == ColumnFilterType.Date)
+                                {
+                                    var propNameStart = column.PropertyName + "_start";
+                                    var propNameEnd = column.PropertyName + "_end";
+                                    <div class="d-flex gap-1 mt-1">
+                                        <input type="date" class="form-control form-control-sm" 
+                                               value="@GetColumnFilter(propNameStart)"
+                                               @onchange="@(e => UpdateColumnFilter(propNameStart, e.Value?.ToString()))"
+                                               title="Date début" />
+                                        <input type="date" class="form-control form-control-sm" 
+                                               value="@GetColumnFilter(propNameEnd)"
+                                               @onchange="@(e => UpdateColumnFilter(propNameEnd, e.Value?.ToString()))"
+                                               title="Date fin" />
+                                    </div>
+                                }
+                            }
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (paginatedData.Any())
+                {
+                    @foreach (var item in paginatedData)
+                    {
+                        <tr>
+                            @foreach (var column in Columns)
+                            {
+                                <td class="@column.CssClass">
+                                    @if (column.Template != null)
+                                    {
+                                        @column.Template(item)
+                                    }
+                                    else
+                                    {
+                                        @GetPropertyValue(item, column.PropertyName)
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="@Columns.Count" class="text-center text-muted py-4">
+                            Aucun résultat trouvé
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="row align-items-center mt-3">
+        <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+                <label class="mb-0">Lignes par page:</label>
+                <select class="form-select form-select-sm" style="width: auto;" 
+                        @bind="pageSize" @bind:after="OnPageSizeChanged">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+                <span class="text-muted ms-3">
+                    @GetPaginationInfo()
+                </span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <nav aria-label="Pagination">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="FirstPage">
+                            <i class="bi bi-chevron-double-left"></i>
+                        </button>
+                    </li>
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="PreviousPage">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                    </li>
+                    @foreach (var npage in GetPageNumbers())
+                    {
+                        <li class="page-item @(currentPage == npage ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(npage)">
+                                @npage
+                            </button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="NextPage">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </li>
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="LastPage">
+                            <i class="bi bi-chevron-double-right"></i>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table th {
+        vertical-align: top;
+    }
+    
+    .table th span {
+        user-select: none;
+    }
+    
+    .table th span:hover {
+        text-decoration: underline;
+    }
+</style>
+
+@code {
+    [Parameter] public List<TItem> Data { get; set; } = new();
+    [Parameter] public List<GridColumn<TItem>> Columns { get; set; } = new();
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public int InitialPageSize { get; set; } = 10;
+
+    private List<TItem> filteredData = new();
+    private List<TItem> paginatedData = new();
+    private Dictionary<string, string> columnFilters = new();
+
+    private string searchTerm = "";
+    private string sortColumn = "";
+    private bool sortAscending = true;
+
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages => filteredData.Count > 0 ? (int)Math.Ceiling((double)filteredData.Count / pageSize) : 1;
+
+    protected override void OnInitialized()
+    {
+        pageSize = InitialPageSize;
+        if (Columns.Any())
+        {
+            sortColumn = Columns.First().PropertyName;
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        ApplyFilters();
+    }
+
+    private void ApplyFilters()
+    {
+        filteredData = Data.ToList();
+
+        // Recherche globale
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var search = searchTerm.ToLower();
+            filteredData = filteredData.Where(item =>
+            {
+                foreach (var column in Columns)
+                {
+                    var value = GetPropertyValue(item, column.PropertyName);
+                    if (value?.ToString()?.ToLower().Contains(search) == true)
+                        return true;
+                }
+                return false;
+            }).ToList();
+        }
+
+        // Filtres par colonne
+        foreach (var filter in columnFilters.Where(f => !string.IsNullOrWhiteSpace(f.Value)))
+        {
+            var column = Columns.FirstOrDefault(c => c.PropertyName == filter.Key || 
+                                                      filter.Key.StartsWith(c.PropertyName + "_"));
+            if (column != null)
+            {
+                // Gestion des filtres de date (plage)
+                if (column.FilterType == ColumnFilterType.Date)
+                {
+                    var startKey = column.PropertyName + "_start";
+                    var endKey = column.PropertyName + "_end";
+                    
+                    DateTime? startDate = null;
+                    DateTime? endDate = null;
+
+                    if (columnFilters.TryGetValue(startKey, out var startStr) && 
+                        DateTime.TryParse(startStr, out var start))
+                    {
+                        startDate = start;
+                    }
+
+                    if (columnFilters.TryGetValue(endKey, out var endStr) && 
+                        DateTime.TryParse(endStr, out var end))
+                    {
+                        endDate = end.AddDays(1).AddSeconds(-1); // Inclure toute la journée
+                    }
+
+                    if (startDate.HasValue || endDate.HasValue)
+                    {
+                        filteredData = filteredData.Where(item =>
+                        {
+                            var value = GetPropertyValue(item, column.PropertyName);
+                            if (value == null) return false;
+
+                            DateTime itemDate;
+                            if (value is DateTime dt)
+                                itemDate = dt;
+                            else if (value is DateOnly dateOnly)
+                                itemDate = dateOnly.ToDateTime(TimeOnly.MinValue);
+                            else if (!DateTime.TryParse(value.ToString(), out itemDate))
+                                return false;
+
+                            if (startDate.HasValue && itemDate < startDate.Value)
+                                return false;
+                            if (endDate.HasValue && itemDate > endDate.Value)
+                                return false;
+
+                            return true;
+                        }).ToList();
+                    }
+                    continue;
+                }
+
+                filteredData = filteredData.Where(item =>
+                {
+                    var value = GetPropertyValue(item, column.PropertyName);
+                    if (value == null) return false;
+
+                    if (column.FilterType == ColumnFilterType.Number)
+                    {
+                        if (decimal.TryParse(filter.Value, out var filterNum) && 
+                            decimal.TryParse(value.ToString(), out var itemNum))
+                        {
+                            return itemNum >= filterNum;
+                        }
+                    }
+                    else if (column.FilterType == ColumnFilterType.Select)
+                    {
+                        return value.ToString() == filter.Value;
+                    }
+                    else
+                    {
+                        return value.ToString()?.Contains(filter.Value, StringComparison.OrdinalIgnoreCase) == true;
+                    }
+                    return false;
+                }).ToList();
+            }
+        }
+
+        // Tri
+        ApplySort();
+
+        // Reset à la page 1 après filtrage
+        currentPage = 1;
+        UpdatePagination();
+    }
+
+    private void ApplySort()
+    {
+        if (string.IsNullOrEmpty(sortColumn)) return;
+
+        var column = Columns.FirstOrDefault(c => c.PropertyName == sortColumn);
+        if (column == null || column.IsActionColumn) return;
+
+        var property = typeof(TItem).GetProperty(sortColumn);
+        if (property == null) return;
+
+        filteredData = sortAscending
+            ? filteredData.OrderBy(x => property.GetValue(x)).ToList()
+            : filteredData.OrderByDescending(x => property.GetValue(x)).ToList();
+    }
+
+    private void SortBy(string column)
+    {
+        var gridColumn = Columns.FirstOrDefault(c => c.PropertyName == column);
+        if (gridColumn == null || gridColumn.IsActionColumn || !gridColumn.Sortable) return;
+
+        if (sortColumn == column)
+        {
+            sortAscending = !sortAscending;
+        }
+        else
+        {
+            sortColumn = column;
+            sortAscending = true;
+        }
+        ApplyFilters();
+    }
+
+    private string GetSortIcon(string column)
+    {
+        if (sortColumn != column) return "↕";
+        return sortAscending ? "↑" : "↓";
+    }
+
+    private string GetColumnFilter(string propertyName)
+    {
+        return columnFilters.TryGetValue(propertyName, out var value) ? value : "";
+    }
+
+    private void UpdateColumnFilter(string propertyName, string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            columnFilters.Remove(propertyName);
+        else
+            columnFilters[propertyName] = value;
+        
+        ApplyFilters();
+    }
+
+    private object? GetPropertyValue(TItem item, string propertyName)
+    {
+        var property = typeof(TItem).GetProperty(propertyName);
+        return property?.GetValue(item);
+    }
+
+    private void UpdatePagination()
+    {
+        var skip = (currentPage - 1) * pageSize;
+        paginatedData = filteredData.Skip(skip).Take(pageSize).ToList();
+    }
+
+    private void OnPageSizeChanged()
+    {
+        currentPage = 1;
+        UpdatePagination();
+    }
+
+    private void FirstPage()
+    {
+        currentPage = 1;
+        UpdatePagination();
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            UpdatePagination();
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            UpdatePagination();
+        }
+    }
+
+    private void LastPage()
+    {
+        currentPage = totalPages;
+        UpdatePagination();
+    }
+
+    private void GoToPage(int page)
+    {
+        currentPage = page;
+        UpdatePagination();
+    }
+
+    private List<int> GetPageNumbers()
+    {
+        var pages = new List<int>();
+        var start = Math.Max(1, currentPage - 2);
+        var end = Math.Min(totalPages, currentPage + 2);
+
+        for (int i = start; i <= end; i++)
+        {
+            pages.Add(i);
+        }
+
+        return pages;
+    }
+
+    private string GetPaginationInfo()
+    {
+        if (filteredData.Count == 0) return "Aucun élément";
+        
+        var start = (currentPage - 1) * pageSize + 1;
+        var end = Math.Min(currentPage * pageSize, filteredData.Count);
+        return $"Affichage de {start} à {end} sur {filteredData.Count}";
+    }
+}

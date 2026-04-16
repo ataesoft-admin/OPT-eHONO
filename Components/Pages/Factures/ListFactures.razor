@@ -1,0 +1,90 @@
+﻿@page "/Factures/ListFactures/{View}"
+@rendermode InteractiveServer
+@using eHONO.Services
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject UserManager<ApplicationUser> UserManager
+@inject IServiceProvider ServiceProvider
+@inject FactureService FactureService
+<div class="deposer-header">
+    <BackButton />
+    <h3>ListFactures</h3>
+</div>
+
+
+@if (factures == null || !factures.Any())
+{
+    <p>Aucune facture.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                @* <th>IdDoc</th> *@
+                <th>N° CAC</th>
+                <th>N° Facture</th>
+                <th>Date Facture</th>
+                <th style ="text-align:right;padding-right: 10px;">Montant (HT)</th>
+                <th style="text-align:right;padding-right: 10px;">Montant (TTC)</th>
+                <th>Devise</th>
+                <th>Date réception</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var f in factures)
+            {
+                <tr>
+                    @* <td>@f.IdDoc</td> *@
+                    <td>@f.NumeroCommande</td>
+                    <td>@f.NumeroFacture</td>
+                    <td>@f.DateFacture?.ToString("dd/MM/yyyy")</td>
+                    <td style="text-align:right;padding-right: 10px;">@f.MontantHT.ToString("N2")</td>
+                    <td>@f.Devise</td>
+                    <td>@f.DateReception?.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        <a class="btn btn-info" href="/Factures/Details/@View/@f.IdDoc">Détails</a>
+                        @* <a class="btn btn-warning" href="/edit/@f.IdDoc">Modifier</a> *@
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    //private ApplicationUser? currentUser;
+    private List<FactureModel> factures = new();
+    private bool isLoading = true;
+    [Parameter]
+    public string? View { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        AuthenticationState? authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        ApplicationUser? currentUser = await UserManager.GetUserAsync(authState.User);
+
+        if (currentUser != null)
+        {
+
+            factures = await FactureService.GetAllFactures(currentUser.UserName ?? "", View ?? "");
+        }
+        // if (userPrincipal.Identity?.IsAuthenticated == true)
+        // {
+        //     currentUser = await UserManager.GetUserAsync(userPrincipal);
+        //     Console.WriteLine($"Utilisateur connecté : {currentUser?.UserName}");
+        //     if(currentUser!=null)
+        //         factures = await FactureService.GetAllFactures(currentUser.UserName, View);
+        // }
+        // else
+        // {
+            
+        // }
+        isLoading = false;
+    }
+}

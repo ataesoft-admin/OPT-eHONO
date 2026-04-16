@@ -1,0 +1,662 @@
+@page "/Factures/EditFacture/{FactureId}"
+@rendermode InteractiveServer
+@using ApsExternPortal.ApsWeb
+@using eHONO.Services
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Authorization
+@using System.ComponentModel.DataAnnotations
+@attribute [Authorize]
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject UserManager<ApplicationUser> UserManager
+@inject FactureService FactureService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Dépôt de Facture</PageTitle>
+
+<div class="container">
+    @if (isLoading)
+    {
+        <div class="loading">Chargement en cours...</div>
+    }
+    else if (factureModel == null)
+    {
+        <div class="error">Facture introuvable</div>
+    }
+    else
+    {
+        <EditForm Model="@formModel" OnValidSubmit="@HandleSubmit" class="invoice-form">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <div class="invoice-details">
+                <div class="detail-section">
+                    <h3>Référence</h3>
+                    <div class="detail-group">
+                        <label class="detail-label">Type de référence :</label>
+                        <div class="detail-value">
+                            @if (!string.IsNullOrEmpty(factureModel.NumeroCommande))
+                            {
+                                @if (factureModel.NumeroCommande.StartsWith("CAC"))
+                                {
+                                    <span class="badge badge-primary">Bon de commande</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-info">Contrat</span>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    <div class="detail-group">
+                        <label class="detail-label">Numéro de référence :</label>
+                        <div class="detail-value">
+                            @factureModel.NumeroCommande</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="invoiceNumber">N° de la facture * :</label>
+                <InputText id="invoiceNumber" @bind-Value="formModel.ReferenceFacture" disabled="@(!factureModel.EditableFields.Contains("ReferenceFacture"))" class="form-input" />
+                <ValidationMessage For="@(() => formModel.ReferenceFacture)" />
+            </div>
+
+            <div class="form-group">
+                <label for="invoiceDate">Date de la facture * :</label>
+                <InputDate id="invoiceDate" @bind-Value="formModel.DateFacture" disabled="@(!factureModel.EditableFields.Contains("DateFacture"))" class="form-input" />
+                <ValidationMessage For="@(() => formModel.DateFacture)" />
+            </div>
+
+            <div class="form-group">
+                <label for="currency">Devise * :</label>
+                <InputSelect id="currency" @bind-Value="formModel.Devise" disabled="@(!factureModel.EditableFields.Contains("Devise"))" class="form-select">
+                    <option value="">Sélectionner</option>
+                    <option value="XPF">XPF</option>
+                    <option value="EUR">EUR</option>
+                    <option value="USD">USD</option>
+                    <option value="AUD">AUD</option>
+                    <option value="NZD">NZD</option>
+                    <option value="CHF">CHF</option>
+                    <option value="FJD">FJD</option>
+                    <option value="JPY">JPY</option>
+                </InputSelect>
+                <ValidationMessage For="@(() => formModel.Devise)" />
+            </div>
+
+            <div class="form-group">
+                <label for="amountHT">Montant HT * :</label>
+                <InputNumber id="amountHT" @bind-Value="formModel.MontantHT" disabled="@(!factureModel.EditableFields.Contains("MontantHT"))" class="form-input" />
+                <ValidationMessage For="@(() => formModel.MontantHT)" />
+            </div>
+
+            <div class="form-group">
+                <label for="amountTTC">Montant TTC * :</label>
+                <InputNumber id="amountTTC" @bind-Value="formModel.MontantTTC" disabled="@(!factureModel.EditableFields.Contains("MontantTTC"))" class="form-input" />
+                <ValidationMessage For="@(() => formModel.MontantTTC)" />
+            </div>
+
+            <div class="form-group">
+                <label for="invoiceFile">Joindre la facture * :</label>
+                <div class="file-upload-zone" @onclick="OpenInvoiceFileDialog">
+                    @if (invoiceFile != null)
+                    {
+                        <div class="file-selected">
+                            <span>📄 @invoiceFile.Name (@FormatFileSize(invoiceFile.Size))</span>
+                            <button type="button" @onclick:stopPropagation="true" @onclick="RemoveInvoiceFile" class="remove-file-btn">✕</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <span>Cliquer pour sélectionner un fichier</span>
+                    }
+                </div>
+                <InputFile @ref="invoiceFileInput" id="invoiceFileInput" OnChange="@HandleInvoiceFileSelected" class="file-input" accept=".pdf,.jpg,.jpeg,.png" />
+                @if (showInvoiceFileError)
+                {
+                    <div class="validation-message">Le fichier de facture est requis</div>
+                }
+            </div>
+
+            <div class="form-group">
+                <label for="additionalDocs">Documents complémentaires :</label>
+                <div class="file-upload-zone" @onclick="OpenAdditionalFilesDialog">
+                    @if (additionalFiles.Any())
+                    {
+                        <div class="files-list">
+                            @foreach (var file in additionalFiles)
+                            {
+                                <div class="file-selected">
+                                    <span>📄 @file.Name (@FormatFileSize(file.Size))</span>
+                                    <button type="button" @onclick:stopPropagation="true" @onclick="() => RemoveAdditionalFile(file)" class="remove-file-btn">✕</button>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <span>Cliquer pour sélectionner des fichiers</span>
+                    }
+                </div>
+                <InputFile @ref="additionalFilesInput" id="additionalFilesInput" OnChange="@HandleAdditionalFilesSelected" class="file-input" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" />
+            </div>
+
+            <div class="submit-section">
+                <button type="submit" class="btn-submit" disabled="@isSubmitting">
+                    @if (isSubmitting)
+                    {
+                        <span>Enregistrement en cours...</span>
+                    }
+                    else
+                    {
+                        <span>Enregistrer le dépôt de la facture</span>
+                    }
+                </button>
+            </div>
+        </EditForm>
+    }
+</div>
+
+<style>
+    .container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 30px;
+        background: linear-gradient(to bottom, #d4e4f0 0%, #e8f0f7 100%);
+        border-radius: 8px;
+    }
+
+    .invoice-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-label {
+        font-size: 14px;
+        color: #4a5568;
+        font-weight: 500;
+    }
+
+    label {
+        font-size: 14px;
+        color: #4a5568;
+        font-weight: 500;
+    }
+
+    .radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .radio-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: white;
+        padding: 12px;
+        border-radius: 4px;
+    }
+
+        .radio-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .radio-item label {
+            flex: 1;
+            margin: 0;
+        }
+
+    .inline-select {
+        flex: 1;
+        padding: 8px 10px;
+        border: 1px solid #cbd5e0;
+        border-radius: 4px;
+        font-size: 13px;
+        background: white;
+    }
+
+        .inline-select:disabled {
+            background: #f7fafc;
+            color: #a0aec0;
+            cursor: not-allowed;
+        }
+
+    .help-link {
+        font-size: 13px;
+        color: #5a67d8;
+        text-decoration: none;
+        font-style: italic;
+    }
+
+        .help-link:hover {
+            text-decoration: underline;
+        }
+
+    .form-input,
+    .form-select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e0;
+        border-radius: 4px;
+        font-size: 14px;
+        background: white;
+    }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #5a67d8;
+            box-shadow: 0 0 0 3px rgba(90, 103, 216, 0.1);
+        }
+
+    .file-input {
+        display: none;
+    }
+
+    .file-upload-zone {
+        background: white;
+        border: 2px solid #cbd5e0;
+        border-radius: 4px;
+        padding: 30px;
+        text-align: center;
+        color: #718096;
+        font-size: 13px;
+        font-style: italic;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .file-upload-zone:hover {
+            border-color: #5a67d8;
+            background: #f7fafc;
+        }
+
+    .file-selected {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 12px;
+        background: #e6f2ff;
+        border-radius: 4px;
+        margin-bottom: 8px;
+        font-style: normal;
+        color: #2d3748;
+    }
+
+        .file-selected:last-child {
+            margin-bottom: 0;
+        }
+
+    .files-list {
+        width: 100%;
+    }
+
+    .remove-file-btn {
+        background: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 12px;
+        line-height: 1;
+        padding: 0;
+        flex-shrink: 0;
+    }
+
+        .remove-file-btn:hover {
+            background: #dc2626;
+        }
+
+    .submit-section {
+        margin-top: 10px;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 14px 24px;
+        background: #5a67d8;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+        .btn-submit:hover {
+            background: #4c51bf;
+        }
+
+        .btn-submit:active {
+            background: #434190;
+        }
+
+        .btn-submit:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+    .validation-message {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+</style>
+
+@code {
+    [Parameter]
+    public string? FactureId { get; set; }
+    private FormModel formModel = new();
+    private FactureModel? factureModel;
+    private string CurrentUserName = string.Empty;
+    private IBrowserFile? invoiceFile;
+    private List<IBrowserFile> additionalFiles = new();
+    private List<ApsFileToField> uploadFiles = new();
+    private List<ApsKeyValue> bonCommandeList = new();
+    private List<ApsKeyValue> contratList = new();
+    private InputFile? invoiceFileInput;
+    private InputFile? additionalFilesInput;
+    private bool showInvoiceFileError = false;
+    private bool isProcessingFiles = false;
+    private bool isSubmitting = false;
+    private bool isLoading = true;
+    private string? errorMessage;
+    private string? successMessage;
+
+    public class FormModel
+    {
+        [Required(ErrorMessage = "Le numéro de facture est requis")]
+        public string ReferenceFacture { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "La date de facture est requise")]
+        public DateTime DateFacture { get; set; } = DateTime.Today;
+
+        [Required(ErrorMessage = "La devise est requise")]
+        public string Devise { get; set; } = "XPF";
+
+        [Required(ErrorMessage = "Le montant HT est requis")]
+        [Range(0.01, double.MaxValue, ErrorMessage = "Le montant HT doit être supérieur à 0")]
+        public double MontantHT { get; set; }
+
+        [Required(ErrorMessage = "Le montant TTC est requis")]
+        [Range(0.01, double.MaxValue, ErrorMessage = "Le montant TTC doit être supérieur à 0")]
+        public double MontantTTC { get; set; }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        errorMessage = null;
+        await LoadFactureData();
+    }
+    private async Task LoadFactureData()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            AuthenticationState? authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            ApplicationUser? currentUser = await UserManager.GetUserAsync(authState.User);
+
+            if (currentUser != null && !string.IsNullOrEmpty(FactureId))
+            {
+                CurrentUserName = currentUser.UserName ?? "";
+                // Charger la facture depuis le service
+                factureModel = await FactureService.GetFacture(currentUser.UserName ?? "", FactureId);
+
+                formModel.ReferenceFacture = factureModel.NumeroFacture;
+                formModel.DateFacture = factureModel.DateFacture.Value;
+                formModel.Devise = factureModel.Devise;
+                formModel.MontantHT = factureModel.MontantHT;
+                formModel.MontantTTC = factureModel.MontantTTC;
+
+ 
+            }
+            else
+            {
+                errorMessage = "Impossible de charger la facture. Identifiant manquant.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur lors du chargement de la facture: {ex.Message}");
+            errorMessage = $"Une erreur est survenue lors du chargement de la facture : {ex.Message}";
+            factureModel = null;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+    private async Task HandleInvoiceFileSelected(InputFileChangeEventArgs e)
+    {
+        invoiceFile = e.File;
+        showInvoiceFileError = false;
+        StateHasChanged();
+
+        try
+        {
+            var bytes = await GetFileBytes(invoiceFile);
+            ApsFileToField fileData = new ApsFileToField
+            {
+                KeyFileName = e.File.Name,
+                FieldName = "FactureFichier",
+                FileName = Path.GetFileName(e.File.Name),
+                FileContent = bytes
+            };
+
+            uploadFiles.RemoveAll(f => f.FieldName == "FactureFichier");
+            uploadFiles.Add(fileData);
+            Console.WriteLine($"Fichier de facture chargé: {invoiceFile.Name} ({FormatFileSize(bytes.Length)})");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur lors du chargement du fichier: {ex.Message}");
+            invoiceFile = null;
+            showInvoiceFileError = true;
+        }
+        finally
+        {
+            isProcessingFiles = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleAdditionalFilesSelected(InputFileChangeEventArgs e)
+    {
+        isProcessingFiles = true;
+        StateHasChanged();
+
+        try
+        {
+            var newFiles = e.GetMultipleFiles().ToList();
+
+            foreach (var file in newFiles)
+            {
+                if (!uploadFiles.Any(f => f.FileName == file.Name && f.FileContent.Length == file.Size))
+                {
+                    try
+                    {
+                        var bytes = await GetFileBytes(file);
+                        ApsFileToField fileData = new ApsFileToField
+                        {
+                            KeyFileName = file.Name,
+                            FieldName = "JustificatifsFichiers",
+                            FileName = Path.GetFileName(file.Name),
+                            FileContent = bytes
+                        };
+                        uploadFiles.Add(fileData);
+                        additionalFiles.Add(file);
+
+                        Console.WriteLine($"Fichier supplémentaire chargé: {file.Name} ({FormatFileSize(bytes.Length)})");
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Erreur lors du chargement de {file.Name}: {ex.Message}");
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur lors du traitement des fichiers: {ex.Message}");
+        }
+        finally
+        {
+            isProcessingFiles = false;
+            StateHasChanged();
+        }
+    }
+
+    private void RemoveInvoiceFile()
+    {
+        invoiceFile = null;
+        uploadFiles.RemoveAll(f => f.FieldName == "FactureFichier");
+        StateHasChanged();
+    }
+
+    private void RemoveAdditionalFile(IBrowserFile file)
+    {
+        additionalFiles.Remove(file);
+        uploadFiles.RemoveAll(f => f.FileName == file.Name && f.FileContent.Length == file.Size);
+        StateHasChanged();
+    }
+
+    private string FormatFileSize(long bytes)
+    {
+        string[] sizes = { "B", "KB", "MB", "GB" };
+        double len = bytes;
+        int order = 0;
+        while (len >= 1024 && order < sizes.Length - 1)
+        {
+            order++;
+            len = len / 1024;
+        }
+        return $"{len:0.##} {sizes[order]}";
+    }
+
+    private async Task OpenInvoiceFileDialog()
+    {
+        await JSRuntime.InvokeVoidAsync("eval", "document.getElementById('invoiceFileInput').click()");
+    }
+
+    private async Task OpenAdditionalFilesDialog()
+    {
+        await JSRuntime.InvokeVoidAsync("eval", "document.getElementById('additionalFilesInput').click()");
+    }
+
+    private async Task<byte[]> GetFileBytes(IBrowserFile file)
+    {
+        const long maxFileSize = 10 * 1024 * 1024;
+
+        try
+        {
+            using var stream = file.OpenReadStream(maxFileSize);
+            using var memoryStream = new MemoryStream();
+            await stream.CopyToAsync(memoryStream);
+            return memoryStream.ToArray();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur lors de la lecture du fichier {file.Name}: {ex.Message}");
+            throw;
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        // Empêcher les soumissions multiples
+        if (isSubmitting)
+            return;
+
+        if (invoiceFile == null)
+        {
+            showInvoiceFileError = true;
+            StateHasChanged();
+            return;
+        }
+
+        showInvoiceFileError = false;
+        isSubmitting = true; // Désactiver le bouton
+        StateHasChanged();
+
+        try
+        {
+            // var invoiceModel = new FactureModel
+            // {
+            //     NumeroFacture = formModel.ReferenceFacture,
+            //     DateFacture = formModel.DateFacture,
+            //     Devise = formModel.Devise,
+            //     MontantHT = formModel.MontantHT,
+            //     MontantTTC = formModel.MontantTTC
+            // };
+            if (factureModel.EditableFields.Contains("NumeroFacture"))
+                factureModel.NumeroFacture = formModel.ReferenceFacture;
+
+            if (factureModel.EditableFields.Contains("DateFacture"))
+                factureModel.DateFacture = formModel.DateFacture;
+
+            if (factureModel.EditableFields.Contains("Devise"))
+                factureModel.Devise = formModel.Devise;
+
+            if (factureModel.EditableFields.Contains("MontantHT"))
+                factureModel.MontantHT = formModel.MontantHT;
+
+            if (factureModel.EditableFields.Contains("MontantTTC"))
+                factureModel.MontantTTC = formModel.MontantTTC;
+
+            Console.WriteLine($"Facture soumise: {factureModel.NumeroFacture}");
+            
+
+            Console.WriteLine($"Date: {factureModel.DateFacture:dd/MM/yyyy}");
+            Console.WriteLine($"Devise: {factureModel.Devise}");
+            Console.WriteLine($"Montant HT: {factureModel.MontantHT}");
+            Console.WriteLine($"Montant TTC: {factureModel.MontantTTC}");
+
+            foreach (var fileData in uploadFiles)
+            {
+                Console.WriteLine($"Fichier: {fileData.FileName}");
+                Console.WriteLine($"  Taille: {FormatFileSize(fileData.FileContent.Length)}");
+                Console.WriteLine($"  Bytes: {fileData.FileContent.Length} octets");
+                Console.WriteLine($"  Facture principale: {fileData.FieldName}");
+            }
+
+            factureModel.UploadFiles.AddRange(uploadFiles);
+
+            AuthenticationState? authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            ApplicationUser? currentUser = await UserManager.GetUserAsync(authState.User);
+
+            if (currentUser != null)
+            {
+                await FactureService.SaveFacture(currentUser.UserName ?? "", factureModel);
+                Navigation.NavigateTo("/");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur lors de la lecture des fichiers: {ex.Message}");
+            // Réactiver le bouton en cas d'erreur
+            isSubmitting = false;
+            StateHasChanged();
+        }
+    }
+}

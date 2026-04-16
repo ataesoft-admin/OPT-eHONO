@@ -1,0 +1,185 @@
+﻿@page "/ConnexionHelp"
+@rendermode InteractiveServer
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 1000px;
+        width: 100%;
+        padding: 40px;
+    }
+
+    .header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .info-icon {
+        width: 40px;
+        height: 40px;
+        background: #2c5aa0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .header h1 {
+        color: #333;
+        font-size: 28px;
+        font-weight: 600;
+    }
+
+    .cards-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+    }
+
+    .card {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 30px 20px;
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-color: #e0e0e0;
+        }
+
+    .card-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+    }
+
+    .card-1 .card-icon {
+        background: #1976d2;
+        color: white;
+    }
+
+    .card-2 .card-icon {
+        background: #4caf50;
+        color: white;
+    }
+
+    .card-3 .card-icon {
+        background: #ffc107;
+        color: white;
+    }
+
+    .card-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .card-1 .card-title {
+        color: #1976d2;
+    }
+
+    .card-2 .card-title {
+        color: #4caf50;
+    }
+
+    .card-3 .card-title {
+        color: #f57c00;
+    }
+
+    .card-description {
+        color: #555;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* media (max-width: 768px) {
+        .container
+
+    {
+        padding: 25px;
+    } */
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    .cards-container {
+        grid-template-columns: 1fr;
+    }
+
+    }
+</style>
+<PageTitle>Comment se connecter ?</PageTitle>
+<BackButton />
+<div class="container">
+    <div class="header">
+        <div class="info-icon">i</div>
+        <h1>Comment se connecter ?</h1>
+    </div>
+
+    <div class="cards-container">
+        <div class="card card-1">
+            <div class="card-icon">
+                🔑
+            </div>
+            <div class="card-title">1. Connexion standard</div>
+            <div class="card-description">
+                Saisissez l'adresse e-mail associée à votre compte fournisseur. Le mot de passe initial vous a été envoyé par e-mail.
+            </div>
+        </div>
+
+        <div class="card card-2">
+            <div class="card-icon">
+                ✉️
+            </div>
+            <div class="card-title">2. Pas d'adresse e-mail associée?</div>
+            <div class="card-description">
+                Contactez votre interlocuteur habituel pour mettre à jour vos informations.
+            </div>
+        </div>
+
+        <div class="card card-3">
+            <div class="card-icon">
+                🔒
+            </div>
+            <div class="card-title">3. Mot de passe oublié</div>
+            <div class="card-description">
+                Si votre adresse e-mail est référencée mais que vous avez oublié votre mot de passe, utilisez la fonctionnalité « Mot de passe oublié »
+            </div>
+        </div>
+    </div>
+</div>
+

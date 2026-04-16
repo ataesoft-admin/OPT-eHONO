@@ -1,0 +1,417 @@
+﻿@page "/Factures/DataGrid/{View}"
+@rendermode InteractiveServer
+
+<PageTitle>Grille de Données</PageTitle>
+
+<div class="container-fluid p-4">
+    <h2 class="mb-4">Gestion des Employés</h2>
+
+    <!-- Recherche globale -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control" placeholder="Recherche globale..." 
+                       @bind="searchTerm" @bind:event="oninput" @bind:after="ApplyFilters" />
+            </div>
+        </div>
+        <div class="col-md-8 text-end">
+            <span class="text-muted">Total: @filteredData.Count élément(s)</span>
+        </div>
+    </div>
+
+    <!-- Grille de données -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <!-- Colonne CAC -->
+                    <th style="width: 80px;">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span @onclick="() => SortBy(nameof(Employee.Id))" style="cursor: pointer;">
+                                ID @GetSortIcon(nameof(Employee.Id))
+                            </span>
+                        </div>
+                        <input type="text" class="form-control form-control-sm mt-1" 
+                               @bind="filterById" @bind:event="oninput" @bind:after="ApplyFilters" 
+                               placeholder="Filtrer..." />
+                    </th>
+
+                    <!-- Colonne Nom -->
+                    <th>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span @onclick="() => SortBy(nameof(Employee.Nom))" style="cursor: pointer;">
+                                Nom @GetSortIcon(nameof(Employee.Nom))
+                            </span>
+                        </div>
+                        <input type="text" class="form-control form-control-sm mt-1" 
+                               @bind="filterByNom" @bind:event="oninput" @bind:after="ApplyFilters" 
+                               placeholder="Filtrer..." />
+                    </th>
+
+                    <!-- Colonne Prénom -->
+                    <th>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span @onclick="() => SortBy(nameof(Employee.Prenom))" style="cursor: pointer;">
+                                Prénom @GetSortIcon(nameof(Employee.Prenom))
+                            </span>
+                        </div>
+                        <input type="text" class="form-control form-control-sm mt-1" 
+                               @bind="filterByPrenom" @bind:event="oninput" @bind:after="ApplyFilters" 
+                               placeholder="Filtrer..." />
+                    </th>
+
+                    <!-- Colonne Email -->
+                    <th>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span @onclick="() => SortBy(nameof(Employee.Email))" style="cursor: pointer;">
+                                Email @GetSortIcon(nameof(Employee.Email))
+                            </span>
+                        </div>
+                        <input type="text" class="form-control form-control-sm mt-1" 
+                               @bind="filterByEmail" @bind:event="oninput" @bind:after="ApplyFilters" 
+                               placeholder="Filtrer..." />
+                    </th>
+
+                    <!-- Colonne Département -->
+                    <th>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span @onclick="() => SortBy(nameof(Employee.Departement))" style="cursor: pointer;">
+                                Département @GetSortIcon(nameof(Employee.Departement))
+                            </span>
+                        </div>
+                        <select class="form-select form-select-sm mt-1" 
+                                @bind="filterByDepartement" @bind:after="ApplyFilters">
+                            <option value="">Tous</option>
+                            <option value="IT">IT</option>
+                            <option value="RH">RH</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Ventes">Ventes</option>
+                        </select>
+                    </th>
+
+                    <!-- Colonne Salaire -->
+                    <th style="width: 120px;">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span @onclick="() => SortBy(nameof(Employee.Salaire))" style="cursor: pointer;">
+                                Salaire @GetSortIcon(nameof(Employee.Salaire))
+                            </span>
+                        </div>
+                        <input type="number" class="form-control form-control-sm mt-1" 
+                               @bind="filterBySalaire" @bind:event="oninput" @bind:after="ApplyFilters" 
+                               placeholder="Min..." />
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (paginatedData.Any())
+                {
+                    @foreach (var emp in paginatedData)
+                    {
+                        <tr>
+                            <td>@emp.Id</td>
+                            <td>@emp.Nom</td>
+                            <td>@emp.Prenom</td>
+                            <td>@emp.Email</td>
+                            <td><span class="badge bg-info">@emp.Departement</span></td>
+                            <td class="text-end">@emp.Salaire.ToString("N0") €</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            Aucun résultat trouvé
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="row align-items-center mt-3">
+        <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+                <label class="mb-0">Lignes par page:</label>
+                <select class="form-select form-select-sm" style="width: auto;" 
+                        @bind="pageSize" @bind:after="OnPageSizeChanged">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+                <span class="text-muted ms-3">
+                    @GetPaginationInfo()
+                </span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <nav aria-label="Pagination">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="FirstPage">
+                            <i class="bi bi-chevron-double-left"></i>
+                        </button>
+                    </li>
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="PreviousPage">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                    </li>
+                    @foreach (var npage in GetPageNumbers())
+                    {
+                        <li class="page-item @(currentPage == npage ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(npage)">
+                                @npage
+                            </button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="NextPage">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </li>
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="LastPage">
+                            <i class="bi bi-chevron-double-right"></i>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table th {
+        vertical-align: top;
+    }
+    
+    .table th span {
+        user-select: none;
+    }
+    
+    .table th span:hover {
+        text-decoration: underline;
+    }
+</style>
+
+@code {
+    [Parameter]
+    public string? View { get; set; }
+    private List<Employee> allData = new();
+    private List<Employee> filteredData = new();
+    private List<Employee> paginatedData = new();
+
+    private string searchTerm = "";
+    private string filterById = "";
+    private string filterByNom = "";
+    private string filterByPrenom = "";
+    private string filterByEmail = "";
+    private string filterByDepartement = "";
+    private decimal? filterBySalaire;
+
+    private string sortColumn = nameof(Employee.Id);
+    private bool sortAscending = true;
+
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages => (int)Math.Ceiling((double)filteredData.Count / pageSize);
+
+    protected override void OnInitialized()
+    {
+        LoadData();
+        ApplyFilters();
+    }
+
+    private void LoadData()
+    {
+        // Données d'exemple
+        allData = new List<Employee>
+        {
+            new() { Id = 1, Nom = "Dubois", Prenom = "Jean", Email = "jean.dubois@company.fr", Departement = "IT", Salaire = 45000 },
+            new() { Id = 2, Nom = "Martin", Prenom = "Sophie", Email = "sophie.martin@company.fr", Departement = "RH", Salaire = 38000 },
+            new() { Id = 3, Nom = "Bernard", Prenom = "Pierre", Email = "pierre.bernard@company.fr", Departement = "Finance", Salaire = 52000 },
+            new() { Id = 4, Nom = "Lefebvre", Prenom = "Marie", Email = "marie.lefebvre@company.fr", Departement = "Marketing", Salaire = 41000 },
+            new() { Id = 5, Nom = "Moreau", Prenom = "Luc", Email = "luc.moreau@company.fr", Departement = "IT", Salaire = 48000 },
+            new() { Id = 6, Nom = "Simon", Prenom = "Claire", Email = "claire.simon@company.fr", Departement = "Ventes", Salaire = 35000 },
+            new() { Id = 7, Nom = "Laurent", Prenom = "Thomas", Email = "thomas.laurent@company.fr", Departement = "IT", Salaire = 55000 },
+            new() { Id = 8, Nom = "Michel", Prenom = "Julie", Email = "julie.michel@company.fr", Departement = "RH", Salaire = 42000 },
+            new() { Id = 9, Nom = "Leroy", Prenom = "Paul", Email = "paul.leroy@company.fr", Departement = "Finance", Salaire = 58000 },
+            new() { Id = 10, Nom = "Garcia", Prenom = "Emma", Email = "emma.garcia@company.fr", Departement = "Marketing", Salaire = 39000 },
+            new() { Id = 11, Nom = "Roux", Prenom = "Antoine", Email = "antoine.roux@company.fr", Departement = "IT", Salaire = 51000 },
+            new() { Id = 12, Nom = "Fournier", Prenom = "Camille", Email = "camille.fournier@company.fr", Departement = "Ventes", Salaire = 37000 },
+            new() { Id = 13, Nom = "Girard", Prenom = "Nicolas", Email = "nicolas.girard@company.fr", Departement = "Finance", Salaire = 60000 },
+            new() { Id = 14, Nom = "Bonnet", Prenom = "Laura", Email = "laura.bonnet@company.fr", Departement = "RH", Salaire = 40000 },
+            new() { Id = 15, Nom = "Dupont", Prenom = "Alexandre", Email = "alexandre.dupont@company.fr", Departement = "IT", Salaire = 47000 },
+            new() { Id = 16, Nom = "Lambert", Prenom = "Sarah", Email = "sarah.lambert@company.fr", Departement = "Marketing", Salaire = 43000 },
+            new() { Id = 17, Nom = "Fontaine", Prenom = "Maxime", Email = "maxime.fontaine@company.fr", Departement = "Ventes", Salaire = 36000 },
+            new() { Id = 18, Nom = "Rousseau", Prenom = "Léa", Email = "lea.rousseau@company.fr", Departement = "Finance", Salaire = 54000 },
+            new() { Id = 19, Nom = "Vincent", Prenom = "Hugo", Email = "hugo.vincent@company.fr", Departement = "IT", Salaire = 49000 },
+            new() { Id = 20, Nom = "Muller", Prenom = "Chloé", Email = "chloe.muller@company.fr", Departement = "RH", Salaire = 41000 }
+        };
+    }
+
+    private void ApplyFilters()
+    {
+        filteredData = allData;
+
+        // Recherche globale
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var search = searchTerm.ToLower();
+            filteredData = filteredData.Where(e =>
+                e.Id.ToString().Contains(search) ||
+                e.Nom.ToLower().Contains(search) ||
+                e.Prenom.ToLower().Contains(search) ||
+                e.Email.ToLower().Contains(search) ||
+                e.Departement.ToLower().Contains(search) ||
+                e.Salaire.ToString().Contains(search)
+            ).ToList();
+        }
+
+        // Filtres par colonne
+        if (!string.IsNullOrWhiteSpace(filterById))
+            filteredData = filteredData.Where(e => e.Id.ToString().Contains(filterById)).ToList();
+
+        if (!string.IsNullOrWhiteSpace(filterByNom))
+            filteredData = filteredData.Where(e => e.Nom.Contains(filterByNom, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        if (!string.IsNullOrWhiteSpace(filterByPrenom))
+            filteredData = filteredData.Where(e => e.Prenom.Contains(filterByPrenom, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        if (!string.IsNullOrWhiteSpace(filterByEmail))
+            filteredData = filteredData.Where(e => e.Email.Contains(filterByEmail, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        if (!string.IsNullOrWhiteSpace(filterByDepartement))
+            filteredData = filteredData.Where(e => e.Departement == filterByDepartement).ToList();
+
+        if (filterBySalaire.HasValue)
+            filteredData = filteredData.Where(e => e.Salaire >= filterBySalaire.Value).ToList();
+
+        // Tri
+        ApplySort();
+
+        // Reset à la page 1 après filtrage
+        currentPage = 1;
+        UpdatePagination();
+    }
+
+    private void ApplySort()
+    {
+        filteredData = sortColumn switch
+        {
+            nameof(Employee.Id) => sortAscending ? filteredData.OrderBy(e => e.Id).ToList() : filteredData.OrderByDescending(e => e.Id).ToList(),
+            nameof(Employee.Nom) => sortAscending ? filteredData.OrderBy(e => e.Nom).ToList() : filteredData.OrderByDescending(e => e.Nom).ToList(),
+            nameof(Employee.Prenom) => sortAscending ? filteredData.OrderBy(e => e.Prenom).ToList() : filteredData.OrderByDescending(e => e.Prenom).ToList(),
+            nameof(Employee.Email) => sortAscending ? filteredData.OrderBy(e => e.Email).ToList() : filteredData.OrderByDescending(e => e.Email).ToList(),
+            nameof(Employee.Departement) => sortAscending ? filteredData.OrderBy(e => e.Departement).ToList() : filteredData.OrderByDescending(e => e.Departement).ToList(),
+            nameof(Employee.Salaire) => sortAscending ? filteredData.OrderBy(e => e.Salaire).ToList() : filteredData.OrderByDescending(e => e.Salaire).ToList(),
+            _ => filteredData
+        };
+    }
+
+    private void SortBy(string column)
+    {
+        if (sortColumn == column)
+        {
+            sortAscending = !sortAscending;
+        }
+        else
+        {
+            sortColumn = column;
+            sortAscending = true;
+        }
+        ApplyFilters();
+    }
+
+    private string GetSortIcon(string column)
+    {
+        if (sortColumn != column) return "↕";
+        return sortAscending ? "↑" : "↓";
+    }
+
+    private void UpdatePagination()
+    {
+        var skip = (currentPage - 1) * pageSize;
+        paginatedData = filteredData.Skip(skip).Take(pageSize).ToList();
+    }
+
+    private void OnPageSizeChanged()
+    {
+        currentPage = 1;
+        UpdatePagination();
+    }
+
+    private void FirstPage()
+    {
+        currentPage = 1;
+        UpdatePagination();
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            UpdatePagination();
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            UpdatePagination();
+        }
+    }
+
+    private void LastPage()
+    {
+        currentPage = totalPages;
+        UpdatePagination();
+    }
+
+    private void GoToPage(int page)
+    {
+        currentPage = page;
+        UpdatePagination();
+    }
+
+    private List<int> GetPageNumbers()
+    {
+        var pages = new List<int>();
+        var start = Math.Max(1, currentPage - 2);
+        var end = Math.Min(totalPages, currentPage + 2);
+
+        for (int i = start; i <= end; i++)
+        {
+            pages.Add(i);
+        }
+
+        return pages;
+    }
+
+    private string GetPaginationInfo()
+    {
+        if (filteredData.Count == 0) return "Aucun élément";
+        
+        var start = (currentPage - 1) * pageSize + 1;
+        var end = Math.Min(currentPage * pageSize, filteredData.Count);
+        return $"Affichage de {start} à {end} sur {filteredData.Count}";
+    }
+
+    public class Employee
+    {
+        public int Id { get; set; }
+        public string Nom { get; set; } = "";
+        public string Prenom { get; set; } = "";
+        public string Email { get; set; } = "";
+        public string Departement { get; set; } = "";
+        public decimal Salaire { get; set; }
+    }
+}

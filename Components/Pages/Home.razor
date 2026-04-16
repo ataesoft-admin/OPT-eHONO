@@ -1,0 +1,465 @@
+@page "/"
+@rendermode InteractiveServer
+@using eHONO.Services
+@inject ISessionIdService SessionIdService
+@inject IServiceProvider ServiceProvider
+@inject NavigationManager Navigation
+
+<PageTitle>e-Hono — Portail Fournisseurs</PageTitle>
+
+<AuthorizeView>
+
+    @* ═══════ VUE NON CONNECTÉE ═══════ *@
+    <NotAuthorized>
+        <div class="home-header">
+            <div class="home-header-images">
+                <img src="/images/GroupeOPT.png" alt="e-HONO" class="home-header-logo" />
+            </div>
+            <div class="home-header-title">
+                e-Hono, <span>le portail Fournisseurs du groupe OPT</span>
+            </div>
+        </div>
+        <div class="home-container">
+            <div class="home-welcome-box">
+                <h1 class="home-welcome-title">
+                    Bienvenue sur <span>e-Hono</span>, le portail fournisseurs du Groupe OPT
+                </h1>
+                <p class="home-welcome-text">
+                    Afin de simplifier la vie des entreprises et de réduire les délais de paiement,<br>
+                    l'OPT a mis en place e-Hono pour la réception des factures de leurs fournisseurs.
+                </p>
+
+                <div class="home-login-section">
+                    <p class="home-login-instruction">
+                        Cliquez sur le logo concerné pour vous connecter et<br>
+                        déposer vos factures
+                    </p>
+                    
+                    <div class="home-company-logos">
+                        <div class="home-logo-button" @onclick="() => SelectOPT()">
+                            <img src="/images/logo-opt.png" alt="OPT" class="home-logo" />
+                        </div>
+                        <div class="home-logo-button" @onclick="() => SelectONATi()">
+                            <img src="/images/logo-onati.png" alt="ONATi" class="home-logo" />
+                        </div>
+                        <div class="home-logo-button" @onclick="() => SelectFareRata()">
+                            <img src="/images/logo-farerata.png" alt="Fare Rata" class="home-logo" />
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+            <div style="padding-top: 30px;display: flex; justify-content:center">
+            <div class="alert-container">
+                <div class="alert-header">
+                    <div class="warning-icon">⚠</div>
+                        <h1 style="margin:0"  class="alert-title">Attention</h1>
+                </div>
+
+                <div class="alert-subtitle">
+                    <h2 style="margin:0">Prochainement</h2>
+                </div>
+
+                <div class="alert-content">
+                    <p class="alert-message">
+                        Les factures liées à un appel d'offre ≥ 8 MF XPF HT<br>
+                        devront être obligatoirement déposées sur Chorus Pro.
+                    </p>
+
+                        <a href="https://www.service-public.pf/marchespublics/" target="_blank" class="alert-link">
+                        Pour en savoir plus, cliquez ici <span class="hand-icon">👉</span>
+                            <img src="/images/DCO.png" style="height:50px" alt="Direction des finances publiques" />
+                    </a>
+                </div>
+                </div>
+            </div>
+        </div>
+        <style>
+            /* ── En-tête ── */
+            .home-header {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                background: #2c5282;
+                padding: 0px 0px;
+            }
+
+            .home-header-logo {
+                object-fit: contain;
+            }
+
+            .home-header-title {
+                font-size: 45px;
+                font-weight: 700;
+                color: #fff;
+            }
+
+            .home-header-title span {
+                font-weight: 400;
+                font-size: 20px;
+                opacity: .85;
+            }
+
+            /* ── Conteneur principal ── */
+            .home-container {
+                max-width: 760px;
+                margin: 0 auto;
+                padding: 32px 20px 48px;
+            }
+
+            /* ── Boîte de bienvenue ── */
+            .home-welcome-box {
+                background: #c8dcf0e6;
+                border: 1px solid #e2e8f0;
+                border-radius: 10px;
+                padding: 32px 36px;
+                box-shadow: 0 2px 8px rgba(0,0,0,.06);
+                text-align: center;
+            }
+
+            .home-welcome-title {
+                font-size: 22px;
+                font-weight: 600;
+                color: #1e3a5f;
+                margin: 0 0 12px;
+                line-height: 1.4;
+            }
+
+            .home-welcome-title span {
+                color: #2c5282;
+                font-weight: 700;
+            }
+
+            .home-welcome-text {
+                font-size: 16px;
+                color: #475569;
+                line-height: 1.7;
+                margin: 0 0 28px;
+            }
+
+            /* ── Section connexion ── */
+            .home-login-section {
+                border-top: 1px solid #e2e8f0;
+                padding-top: 24px;
+            }
+
+            .home-login-instruction {
+                font-size: 14px;
+                color: #475569;
+                margin: 0 0 20px;
+                line-height: 1.6;
+            }
+
+            .home-company-logos {
+                display: flex;
+                justify-content: center;
+                gap: 24px;
+                flex-wrap: wrap;
+            }
+
+            .home-logo-button {
+                /* padding: 14px 18px; */
+                background: #f8fafc;
+                border: 2px solid #e2e8f0;
+                border-radius: 10px;
+                cursor: pointer;
+                transition: all .2s ease;
+            }
+
+            .home-logo-button:hover {
+                border-color: #2c5282;
+                background: #eff6ff;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(44,82,130,.15);
+            }
+
+            .home-logo {
+                /* height: 50px; */
+                object-fit: contain;
+                display: block;
+            }
+
+            /* ── Alerte ── */
+            .alert-container {
+                max-width: 460px;
+                width: 100%;
+                background-color: #e8e8e8;
+                border-radius: 4px;
+                overflow: hidden;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }
+
+            .alert-header {
+                background: linear-gradient(to bottom, #f4844f 0%, #e56938 100%);
+                padding: 5px 20px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .warning-icon {
+                width: 28px;
+                height: 28px;
+                background-color: #fff;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: bold;
+                font-size: 20px;
+                color: #e56938;
+            }
+
+            .alert-title {
+                color: white;
+                font-size: 20px;
+                font-weight: bold;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .alert-subtitle {
+                background-color: #ffd500;
+                padding: 5px 20px;
+                text-align: center;
+            }
+
+                .alert-subtitle h2 {
+                    color: #003d7a;
+                    font-size: 18px;
+                    font-weight: bold;
+                }
+
+            .alert-content {
+                padding: 10px;
+                text-align: center;
+            }
+
+            .alert-message {
+                color: #003d7a;
+                font-size: 16px;
+                font-weight: bold;
+                line-height: 1.5;
+                margin-bottom: 20px;
+            }
+
+            .alert-link {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                color: #003d7a;
+                font-size: 15px;
+                text-decoration: none;
+                margin-bottom: 15px;
+            }
+
+                .alert-link:hover {
+                    text-decoration: underline;
+                }
+
+            .hand-icon {
+                font-size: 22px;
+            }
+
+            .logo {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                margin-top: 10px;
+            }
+
+            .logo-icon {
+                width: 35px;
+                height: 35px;
+                background-color: #003d7a;
+                border-radius: 4px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #ffd500;
+                font-weight: bold;
+                font-size: 18px;
+            }
+
+            .logo-text {
+                text-align: left;
+            }
+
+            .logo-text-top {
+                color: #ff6b35;
+                font-size: 11px;
+                font-weight: bold;
+                text-transform: uppercase;
+                line-height: 1;
+            }
+
+            .logo-text-bottom {
+                color: #003d7a;
+                font-size: 11px;
+                font-weight: bold;
+                text-transform: uppercase;
+                line-height: 1.2;
+            }
+        </style>
+    </NotAuthorized>
+
+    @* ═══════ VUE CONNECTÉE ═══════ *@
+    <Authorized>
+        <div class="main-panel">
+            <h1>Mes factures</h1>
+
+            <div class="actions-grid">
+                <button class="button-3d" @onclick="NavigateToDeposer">
+                    <span class="action-icon">📄</span>
+                    <span class="action-text">Déposer<br />une<br />facture</span>
+                </button>
+
+                <button class="action-card action-processing" @onclick="() => NavigateTo(FactureView.EnCours)">
+                    <span class="action-icon">⏳</span>
+                    <span class="action-text">Factures en<br />cours de<br />traitement</span>
+                </button>
+
+                <button class="action-card action-pending" @onclick="() => NavigateTo(FactureView.EnLitige)">
+                    <span class="action-icon">⏸️</span>
+                    <span class="action-text">Factures en<br />litige/attente</span>
+                </button>
+
+                <button class="action-card action-all" @onclick="() => NavigateTo(FactureView.Toutes)">
+                    <span class="action-icon">📋</span>
+                    <span class="action-text">Voir toutes<br />les factures</span>
+                </button>
+
+                <button class="action-card action-old" @onclick="() => NavigateTo(FactureView.Toutes)">
+                    <span class="action-icon">📅</span>
+                    <span class="action-text">Factures<br />traitées de<br />moins de 6<br />mois</span>
+                </button>
+
+                <button class="action-card action-older" @onclick="() => NavigateTo(FactureView.Toutes)">
+                    <span class="action-icon">📆</span>
+                    <span class="action-text">Factures<br />traitées de<br />plus de 6<br />mois</span>
+                </button>
+            </div>
+        </div>
+</Authorized>
+</AuthorizeView>
+        <style>
+            /* ── Dashboard connecté ── */
+            .main-panel {
+                /* max-width: 860px; */
+                /* margin: 0 auto; */
+                /* padding: 32px 20px; */
+            }
+
+            .main-panel h1 {
+                /* font-size: 22px; */
+                font-weight: 700;
+                color: #1e3a5f;
+                margin: 0 0 24px;
+            }
+
+            .actions-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);/* repeat(auto-fill, minmax(160px, 1fr)); */
+                gap: 14px;
+            }
+
+            .action-card {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                padding: 22px 14px;
+                border: none;
+                border-radius: 10px;
+                cursor: pointer;
+                text-align: center;
+                font-size: 13px;
+                font-weight: 600;
+                color: #fff;
+                transition: all .18s ease;
+                box-shadow: 0 3px 8px rgba(0,0,0,.15);
+                min-height: 110px;
+            }
+
+            .action-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 6px 16px rgba(0,0,0,.2);
+            }
+
+            .action-processing { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+            .action-pending    { background: linear-gradient(135deg, #f59e0b, #d97706); }
+            .action-all        { background: linear-gradient(135deg, #64748b, #475569); }
+            .action-old        { background: linear-gradient(135deg, #10b981, #059669); }
+            .action-older      { background: linear-gradient(135deg, #94a3b8, #64748b); }
+
+            .action-icon { font-size: 48px; line-height: 1; }
+            .action-text { line-height: 1.4; }
+
+            /* ── Bouton 3D ── */
+            .button-3d {
+                position: relative;
+                display: inline-flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 20px 30px;
+                /* background: linear-gradient(to bottom, #ff8c5a 0%, #ff6b3d 100%); */
+                background-color: #FD8650;
+                color: white;
+                font-size: 16px;
+                font-weight: bold;
+                text-align: center;
+                line-height: 1.3;
+                border: none;
+                border-radius: 12px;
+                cursor: pointer;
+                text-decoration: none;
+                box-shadow: 5px 6px 0 #c94d28, 0 8px 12px rgba(0, 0, 0, 0.3);
+                transition: all 0.1s ease;
+            }
+
+                .button-3d:hover {
+                    /* background: linear-gradient(to bottom, #ff9b6f 0%, #ff7a52 100%); */
+                    background-color: #FD8650;
+                    transform: translateY(1px);
+                    box-shadow: 4px 5px 0 #c94d28, 0 7px 10px rgba(0, 0, 0, 0.3);
+                }
+
+                .button-3d:active {
+                    transform: translateY(4px);
+                    box-shadow: 1px 2px 0 #c94d28, 0 3px 5px rgba(0, 0, 0, 0.3);
+                }
+
+        </style>
+    
+@code {
+    private AppQueryService? AppService;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        SessionIdService.GetOrCreateSessionId();
+        AppService = ServiceProvider.GetRequiredService<AppQueryService>();
+    }
+
+    private void SelectOPT()      { AppService?.SetCurrentApp("OPTLocal"); Navigation.NavigateTo("Account/Login"); }
+    private void SelectFareRata() { AppService?.SetCurrentApp("FareRata"); Navigation.NavigateTo("Account/Login"); }
+    private void SelectONATi()    { AppService?.SetCurrentApp("ONATi");    Navigation.NavigateTo("Account/Login"); }
+
+    private void NavigateToDeposer() => Navigation.NavigateTo("/Factures/CreateFacture");
+
+    private void NavigateTo(FactureView view)
+    {
+        var url = view switch
+        {
+            FactureView.EnCours   => "/Factures/GridFactures/FacturesEnCours",
+            FactureView.EnLitige  => "/Factures/GridFactures/FacturesEnLitige",
+            _                     => "/Factures/GridFactures/Factures"
+        };
+        Navigation.NavigateTo(url);
+    }
+}

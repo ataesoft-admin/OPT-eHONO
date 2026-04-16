@@ -1,0 +1,46 @@
+﻿@using eHONO.Components.Account.Shared
+@using eHONO.Services
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+            <NotAuthorized>
+                @if (context.User.Identity?.IsAuthenticated != true)
+                {
+                    <RedirectToLogin />
+                }
+                else
+                {
+                    <PageTitle>Access Denied</PageTitle>
+                    <div class="container mt-4">
+                        <div class="alert alert-warning">
+                            <h4>Accès refusé</h4>
+                            <p>Vous n'avez pas les permissions nécessaires pour accéder à cette page.</p>
+                        </div>
+                    </div>
+                }
+            </NotAuthorized>
+            <Authorizing>
+                <PageTitle>Authorizing...</PageTitle>
+                <div class="container mt-4">
+                    <div class="d-flex justify-content-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Chargement...</span>
+                        </div>
+                    </div>
+                </div>
+            </Authorizing>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Not found</PageTitle>
+        <LayoutView Layout="@typeof(Components.Layout.MainLayout)">
+            <div class="container mt-4">
+                <div class="alert alert-danger">
+                    <h4>Page non trouvée</h4>
+                    <p>Désolé, il n'y a rien à cette adresse.</p>
+                </div>
+            </div>
+        </LayoutView>
+    </NotFound>
+</Router>

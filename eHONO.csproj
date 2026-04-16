@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>aspnet-eHONO-7ad014ec-2b50-4604-a675-485c63100a67</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Data\QueryHttpService.cs" />
+    <Compile Remove="Data\SessionDbContext.cs" />
+    <Compile Remove="Services\CookieService.cs" />
+    <Compile Remove="Services\ICookieService.cs" />
+    <Compile Remove="Services\IQueryHttpService.cs" />
+    <Compile Remove="Services\UserSessionInitializer.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Components\Pages\Factures\DataGrid.razor" />
+    <Content Remove="Components\Pages\Factures\ListFactures.razor" />
+    <Content Remove="Components\SessionInitializer.razor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LiteDB" Version="6.0.0-prerelease.55" />
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>

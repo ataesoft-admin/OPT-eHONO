@@ -1,0 +1,28 @@
+# Build
+bin/
+obj/
+
+# User-specific
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Publish
+publish/
+out/
+
+# Secrets
+appsettings.Development.json
+*.pfx
+*.key
+
+# Logs
+*.log
+
+# Claude Code
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db

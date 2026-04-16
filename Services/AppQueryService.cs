@@ -1,0 +1,896 @@
+﻿using ApsExternPortal.ApsWeb;
+using eHONO.Data;
+using System.Net.Http.Headers;
+using System.Text.Json;
+
+namespace eHONO.Services
+{
+    public class AppQueryService : IAppQueryService
+    {
+        #region Private Fields
+        private readonly ISessionIdService _SessionIdService;
+        private readonly ISessionStorageService _SessionStorage;
+        private string? _CurrentAppName;
+        private string? _CodeFour;
+        private bool isInitialized = false;
+
+        //private QueryHttpService? _HttpService;
+        #region private Fields
+        private HttpClient? _QueryClient;
+        private ApsConnectionString? _CnxInfo;
+        private string _Name;
+        #endregion //private Fields
+
+        private Dictionary<string, string> _DicoUrls=new Dictionary<string, string>();
+        #endregion //Private Fields
+
+        #region Properties
+        /// <summary>
+        /// Client Http pour exécuter les requêtes
+        /// </summary>
+        protected HttpClient? QueryClient
+        {
+            get { return _QueryClient; }
+        }
+        public string? CurrentAppName { get { return _CurrentAppName; } }
+        public string CodeFour { get { return _CodeFour ?? "E000000857"; } } //Avanteam
+        #endregion Properties
+
+
+        public AppQueryService(IConfiguration configuration, ISessionIdService SessionIdService, ISessionStorageService SessionStorage)
+        {
+            _SessionIdService = SessionIdService;
+            _SessionStorage = SessionStorage;
+            InitializeMe();
+            AddConnexion(configuration, "OPT");
+            AddConnexion(configuration, "FareRata");
+            AddConnexion(configuration, "ONATi");
+            AddConnexion(configuration, "OPTLocal");
+            //Console.WriteLine($"[AppQueryService] créé ");//: {SessionId}");
+        }
+        public void InitializeMe()
+        {
+            if (isInitialized)
+                return;
+            string sessionID = _SessionIdService.GetOrCreateSessionId();
+            string appName = _SessionStorage.GetParameter(sessionID, "CurrentAppName") ?? "";
+            _CodeFour = _SessionStorage.GetParameter(sessionID, "CodeFour");
+
+            isInitialized = SetupQueryClient(appName);
+        }
+        private void AddConnexion(IConfiguration configuration, string nameConnexion)
+        {
+            string? cnx = configuration.GetConnectionString("AvanteamConnection_" + nameConnexion);
+            if (!string.IsNullOrEmpty(cnx))
+                _DicoUrls.Add(nameConnexion, cnx);
+        }
+        private bool SetupQueryClient(string appName)
+        {
+            _QueryClient = null;
+            _CurrentAppName = null;
+            if (_DicoUrls.ContainsKey(appName))
+            {
+                _CurrentAppName = appName;
+                ApsConnectionString cnx = new ApsConnectionString(_CurrentAppName, _DicoUrls[_CurrentAppName]);
+                _Name = _CurrentAppName;
+                _CnxInfo = cnx;
+                _QueryClient = new HttpClient
+                {
+                    BaseAddress = new Uri(cnx.UrlApp),
+                };
+                _QueryClient.DefaultRequestHeaders.Accept.Clear();
+                _QueryClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                #region UserAgent
+                _QueryClient.DefaultRequestHeaders.UserAgent.TryParseAdd(string.Format("Avanteam Extern Portal/{0} ({1})", "1.0.0", "AspNetCore"));
+                #endregion UserAgent
+
+                #region Set Token
+                _QueryClient.DefaultRequestHeaders.Remove("ApsAccessToken");
+                _QueryClient.DefaultRequestHeaders.Add("ApsAccessToken", cnx.Token);
+                #endregion //Set Token
+                return true;
+            }
+            return false;
+        }
+        #region IAppQueryService
+        public bool SetCurrentApp(string appName)
+        {
+            if (isInitialized && _CurrentAppName == appName)
+            {
+                return true;
+            }
+            if( SetupQueryClient(appName))
+            {
+                string sessionID = _SessionIdService.GetOrCreateSessionId();
+                _SessionStorage.SetParameter(sessionID, "CurrentAppName", _CurrentAppName);
+                return true;
+            }
+            
+            return false;
+        }
+
+
+        #endregion //IAppQueryService
+
+        //public string Name => _HttpService != null ? _HttpService.Name : string.Empty;
+
+        #region Security and Login
+        /// <summary>
+        /// Find role by id
+        /// </summary>
+        /// <returns>Nom du role</returns>
+        public async Task<string> FindRoleByIdAsync(string id)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return string.Empty;
+
+                ApsAction apsAct = new ApsAction { Action = "GetRoleById" };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "IdRole", Value = id });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return string.Empty;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                        return apsResp.ReturnValue;
+                }
+                return string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// Find role by name
+        /// </summary>
+        /// <returns>Nom du role</returns>
+        public async Task<string> FindRoleByNameAsync(string name)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return string.Empty;
+
+                ApsAction apsAct = new ApsAction { Action = "GetRoleByName" };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "NameRole", Value = name });
+
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return string.Empty;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                        return apsResp.ReturnValue;
+                }
+                return string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+        /// <summary>
+        /// Find role by name
+        /// </summary>
+        /// <returns>Nom du role</returns>
+        public async Task<ApplicationUser?> FindUserByEmailAsync(string email, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return null;
+                ApsAction apsAct = new ApsAction { Action = "GetUserByEmail" };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "Email", Value = email });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return null;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return JsonSerializer.Deserialize<ApplicationUser>(apsResp.ReturnValue);
+                    }
+                }
+                return null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+        /// <summary>
+        /// Find role by name
+        /// </summary>
+        /// <returns>Nom du role</returns>
+        public async Task<ApplicationUser?> FindUserByIdAsync(string userId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return null;
+                ApsAction apsAct = new ApsAction { Action = "GetUserById" };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "IdUser", Value = userId });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return null;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                        return JsonSerializer.Deserialize<ApplicationUser>(apsResp.ReturnValue);
+                }
+                return null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+        /// <summary>
+        /// Find role by name
+        /// </summary>
+        /// <returns>Nom du role</returns>
+        public async Task<ApplicationUser?> FindUserByNameAsync(string userName, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return null;
+                ApsAction apsAct = new ApsAction { Action = "GetUserByName" };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "UserName", Value = userName });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return null;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        ApplicationUser? u = JsonSerializer.Deserialize<ApplicationUser>(apsResp.ReturnValue);
+                        return u;
+                    }
+                }
+                return null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Get user rôles
+        /// </summary>
+        /// <returns>Liste des rôles de l'utilisateur </returns>
+        public async Task<IList<string>> GetUserRolesAsync(string nameUser, CancellationToken cancellationToken)
+        {
+            List<string> list = new List<string>();
+            try
+            {
+                if (QueryClient == null)
+                    return list;
+                ApsAction apsAct = new ApsAction { Action = "GetUserRoles" };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "UserName", Value = nameUser });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return list;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return JsonSerializer.Deserialize<List<string>>(apsResp.ReturnValue);
+                    }
+                }
+                return list;
+            }
+            catch (Exception)
+            {
+                return list;
+            }
+        }
+        /// <summary>
+        /// Get user rôles
+        /// </summary>
+        /// <returns>Liste des rôles de l'utilisateur </returns>
+        public async Task<IList<ApplicationUser>> GetUsersInRolesAsync(string roleName, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return null;
+                ApsAction apsAct = new ApsAction { Action = "GetUsersInRoles" };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "RoleName", Value = roleName });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return null;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return JsonSerializer.Deserialize<List<ApplicationUser>>(apsResp.ReturnValue);
+                    }
+                }
+                return null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+        /// <summary>
+        /// Login user
+        /// </summary>
+        /// <returns></returns>
+        public async Task<string> LoginAsync(string userName, string password)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return string.Empty;
+                ApsAction apsAct = new ApsAction { Action = "Login" };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "UserName", Value = userName });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "Password", Value = password });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return string.Empty;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return apsResp.ReturnValue;
+                    }
+                }
+                return string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+        /// <summary>
+        /// Change user password
+        /// </summary>
+        /// <returns></returns>
+        public async Task<string> ChangePasswordAsync(string userName, string password, string hashPassword)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return string.Empty;
+                ApsAction apsAct = new ApsAction { Action = "ChangePassword" };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "UserName", Value = userName });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "Password", Value = password });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "HashPassword", Value = hashPassword });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return string.Empty;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return apsResp.ReturnValue;
+                    }
+                }
+                return string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+        /// <summary>
+        /// Update user info
+        /// </summary>
+        /// <returns></returns>
+        public async Task<string?> UpdateUserInfoAsync(ApplicationUser apsUser)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return string.Empty;
+                ApsAction apsAct = new ApsAction { Action = "UpdateUserInfo" };
+                apsAct.Author = apsUser.Email ?? "";
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "PhoneNumber", Value = apsUser.PhoneNumber ?? "" });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "HashPassword", Value = apsUser.PasswordHash ?? "" });
+
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return string.Empty;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return apsResp.ReturnValue;
+                    }
+                }
+                return string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+        #endregion Security and Login
+
+        /// <summary>
+        /// Send Email
+        /// </summary>
+        /// <returns>success or failure</returns>
+        public async Task<bool> SendEmailAsync(string email, string subject, string htmlMessage)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return false;
+                ApsAction apsAct = new ApsAction { Action = "SendEmail" };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "Email", Value = email });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "Subject", Value = subject });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "Message", Value = htmlMessage });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return false;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return apsResp.ReturnValue == "Success";
+                    }
+                }
+                return false;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="userName"></param>
+        /// <param name="nameQuery"></param>
+        /// <param name="start"></param>
+        /// <param name="max"></param>
+        /// <param name="filter"></param>
+        /// <returns></returns>
+        public async Task<ApsTable?> RunQueryAsync(string userName, string nameQuery, int start, int max, string filter)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return null;
+
+                ApsAction apsAct = new ApsAction
+                {
+                    Action = "RunQuery",
+                    Author = userName
+                };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "[CodeFour]", Value = CodeFour }); //JR 2025-10-03
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "NameQuery", Value = nameQuery });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "Max", Value = max.ToString() });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "Start", Value = start.ToString() });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "Filter", Value = filter });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return null;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return JsonSerializer.Deserialize<ApsTable>(apsResp.ReturnValue);
+                    }
+                }
+                return null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        #region Facture
+        /// <summary>
+        /// Get List Docs
+        /// </summary>
+        /// <param name="userName"></param>
+        /// <param name="nameList"></param>
+        /// <returns></returns>
+        public async Task<List<ApsDoc>> GetListDocsAsync(string userName, string nameList)
+        {
+            List<ApsDoc> list = new List<ApsDoc>();
+            try
+            {
+                if (QueryClient == null)
+                    return list;
+
+                ApsAction apsAct = new ApsAction { Action = "GetListDocs" };
+                apsAct.Author = userName;
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "[CodeFour]", Value = CodeFour }); //JR 2025-10-03
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "NameListDocs", Value = nameList });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return list;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        var lst = JsonSerializer.Deserialize<List<ApsDoc>>(apsResp.ReturnValue);
+                        if (lst != null)
+                            return lst;
+                    }
+                }
+                return list;
+            }
+            catch (Exception)
+            {
+                return list;
+            }
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="userName"></param>
+        /// <returns></returns>
+        public async Task<List<ApsKeyValue>> GetListNumeroCommandeAsync(string userName)
+        {
+            List<ApsKeyValue> list = new List<ApsKeyValue>();
+            try
+            {
+                if (QueryClient == null)
+                    return list;
+
+                ApsAction apsAct = new ApsAction
+                {
+                    Action = "GetListCommande",
+                    Author = userName
+                };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "[CodeFour]", Value = CodeFour }); //JR 2025-10-03
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return list;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        var lst = JsonSerializer.Deserialize<List<ApsKeyValue>>(apsResp.ReturnValue);
+                        if (lst != null) return lst;
+                    }
+                }
+                return list;
+            }
+            catch (Exception)
+            {
+                return list;
+            }
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="userName"></param>
+        /// <returns></returns>
+        public async Task<List<ApsKeyValue>> GetListContratAsync(string userName)
+        {
+            List<ApsKeyValue> list = new List<ApsKeyValue>();
+            try
+            {
+                if (QueryClient == null)
+                    return list;
+
+                ApsAction apsAct = new ApsAction
+                {
+                    Action = "GetListContrat",
+                    Author = userName
+                };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "[CodeFour]", Value = CodeFour }); //JR 2025-10-03
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return list;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        var lst = JsonSerializer.Deserialize<List<ApsKeyValue>>(apsResp.ReturnValue);
+                        if (lst != null) return lst;
+                    }
+                }
+                return list;
+            }
+            catch (Exception)
+            {
+                return list;
+            }
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="userName"></param>
+        /// <returns></returns>
+        public async Task<List<ApsKeyValue>> GetListSansReferenceAsync(string userName)
+        {
+            List<ApsKeyValue> list = new List<ApsKeyValue>();
+            try
+            {
+                if (QueryClient == null)
+                    return list;
+
+                ApsAction apsAct = new ApsAction
+                {
+                    Action = "GetListSansReference",
+                    Author = userName
+                };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "[CodeFour]", Value = CodeFour }); //JR 2025-10-03
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return list;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        var lst = JsonSerializer.Deserialize<List<ApsKeyValue>>(apsResp.ReturnValue);
+                        if (lst != null) return lst;
+                    }
+                }
+                return list;
+            }
+            catch (Exception)
+            {
+                return list;
+            }
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="userName"></param>
+        /// <returns></returns>
+        public async Task<List<string>> GetListDeviseAsync(string userName)
+        {
+            List<string> list = new List<string>();
+            try
+            {
+                if (QueryClient == null)
+                    return list;
+
+                ApsAction apsAct = new ApsAction
+                {
+                    Action = "GetListDevise",
+                    Author = userName
+                };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "[CodeFour]", Value = CodeFour }); //JR 2025-10-03
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return list;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        var lst = JsonSerializer.Deserialize<List<string>>(apsResp.ReturnValue);
+                        if (lst != null) return lst;
+                    }
+                }
+                return list;
+            }
+            catch (Exception)
+            {
+                return list;
+            }
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="userName"></param>
+        /// <param name="valeurs"></param>
+        /// <param name="files"></param>
+        /// <returns></returns>
+        public async Task<bool> SaveDocumentAsync(string userName, List<ApsKeyValue> valeurs, List<ApsFileToField> files)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return false;
+
+                ApsAction apsAct = new ApsAction
+                {
+                    Action = "SaveDoc",
+                    Author = userName,
+                };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "[CodeFour]", Value = CodeFour }); //JR 2025-10-03
+                apsAct.KeyValues.AddRange(valeurs);
+
+                HttpResponseMessage response;
+                if (files != null && files.Count > 0)
+                {
+                    foreach (ApsFileToField f in files)
+                    {
+                        //TODO clean filename
+                        apsAct.KeyValues.Add(new ApsKeyValue { Name = "FILE_" + f.KeyFileName, Value = string.Format("{0}|{1}", f.FieldName, f.FileName) });
+                    }
+                    using (var formData = new MultipartFormDataContent())
+                    {
+                        formData.Add(new StringContent(JsonSerializer.Serialize(apsAct)), "json");
+                        foreach (ApsFileToField f in files)
+                        {
+                            //formData.Add(new StreamContent(f.FileValue.OpenReadStream()), f.KeyFileName, f.KeyFileName);
+                            formData.Add(new ByteArrayContent(f.FileContent), f.KeyFileName, f.KeyFileName);
+                        }
+                        response = await QueryClient.PostAsync("?Run", formData).ConfigureAwait(false);
+                    }
+                }
+                else
+                {
+                    response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                }
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return false;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return JsonSerializer.Deserialize<bool>(apsResp.ReturnValue);
+                    }
+                }
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="userName"></param>
+        /// <param name="idDoc"></param>
+        /// <param name="nameModelDoc"></param>
+        /// <returns></returns>
+        public async Task<ApsDoc?> GetDocAsync(string userName, string idDoc, string nameModelDoc)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return null;
+
+                ApsAction apsAct = new ApsAction
+                {
+                    Action = "GetDoc",
+                    Author = userName
+                };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "[CodeFour]", Value = CodeFour }); //JR 2025-10-03
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "IdDoc", Value = idDoc });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "NameModelDoc", Value = nameModelDoc });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return null;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return JsonSerializer.Deserialize<ApsDoc>(apsResp.ReturnValue);
+                    }
+                }
+                return null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="userName"></param>
+        /// <param name="idObj"></param>
+        /// <param name="fieldNames"></param>
+        /// <returns></returns>
+        public async Task<byte[]?> GetFileAsync(string userName, string idObj, string fieldNames)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return null;
+
+                ApsAction apsAct = new ApsAction
+                {
+                    Action = "GetFile",
+                    Author = userName
+                };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "[CodeFour]", Value = CodeFour }); //JR 2025-10-03
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "IdObj", Value = idObj });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "FieldNames", Value = fieldNames });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    return await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                }
+                return null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+        #endregion //Facture
+
+        #region Présentation
+        public async Task<string?> GetFormPresentation(string userName, string idForm, string key)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return null;
+
+                ApsAction apsAct = new ApsAction
+                {
+                    Action = "GetFormPresentation",
+                    Author = userName
+                };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "[CodeFour]", Value = CodeFour }); //JR 2025-10-03
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "IdForm", Value = idForm });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "Key", Value = key });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return null;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return apsResp.ReturnValue;
+                    }
+                }
+                return null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+        #endregion //Présentation
+
+
+
+
+
+    }
+}

@@ -1,0 +1,844 @@
+@page "/Factures/CreateFacture"
+@rendermode InteractiveServer
+@using ApsExternPortal.ApsWeb
+@using eHONO.Services
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Authorization
+@using System.ComponentModel.DataAnnotations
+@attribute [Authorize]
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject UserManager<ApplicationUser> UserManager
+@inject FactureService FactureService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Dépôt de Facture</PageTitle>
+
+@if (validationError != null)
+{
+    <div class="alert-error-banner">
+        <span>⚠️ @validationError</span>
+        <button type="button" @onclick="() => validationError = null" class="alert-close-btn">✕</button>
+    </div>
+}
+
+<div class="container">
+    <EditForm Model="@formModel" OnValidSubmit="@HandleSubmit" class="invoice-form">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-group">
+            <label class="form-label">
+                Sélectionner le bon de commande ou référence du contrat pour rattacher votre facture* :
+            </label>
+            <div class="radio-group">
+                <InputRadioGroup @bind-Value="formModel.ReferenceType">
+                    <div class="radio-item">
+                        <InputRadio Value="@("BonCommande")" />
+                        <label>Bon de commande</label>
+                        <InputSelect @bind-Value="formModel.SelectedBonCommande" class="inline-select" disabled="@(formModel.ReferenceType != "BonCommande")">
+                            <option value="">Sélectionner un bon de commande</option>
+                            @foreach (var bc in bonCommandeList)
+                            {
+                                <option value="@bc.Name">@bc.Value</option>
+                            }
+                        </InputSelect>
+                    </div>
+                    <div class="radio-item">
+                        <InputRadio Value="@("Contrat")" />
+                        <label>Contrat</label>
+                        <InputSelect @bind-Value="formModel.SelectedContrat" class="inline-select" disabled="@(formModel.ReferenceType != "Contrat")">
+                            <option value="">Sélectionner un contrat</option>
+                            @foreach (var contrat in contratList)
+                            {
+                                <option value="@contrat.Name">@contrat.Value</option>
+                            }
+                        </InputSelect>
+                    </div>
+                    <div class="radio-item">
+                        <InputRadio Value="@("SansReference")" />
+                        <label>Sans référence</label>
+                        <InputSelect @bind-Value="formModel.SelectedSansReference" class="inline-select" disabled="@(formModel.ReferenceType != "SansReference")">
+                            <option value="">Sélectionner une direction</option>
+                            @foreach (var direction in sansReferenceList)
+                            {
+                                <option value="@direction.Name">@direction.Value</option>
+                            }
+                        </InputSelect>
+                    </div>
+                </InputRadioGroup>
+            </div>
+            <ValidationMessage For="@(() => formModel.ReferenceType)" />
+            <a href="#" class="help-link">Vous n'avez de référence ?</a>
+        </div>
+
+        <div class="form-group">
+            <label for="invoiceNumber">N° de la facture * :</label>
+            <InputText id="invoiceNumber" @bind-Value="formModel.ReferenceFacture" class="form-input" />
+            <ValidationMessage For="@(() => formModel.ReferenceFacture)" />
+        </div>
+
+        <div class="form-group">
+            <label for="invoiceDate">Date de la facture * :</label>
+            <InputDate id="invoiceDate" @bind-Value="formModel.DateFacture" class="form-input" />
+            <ValidationMessage For="@(() => formModel.DateFacture)" />
+        </div>
+
+        <div class="form-group">
+            <label for="currency">Devise * :</label>
+            <InputSelect id="currency" @bind-Value="formModel.Devise" class="form-select">
+                <option value="">Sélectionner</option>
+                <option value="XPF">XPF</option>
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
+                <option value="AUD">AUD</option>
+                <option value="NZD">NZD</option>
+                <option value="CHF">CHF</option>
+                <option value="FJD">FJD</option>
+                <option value="JPY">JPY</option>
+            </InputSelect>
+            <ValidationMessage For="@(() => formModel.Devise)" />
+        </div>
+
+        <div class="form-group">
+            <label for="amountHT">Montant HT * :</label>
+            <InputNumber id="amountHT" @bind-Value="formModel.MontantHT" class="form-input" />
+            <ValidationMessage For="@(() => formModel.MontantHT)" />
+        </div>
+
+        <div class="form-group">
+            <label for="amountTTC">Montant TTC * :</label>
+            <InputNumber id="amountTTC" @bind-Value="formModel.MontantTTC" class="form-input" />
+            <ValidationMessage For="@(() => formModel.MontantTTC)" />
+        </div>
+
+        @* Zone upload : facture principale *@
+        <div class="form-group">
+            <label>Joindre la facture * :</label>
+            <div class="drop-zone-wrapper">
+                <div id="invoiceDropZone" class="file-upload-zone">
+                    @if (invoiceFile != null)
+                    {
+                        <div class="file-item">
+                            @if (imagePreviews.TryGetValue(FileKey(invoiceFile), out var thumb))
+                            {
+                                <img src="@thumb" class="file-thumb" alt="aperçu" />
+                            }
+                            else
+                            {
+                                <span class="file-type-icon">@FileIcon(invoiceFile.Name)</span>
+                            }
+                            <div class="file-meta">
+                                <span class="file-name">@invoiceFile.Name</span>
+                                <span class="file-size">@FormatFileSize(invoiceFile.Size)</span>
+                            </div>
+                            <button type="button" @onclick="RemoveInvoiceFile" @onclick:stopPropagation="true" class="remove-file-btn">✕</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="drop-prompt">
+                            <span class="drop-icon">📁</span>
+                            <span class="drop-text">Glisser-déposer ou <strong>cliquer</strong> pour sélectionner</span>
+                            <span class="drop-hint">PDF, JPG, PNG — max 10 Mo</span>
+                        </div>
+                    }
+                </div>
+                <InputFile @ref="invoiceFileInput" id="invoiceFileInput"
+                           class="file-input-overlay"
+                           OnChange="@HandleInvoiceFileSelected"
+                           accept=".pdf,.jpg,.jpeg,.png" />
+            </div>
+            @if (showInvoiceFileError)
+            {
+                <div class="validation-message">Le fichier de facture est requis</div>
+            }
+        </div>
+
+        @* Zone upload : documents complémentaires *@
+        <div class="form-group">
+            <label>Documents complémentaires :</label>
+            <div class="drop-zone-wrapper">
+                <div id="additionalDropZone" class="file-upload-zone">
+                    @if (additionalFiles.Any())
+                    {
+                        <div class="files-list">
+                            @foreach (var file in additionalFiles)
+                            {
+                                <div class="file-item">
+                                    @if (imagePreviews.TryGetValue(FileKey(file), out var thumb))
+                                    {
+                                        <img src="@thumb" class="file-thumb" alt="aperçu" />
+                                    }
+                                    else
+                                    {
+                                        <span class="file-type-icon">@FileIcon(file.Name)</span>
+                                    }
+                                    <div class="file-meta">
+                                        <span class="file-name">@file.Name</span>
+                                        <span class="file-size">@FormatFileSize(file.Size)</span>
+                                    </div>
+                                    <button type="button" @onclick="() => RemoveAdditionalFile(file)" @onclick:stopPropagation="true" class="remove-file-btn">✕</button>
+                                </div>
+                            }
+                            <div class="add-more-hint">+ Glisser ou cliquer pour ajouter d'autres fichiers</div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="drop-prompt">
+                            <span class="drop-icon">📎</span>
+                            <span class="drop-text">Glisser-déposer ou <strong>cliquer</strong> pour sélectionner</span>
+                            <span class="drop-hint">PDF, images, Word, Excel — max 10 Mo chacun</span>
+                        </div>
+                    }
+                </div>
+                <InputFile @ref="additionalFilesInput" id="additionalFilesInput"
+                           class="file-input-overlay"
+                           OnChange="@HandleAdditionalFilesSelected"
+                           multiple
+                           accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" />
+            </div>
+        </div>
+
+        @* Barre de progression *@
+        @if (isSubmitting)
+        {
+            <div class="progress-section">
+                <div class="progress-status">@submitStatus</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" style="width: @submitProgress%"></div>
+                </div>
+                <span class="progress-percent">@submitProgress%</span>
+            </div>
+        }
+
+        <div class="submit-section">
+            <BackButton Label="Annuler" />
+            <button type="submit" class="btn-submit" disabled="@isSubmitting">
+                @if (isSubmitting)
+                {
+                    <span>Envoi en cours...</span>
+                }
+                else
+                {
+                    <span>Enregistrer le dépôt de la facture</span>
+                }
+            </button>
+        </div>
+
+    </EditForm>
+</div>
+
+<style>
+    .container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 30px;
+        background: linear-gradient(to bottom, #d4e4f0 0%, #e8f0f7 100%);
+        border-radius: 8px;
+    }
+
+    .invoice-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-label, label {
+        font-size: 14px;
+        color: #4a5568;
+        font-weight: 500;
+    }
+
+    .radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .radio-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: white;
+        padding: 12px;
+        border-radius: 4px;
+    }
+
+        .radio-item input[type="radio"] { width: 18px; height: 18px; }
+        .radio-item label { flex: 1; margin: 0; }
+
+    .inline-select {
+        flex: 1;
+        padding: 8px 10px;
+        border: 1px solid #cbd5e0;
+        border-radius: 4px;
+        font-size: 13px;
+        background: white;
+    }
+
+        .inline-select:disabled { background: #f7fafc; color: #a0aec0; cursor: not-allowed; }
+
+    .help-link {
+        font-size: 13px;
+        color: #5a67d8;
+        text-decoration: none;
+        font-style: italic;
+    }
+
+        .help-link:hover { text-decoration: underline; }
+
+    .form-input, .form-select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e0;
+        border-radius: 4px;
+        font-size: 14px;
+        background: white;
+    }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #5a67d8;
+            box-shadow: 0 0 0 3px rgba(90, 103, 216, 0.1);
+        }
+
+    /* ── Drop zone ── */
+    .drop-zone-wrapper {
+        position: relative;
+    }
+
+    .file-upload-zone {
+        background: white;
+        border: 2px dashed #cbd5e0;
+        border-radius: 6px;
+        padding: 20px;
+        min-height: 90px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: border-color 0.2s, background 0.2s;
+        cursor: pointer;
+    }
+
+    .file-input-overlay {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Visual feedback driven by JS adding/removing .drag-over */
+    .file-upload-zone.drag-over {
+        border-color: #5a67d8;
+        background: #eef0fd;
+    }
+
+    .drop-prompt {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: #718096;
+        text-align: center;
+        pointer-events: none;
+    }
+
+    .drop-icon { font-size: 32px; }
+
+    .drop-text {
+        font-size: 14px;
+        color: #4a5568;
+    }
+
+    .drop-hint {
+        font-size: 12px;
+        color: #a0aec0;
+        font-style: italic;
+    }
+
+    /* ── Fichier sélectionné ── */
+    .files-list { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+
+    .file-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        background: #f0f4ff;
+        border: 1px solid #c3d0f5;
+        border-radius: 6px;
+        pointer-events: none;
+    }
+
+    .file-thumb {
+        width: 40px;
+        height: 40px;
+        object-fit: cover;
+        border-radius: 4px;
+        border: 1px solid #cbd5e0;
+        flex-shrink: 0;
+    }
+
+    .file-type-icon {
+        font-size: 28px;
+        flex-shrink: 0;
+        line-height: 1;
+    }
+
+    .file-meta {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .file-name {
+        font-size: 13px;
+        font-weight: 500;
+        color: #2d3748;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .file-size {
+        font-size: 11px;
+        color: #718096;
+    }
+
+    .remove-file-btn {
+        background: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 12px;
+        flex-shrink: 0;
+        pointer-events: all;
+        transition: background 0.2s;
+    }
+
+        .remove-file-btn:hover { background: #dc2626; }
+
+    .add-more-hint {
+        font-size: 12px;
+        color: #a0aec0;
+        font-style: italic;
+        text-align: center;
+        padding-top: 4px;
+    }
+
+    /* ── Barre de progression ── */
+    .progress-section {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: white;
+        border-radius: 6px;
+        padding: 12px 16px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .progress-status {
+        font-size: 13px;
+        color: #4a5568;
+        white-space: nowrap;
+        min-width: 160px;
+    }
+
+    .progress-bar-container {
+        flex: 1;
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(to right, #5a67d8, #4c51bf);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+
+    .progress-percent {
+        font-size: 12px;
+        font-weight: 600;
+        color: #5a67d8;
+        min-width: 36px;
+        text-align: right;
+    }
+
+    /* ── Alert erreur ── */
+    .alert-error-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #fee2e2;
+        border: 1px solid #fca5a5;
+        color: #991b1b;
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin-bottom: 16px;
+        font-size: 14px;
+        max-width: 800px;
+        margin: 0 auto 16px;
+    }
+
+    .alert-close-btn {
+        background: transparent;
+        border: none;
+        color: inherit;
+        font-size: 16px;
+        cursor: pointer;
+        padding: 0 4px;
+        opacity: 0.7;
+    }
+
+        .alert-close-btn:hover { opacity: 1; }
+
+    /* ── Section soumission ── */
+    .submit-section {
+        margin-top: 10px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .btn-submit {
+        flex: 1;
+        padding: 14px 24px;
+        background: #5a67d8;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+        .btn-submit:hover:not(:disabled) { background: #4c51bf; }
+        .btn-submit:active:not(:disabled) { background: #434190; }
+        .btn-submit:disabled { background: #a0aec0; cursor: not-allowed; opacity: 0.7; }
+
+    .validation-message {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+</style>
+
+<script>
+    window.eHONO = window.eHONO || {};
+
+    window.eHONO.setupDropZone = function (dropZoneId, inputId) {
+        var zone = document.getElementById(dropZoneId);
+        var input = document.getElementById(inputId);
+        if (!zone || !input) return;
+
+        var dragCounter = 0;
+
+        zone.addEventListener('dragenter', function (e) {
+            e.preventDefault();
+            dragCounter++;
+            zone.classList.add('drag-over');
+        });
+
+        zone.addEventListener('dragleave', function (e) {
+            dragCounter--;
+            if (dragCounter === 0) zone.classList.remove('drag-over');
+        });
+
+        zone.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+        });
+
+        zone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            dragCounter = 0;
+            zone.classList.remove('drag-over');
+            var files = e.dataTransfer.files;
+            if (files.length > 0) {
+                var dt = new DataTransfer();
+                Array.from(files).forEach(function (f) { dt.items.add(f); });
+                input.files = dt.files;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    };
+</script>
+
+@code {
+    // ── Constantes validation ──
+    private const long MaxFileSize = 10 * 1024 * 1024; // 10 Mo
+    private static readonly string[] InvoiceTypes   = { ".pdf", ".jpg", ".jpeg", ".png" };
+    private static readonly string[] AdditionalTypes = { ".pdf", ".jpg", ".jpeg", ".png", ".doc", ".docx", ".xls", ".xlsx" };
+
+    // ── État formulaire ──
+    private FormModel formModel = new();
+    private List<ApsKeyValue> bonCommandeList   = new();
+    private List<ApsKeyValue> contratList       = new();
+    private List<ApsKeyValue> sansReferenceList = new();
+
+    // ── État fichiers (références uniquement, lecture différée) ──
+    private IBrowserFile? invoiceFile;
+    private List<IBrowserFile> additionalFiles = new();
+    private Dictionary<string, string> imagePreviews = new(); // clé → data URL base64
+    private InputFile? invoiceFileInput;
+    private InputFile? additionalFilesInput;
+
+    // ── État UI ──
+    private bool showInvoiceFileError = false;
+    private bool isSubmitting         = false;
+    private int  submitProgress       = 0;
+    private string submitStatus       = "";
+    private string? validationError   = null;
+
+    // ── Initialisation ──
+    protected override async Task OnInitializedAsync()
+    {
+        var authState   = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var currentUser = await UserManager.GetUserAsync(authState.User);
+        if (currentUser != null)
+        {
+            bonCommandeList   = await FactureService.GetListNumeroCommande(currentUser.UserName ?? "");
+            contratList       = await FactureService.GetListContrat(currentUser.UserName ?? "");
+            sansReferenceList = await FactureService.GetListSansReference(currentUser.UserName ?? "");
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("eHONO.setupDropZone", "invoiceDropZone",    "invoiceFileInput");
+            await JSRuntime.InvokeVoidAsync("eHONO.setupDropZone", "additionalDropZone", "additionalFilesInput");
+        }
+    }
+
+    // ── Sélection fichier facture ──
+    private async Task HandleInvoiceFileSelected(InputFileChangeEventArgs e)
+    {
+        validationError = null;
+        showInvoiceFileError = false;
+        var file = e.File;
+        var error = Validate(file, InvoiceTypes);
+        if (error != null) { validationError = error; return; }
+
+        invoiceFile = file;
+        await GeneratePreviewAsync(file);
+        StateHasChanged();
+    }
+
+    // ── Sélection fichiers complémentaires ──
+    private async Task HandleAdditionalFilesSelected(InputFileChangeEventArgs e)
+    {
+        validationError = null;
+        foreach (var file in e.GetMultipleFiles())
+        {
+            var error = Validate(file, AdditionalTypes);
+            if (error != null) { validationError = error; continue; }
+
+            if (!additionalFiles.Any(f => f.Name == file.Name && f.Size == file.Size))
+            {
+                additionalFiles.Add(file);
+                await GeneratePreviewAsync(file);
+            }
+        }
+        StateHasChanged();
+    }
+
+    // ── Suppression ──
+    private void RemoveInvoiceFile()
+    {
+        if (invoiceFile != null) imagePreviews.Remove(FileKey(invoiceFile));
+        invoiceFile = null;
+        StateHasChanged();
+    }
+
+    private void RemoveAdditionalFile(IBrowserFile file)
+    {
+        imagePreviews.Remove(FileKey(file));
+        additionalFiles.Remove(file);
+        StateHasChanged();
+    }
+
+    // ── Soumission avec lecture différée et progression ──
+    private async Task HandleSubmit()
+    {
+        if (isSubmitting) return;
+        if (invoiceFile == null) { showInvoiceFileError = true; StateHasChanged(); return; }
+
+        showInvoiceFileError = false;
+        validationError = null;
+        isSubmitting = true;
+        var allFiles = new List<(IBrowserFile File, string FieldName)>();
+        allFiles.Add((invoiceFile, "FactureFichier"));
+        additionalFiles.ForEach(f => allFiles.Add((f, "JustificatifsFichiers")));
+
+        var totalSteps = allFiles.Count + 1; // +1 pour l'appel API
+        var step = 0;
+
+        try
+        {
+            var uploadFiles = new List<ApsFileToField>();
+            foreach (var (file, fieldName) in allFiles)
+            {
+                submitStatus = $"Lecture : {file.Name}";
+                submitProgress = step * 100 / totalSteps;
+                StateHasChanged();
+                await Task.Yield(); // laisse Blazor rafraîchir l'UI
+
+                var bytes = await ReadFileBytesAsync(file);
+                uploadFiles.Add(new ApsFileToField
+                {
+                    KeyFileName = file.Name,
+                    FieldName   = fieldName,
+                    FileName    = Path.GetFileName(file.Name),
+                    FileContent = bytes
+                });
+                step++;
+            }
+
+            submitStatus   = "Envoi au serveur...";
+            submitProgress = step * 100 / totalSteps;
+            StateHasChanged();
+            await Task.Yield();
+
+            var invoiceModel = new FactureModel
+            {
+                NumeroFacture  = formModel.ReferenceFacture,
+                DateFacture    = formModel.DateFacture,
+                Devise         = formModel.Devise,
+                MontantHT      = formModel.MontantHT,
+                MontantTTC     = formModel.MontantTTC,
+                NumeroCommande = formModel.ReferenceType switch
+                {
+                    "BonCommande"  => formModel.SelectedBonCommande,
+                    "Contrat"      => formModel.SelectedContrat,
+                    _              => formModel.SelectedSansReference
+                }
+            };
+            invoiceModel.UploadFiles.AddRange(uploadFiles);
+
+            var authState   = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var currentUser = await UserManager.GetUserAsync(authState.User);
+            if (currentUser != null)
+            {
+                await FactureService.SaveFacture(currentUser.UserName ?? "", invoiceModel);
+                submitProgress = 100;
+                StateHasChanged();
+                Navigation.NavigateTo("/");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur soumission : {ex.Message}");
+            validationError = $"Erreur lors de l'envoi : {ex.Message}";
+            isSubmitting = false;
+            StateHasChanged();
+        }
+    }
+
+    // ── Génération aperçu image (lecture immédiate, affichage uniquement) ──
+    private async Task GeneratePreviewAsync(IBrowserFile file)
+    {
+        var ext = Path.GetExtension(file.Name).ToLowerInvariant();
+        if (ext is not (".jpg" or ".jpeg" or ".png")) return;
+        try
+        {
+            var bytes    = await ReadFileBytesAsync(file);
+            var mime     = ext == ".png" ? "image/png" : "image/jpeg";
+            imagePreviews[FileKey(file)] = $"data:{mime};base64,{Convert.ToBase64String(bytes)}";
+        }
+        catch { /* aperçu optionnel */ }
+    }
+
+    // ── Validation ──
+    private static string? Validate(IBrowserFile file, string[] accepted)
+    {
+        var ext = Path.GetExtension(file.Name).ToLowerInvariant();
+        if (!accepted.Contains(ext))
+            return $"Type non autorisé : {ext} — ({file.Name})";
+        if (file.Size > MaxFileSize)
+            return $"Fichier trop volumineux : {FormatFileSize(file.Size)} — max 10 Mo ({file.Name})";
+        return null;
+    }
+
+    // ── Helpers ──
+    private static string FileKey(IBrowserFile f) => $"{f.Name}_{f.Size}";
+
+    private static string FileIcon(string name) =>
+        Path.GetExtension(name).ToLowerInvariant() switch
+        {
+            ".pdf"            => "📋",
+            ".jpg" or ".jpeg"
+                   or ".png"  => "🖼️",
+            ".doc" or ".docx" => "📝",
+            ".xls" or ".xlsx" => "📊",
+            _                 => "📄"
+        };
+
+    private static string FormatFileSize(long bytes)
+    {
+        string[] sizes = { "o", "Ko", "Mo", "Go" };
+        double len = bytes;
+        int order = 0;
+        while (len >= 1024 && order < sizes.Length - 1) { order++; len /= 1024; }
+        return $"{len:0.##} {sizes[order]}";
+    }
+
+    private async Task<byte[]> ReadFileBytesAsync(IBrowserFile file)
+    {
+        using var stream = file.OpenReadStream(MaxFileSize);
+        using var ms     = new MemoryStream();
+        await stream.CopyToAsync(ms);
+        return ms.ToArray();
+    }
+
+    // ── Modèle formulaire ──
+    public class FormModel
+    {
+        [Required(ErrorMessage = "Veuillez sélectionner un type de référence")]
+        public string ReferenceType { get; set; } = "BonCommande";
+        public string SelectedBonCommande   { get; set; } = "";
+        public string SelectedContrat       { get; set; } = "";
+        public string SelectedSansReference { get; set; } = "";
+
+        [Required(ErrorMessage = "Le numéro de facture est requis")]
+        public string ReferenceFacture { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "La date de facture est requise")]
+        public DateTime DateFacture { get; set; } = DateTime.Today;
+
+        [Required(ErrorMessage = "La devise est requise")]
+        public string Devise { get; set; } = "XPF";
+
+        [Required(ErrorMessage = "Le montant HT est requis")]
+        [Range(0.01, double.MaxValue, ErrorMessage = "Le montant HT doit être supérieur à 0")]
+        public double MontantHT { get; set; }
+
+        [Required(ErrorMessage = "Le montant TTC est requis")]
+        [Range(0.01, double.MaxValue, ErrorMessage = "Le montant TTC doit être supérieur à 0")]
+        public double MontantTTC { get; set; }
+    }
+}

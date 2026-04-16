@@ -1,0 +1,160 @@
+@page "/select-society"
+@rendermode InteractiveServer
+@using eHONO.Services
+@inject AppQueryService AppService
+@inject NavigationManager Navigation
+
+<PageTitle>Choisir un portail — e-Hono</PageTitle>
+<div class="home-header">
+    <div class="home-header-images"><img src="/images/GroupeOPT.png" alt="e-HONO" class="home-header-logo"></div>
+    <div class="home-header-title">e-Hono, <span>le portail Fournisseurs du groupe OPT</span></div>
+</div>
+<div class="ps-page">
+
+    <div class="ps-card">
+        <div class="ps-logo-wrap">
+            <img src="/images/GroupeOPT.png" alt="Groupe OPT" class="ps-logo" />
+        </div>
+        <h1 class="ps-title">e-Hono</h1>
+        <p class="ps-subtitle">Portail fournisseurs du Groupe OPT</p>
+
+        <div class="ps-divider"></div>
+
+        <p class="ps-instruction">Sélectionnez votre entité pour continuer</p>
+
+        <div class="ps-portals">
+            <button class="ps-portal" @onclick="SelectOPT">
+                <img src="/images/logo-opt.png" alt="OPT" class="ps-portal__img" />
+                <span class="ps-portal__name">OPT</span>
+                <span class="ps-portal__sub">Office des Postes et Télécommunications</span>
+            </button>
+
+            <button class="ps-portal" @onclick="SelectONATi">
+                <img src="/images/logo-onati.png" alt="ONATi" class="ps-portal__img" />
+                <span class="ps-portal__name">ONATi</span>
+                <span class="ps-portal__sub">Office National des Technologies de l'Information</span>
+            </button>
+
+            <button class="ps-portal" @onclick="SelectFareRata">
+                <img src="/images/logo-farerata.png" alt="Fare Rata" class="ps-portal__img" />
+                <span class="ps-portal__name">Fare Rata</span>
+                <span class="ps-portal__sub">Filiale du Groupe OPT</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ps-page {
+        min-height: calc(100vh - 60px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        background: linear-gradient(160deg, #eff6ff 0%, #f8fafc 55%, #f0fdf4 100%);
+    }
+
+    .ps-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        box-shadow: 0 12px 40px rgba(0,0,0,.08);
+        padding: 48px 44px 52px;
+        width: 100%;
+        max-width: 560px;
+        text-align: center;
+    }
+
+    .ps-logo-wrap { margin-bottom: 16px; }
+    .ps-logo { height: 64px; object-fit: contain; }
+
+    .ps-title {
+        font-size: 30px;
+        font-weight: 800;
+        color: #1e40af;
+        letter-spacing: -.04em;
+        margin: 0 0 6px;
+    }
+
+    .ps-subtitle {
+        font-size: 14px;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .ps-divider {
+        height: 1px;
+        background: #e2e8f0;
+        margin: 28px 0;
+    }
+
+    .ps-instruction {
+        font-size: 14px;
+        font-weight: 600;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        margin: 0 0 20px;
+    }
+
+    .ps-portals {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .ps-portal {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 20px;
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        cursor: pointer;
+        text-align: left;
+        transition: all .2s ease;
+        width: 100%;
+    }
+
+        .ps-portal:hover {
+            border-color: #1d4ed8;
+            background: #eff6ff;
+            transform: translateX(4px);
+            box-shadow: 0 4px 14px rgba(29,78,216,.12);
+        }
+
+    .ps-portal__img {
+        height: 44px;
+        width: 72px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .ps-portal__name {
+        font-size: 16px;
+        font-weight: 700;
+        color: #0f172a;
+        display: block;
+        line-height: 1.2;
+    }
+
+    .ps-portal__sub {
+        font-size: 12px;
+        color: #64748b;
+        display: block;
+        line-height: 1.4;
+        margin-top: 2px;
+    }
+
+    @@media (max-width: 480px) {
+        .ps-card { padding: 32px 24px 36px; }
+        .ps-portal__img { width: 56px; height: 36px; }
+    }
+</style>
+
+@code {
+    private void SelectOPT()      { AppService.SetCurrentApp("OPTLocal"); Navigation.NavigateTo("Account/Login"); }
+    private void SelectFareRata() { AppService.SetCurrentApp("FareRata"); Navigation.NavigateTo("Account/Login"); }
+    private void SelectONATi()    { AppService.SetCurrentApp("ONATi");    Navigation.NavigateTo("Account/Login"); }
+}

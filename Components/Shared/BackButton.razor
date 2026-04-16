@@ -1,0 +1,12 @@
+@inject IJSRuntime JSRuntime
+
+<button class="btn-back" @onclick="GoBack">← @Label</button>
+
+@code {
+    [Parameter] public string Label { get; set; } = "Retour";
+
+    private async Task GoBack()
+    {
+        await JSRuntime.InvokeVoidAsync("history.back");
+    }
+}
