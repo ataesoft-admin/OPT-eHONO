@@ -1,7 +1,6 @@
 @page "/select-society"
 @rendermode InteractiveServer
 @using eHONO.Services
-@inject AppQueryService AppService
 @inject NavigationManager Navigation
 
 <PageTitle>Choisir un portail — e-Hono</PageTitle>
@@ -154,7 +153,7 @@
 </style>
 
 @code {
-    private void SelectOPT()      { AppService.SetCurrentApp("OPTLocal"); Navigation.NavigateTo("Account/Login"); }
-    private void SelectFareRata() { AppService.SetCurrentApp("FareRata"); Navigation.NavigateTo("Account/Login"); }
-    private void SelectONATi()    { AppService.SetCurrentApp("ONATi");    Navigation.NavigateTo("Account/Login"); }
+    private void SelectOPT()      => Navigation.NavigateTo("Account/Login?company=OPT");
+    private void SelectFareRata() => Navigation.NavigateTo("Account/Login?company=FareRata");
+    private void SelectONATi()    => Navigation.NavigateTo("Account/Login?company=ONATi");
 }

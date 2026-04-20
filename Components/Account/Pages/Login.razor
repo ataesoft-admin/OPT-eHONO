@@ -13,6 +13,7 @@
 @inject UserSession Session
 @inject ISessionIdService SessionIdService
 @inject ISessionStorageService SessionStorage
+@inject AppQueryService AppService
 
 <PageTitle>Log in</PageTitle>
 <style>
@@ -259,8 +260,25 @@
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
 
+    [SupplyParameterFromQuery]
+    private string? Company { get; set; }
+
+    // Correspondance paramètre URL → clé interne
+    private static readonly Dictionary<string, string> CompanyKeyMap = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["OPT"]      = "OPTLocal",
+        ["ONATi"]    = "ONATi",
+        ["FareRata"] = "FareRata",
+    };
+
     protected override async Task OnInitializedAsync()
     {
+        // Si un paramètre ?company= est présent dans l'URL, il prend la priorité
+        if (!string.IsNullOrEmpty(Company) && CompanyKeyMap.TryGetValue(Company, out var internalKey))
+        {
+            AppService.SetCurrentApp(internalKey);
+        }
+
         string sessionID = SessionIdService.GetOrCreateSessionId();
         CurrentAppName = SessionStorage.GetParameter(sessionID, "CurrentAppName") ?? "";
         switch (CurrentAppName)

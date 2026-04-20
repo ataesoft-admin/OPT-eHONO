@@ -40,11 +40,16 @@ namespace eHONO.Services
             //throw new NotImplementedException();
         }
 
-        public Task SendPasswordResetLinkAsync(ApplicationUser user, string email, string resetLink)
+        public async Task SendPasswordResetLinkAsync(ApplicationUser user, string email, string resetLink)
         {
-            //TODO
-            return Task.CompletedTask;
-            //throw new NotImplementedException();
+            string subject = "Réinitialisation de votre mot de passe";
+            string htmlMessage = $"""
+                <p>Bonjour {user.UserName},</p>
+                <p>Vous avez demandé la réinitialisation de votre mot de passe.</p>
+                <p><a href='{resetLink}'>Cliquez ici pour réinitialiser votre mot de passe</a></p>
+                <p>Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>
+                """;
+            await _AppQueryService.SendEmailAsync(email, subject, htmlMessage);
         }
     }
 }
