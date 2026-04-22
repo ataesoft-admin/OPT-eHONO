@@ -1,4 +1,5 @@
 @using System.Globalization
+@rendermode InteractiveServer
 @inject NavigationManager Navigation
 
 <div class="lang-switcher">
@@ -62,7 +63,10 @@
     private void SetLanguage(string culture)
     {
         if (culture == _current) return;
-        var encodedUri = Uri.EscapeDataString(Navigation.Uri);
-        Navigation.NavigateTo($"/api/culture/set?culture={culture}&redirectUri={encodedUri}", forceLoad: true);
+        // Extraire le chemin relatif depuis l'URL absolue (LocalRedirect n'accepte que les chemins relatifs)
+        var uri = new Uri(Navigation.Uri);
+        var relativePath = uri.PathAndQuery;
+        var encodedPath = Uri.EscapeDataString(relativePath);
+        Navigation.NavigateTo($"/api/culture/set?culture={culture}&redirectUri={encodedPath}", forceLoad: true);
     }
 }

@@ -120,7 +120,12 @@ app.MapGet("/api/culture/set", (string culture, string redirectUri, HttpContext 
         CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
         new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true }
     );
-    return Results.LocalRedirect(redirectUri);
+    // Garantir un chemin local même si l'appelant envoie une URL absolue
+    var localPath = Uri.TryCreate(redirectUri, UriKind.Absolute, out var abs)
+        ? abs.PathAndQuery
+        : redirectUri;
+    if (string.IsNullOrEmpty(localPath) || localPath[0] != '/') localPath = "/" + localPath;
+    return Results.LocalRedirect(localPath);
 });
 
 // Configure the HTTP request pipeline.
