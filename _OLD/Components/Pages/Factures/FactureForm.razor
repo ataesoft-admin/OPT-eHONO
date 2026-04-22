@@ -1,4 +1,5 @@
 ﻿@page "/Factures/FactureForm/{FactureId}"
+@rendermode InteractiveServer
 
 @using eHONO.Models
 @using eHONO.Services
@@ -10,6 +11,7 @@
 @inject UserManager<ApplicationUser> UserManager
 @inject FactureService FactureService
 @inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Formulaire Facture</PageTitle>
 
@@ -79,9 +81,24 @@ else
                 formData.SetValue("Devise", factureModel?.Devise); // formModel.Devise = factureModel.Devise;
                 formData.SetValue("MontantHTDevise", factureModel?.MontantHT); // formModel.MontantHT = factureModel.MontantHT;
                 formData.SetValue("MontantTTCDevise", factureModel?.MontantTTC); // formModel.MontantTTC = factureModel.MontantTTC
-                formData.SetValue("Statut", factureModel?.Statut);
+                formData.SetValue("StatutExterne", factureModel?.StatutExterne);
+
                 //facture.NomFournisseur = doc.GetStringValue("Fournisseur");
                 //facture.CodeFournisseur = doc.GetStringValue("CodeFournisseur");
+                if (factureModel?.Files.Count > 0)
+                {
+                    List<eHONO.Components.DynamicFormWithPresentation.FileData> files = new List<eHONO.Components.DynamicFormWithPresentation.FileData>();
+                    foreach (var f in factureModel.Files)
+                    {
+                        files.Add(new eHONO.Components.DynamicFormWithPresentation.FileData
+                        {
+                        FileName = f.FileName,
+                        Size = f.FileSize,
+                        });
+                    }
+                    formData.SetValue("FactureFichier", files);
+                }
+
 
                 formConfig = await FormConfigService.LoadConfigWithPresentationAsync(CurrentUserName, IdForm??"");
                 formConfig.EditableFields.AddRange(factureModel?.EditableFields);
@@ -140,10 +157,9 @@ else
         StateHasChanged();
     }
 
-    private void HandleCancel()
+    private async Task HandleCancel()
     {
-        message = "Modification annulée";
-        StateHasChanged();
+        await JSRuntime.InvokeVoidAsync("history.back");
     }
 }
 

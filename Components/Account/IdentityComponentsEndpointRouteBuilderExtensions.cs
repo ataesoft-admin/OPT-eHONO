@@ -49,6 +49,14 @@ namespace Microsoft.AspNetCore.Routing
                 return TypedResults.LocalRedirect(returnUrl);//JR 20251001 $"~/{returnUrl}");
             });
 
+            // Déconnexion forcée par GET (session perdue côté serveur)
+            accountGroup.MapGet("/SessionExpired", async (
+                [FromServices] SignInManager<ApplicationUser> signInManager) =>
+            {
+                await signInManager.SignOutAsync();
+                return TypedResults.LocalRedirect("/");
+            });
+
             var manageGroup = accountGroup.MapGroup("/Manage").RequireAuthorization();
 
             manageGroup.MapPost("/LinkExternalLogin", async (

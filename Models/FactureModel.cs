@@ -21,7 +21,7 @@ namespace eHONO.Models
         [Display(Name ="Statut")]
         [ReadOnly(true)]
         [DefaultValue("")]
-        public string Statut { get; set; }
+        public string StatutExterne { get; set; }
 
         [Display(Name = "N° de commande (CACxxxxOTITxxxxxx)")]
         [Required]

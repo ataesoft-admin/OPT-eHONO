@@ -36,14 +36,14 @@ namespace eHONO.Services
                     facture.Devise = doc.GetStringValue("Devise");
                     facture.MontantHT = doc.GetDoubleValue("MontantHTDevise") ?? 0;
                     facture.MontantTTC = doc.GetDoubleValue("MontantTTCDevise") ?? 0;
-                    facture.Statut = doc.GetStringValue("StatutExterne");
+                    facture.StatutExterne = doc.GetStringValue("StatutExterne");
                     factures.Add(facture);
                 }
             }
 
             return factures;
         }
-        public async Task<bool> SaveFacture(string userName, FactureModel facture)
+        public async Task<bool> SaveFacture(string userName, FactureModel facture, string? wkfAction=null, string? wkfComment=null)
         {
             List<ApsKeyValue> values = new List<ApsKeyValue>();
             //Header Fields
@@ -51,6 +51,10 @@ namespace eHONO.Services
             values.Add(new ApsKeyValue { Name = "IdForm", Value = "Facture_____________________________" });
             values.Add(new ApsKeyValue { Name = "ProcessName", Value = "Facture" });
             values.Add(new ApsKeyValue { Name = "UserName", Value = userName });
+            if(!string.IsNullOrEmpty(wkfAction))
+                values.Add(new ApsKeyValue { Name = "WkfAction", Value = wkfAction });
+            if (!string.IsNullOrEmpty(wkfComment))
+                values.Add(new ApsKeyValue { Name = "WkfComment", Value = wkfComment });
             //Document Fields
             values.Add(new ApsKeyValue { Name = "FLD_ReferenceCACX3", Value = facture.NumeroCommande });
             values.Add(new ApsKeyValue { Name = "FLD_ReferenceExterne", Value = facture.NumeroFacture });
@@ -98,7 +102,7 @@ namespace eHONO.Services
                 facture.Devise = apsDoc.GetStringValue("Devise");
                 facture.MontantHT = apsDoc.GetDoubleValue("MontantHTDevise") ?? 0;
                 facture.MontantTTC = apsDoc.GetDoubleValue("MontantTTCDevise") ?? 0;
-                facture.Statut = apsDoc.GetStringValue("StatutExterne");
+                facture.StatutExterne = apsDoc.GetStringValue("StatutExterne");
                 if (apsDoc.Files != null)
                     facture.SetFiles(apsDoc.Files);
                 return facture;

@@ -1,0 +1,559 @@
+﻿@page "/Factures/ViewFacture/{FactureId}"
+@rendermode InteractiveServer
+@using ApsExternPortal.ApsWeb
+@using eHONO.Services
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject UserManager<ApplicationUser> UserManager
+@inject FactureService FactureService
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Détails de la Facture</PageTitle>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-error">
+        <span class="alert-icon">⚠️</span>
+        <span class="alert-message">@errorMessage</span>
+        <button @onclick="ClearErrorMessage" class="alert-close">✕</button>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success">
+        <span class="alert-icon">✓</span>
+        <span class="alert-message">@successMessage</span>
+        <button @onclick="ClearSuccessMessage" class="alert-close">✕</button>
+    </div>
+}
+
+<div class="page-body">
+
+    @* ── Alertes ── *@
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="vf-alert vf-alert--error">
+            <span class="vf-alert__icon">⚠️</span>
+            <span class="vf-alert__msg">@errorMessage</span>
+            <button @onclick="ClearErrorMessage" class="vf-alert__close">✕</button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="vf-alert vf-alert--success">
+            <span class="vf-alert__icon">✓</span>
+            <span class="vf-alert__msg">@successMessage</span>
+            <button @onclick="ClearSuccessMessage" class="vf-alert__close">✕</button>
+        </div>
+    }
+
+    @if (isLoading)
+    {
+        <div class="vf-state">
+            <div class="vf-spinner"></div>
+            <span>Chargement en cours…</span>
+        </div>
+    }
+    else if (factureModel == null)
+    {
+        <div class="vf-state vf-state--error">
+            <span style="font-size:32px">📭</span>
+            <span>Facture introuvable</span>
+        </div>
+    }
+    else
+    {
+        @* ── En-tête de page ── *@
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Détails de la Facture</h1>
+                <p class="page-subtitle">N° @factureModel.NumeroFacture</p>
+            </div>
+            <BackButton />
+        </div>
+
+        @* ── Grille de cartes ── *@
+        <div class="vf-grid">
+
+            @* Référence *@
+            <div class="card" >
+                <div class="card-section-title">
+                    <span class="card-section-icon">🔖</span> Référence
+                </div>
+                <div class="vf-row">
+                    <span class="vf-label">Type</span>
+                    <span class="vf-val">
+                        @if (!string.IsNullOrEmpty(factureModel.NumeroCommande))
+                        {
+                            @if (factureModel.NumeroCommande.StartsWith("CAC"))
+                            {
+                                <span class="status-badge status-badge--info">Bon de commande</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-badge--neutral">Contrat</span>
+                            }
+                        }
+                    </span>
+                </div>
+                <div class="vf-row">
+                    <span class="vf-label">N° de référence</span>
+                    <span class="vf-val vf-val--mono">@factureModel.NumeroCommande</span>
+                </div>
+            </div>
+
+            @* Informations *@
+            <div class="card">
+                <div class="card-section-title">
+                    <span class="card-section-icon">🧾</span> Informations
+                </div>
+                <div class="vf-row">
+                    <span class="vf-label">N° de facture</span>
+                    <span class="vf-val vf-val--mono">@factureModel.NumeroFacture</span>
+                </div>
+                <div class="vf-row">
+                    <span class="vf-label">Date</span>
+                    <span class="vf-val">@factureModel.DateFacture?.ToString("dd MMMM yyyy")</span>
+                </div>
+                @* <div class="vf-row">
+                    <span class="vf-label">Devise</span>
+                    <span class="vf-val">
+                        <span class="status-badge status-badge--warning">@factureModel.Devise</span>
+                    </span>
+                </div> *@
+            </div>
+
+            @* Montants *@
+            <div class="card">
+                <div class="card-section-title">
+                    <span class="card-section-icon">💰</span> Montants
+                </div>
+                <div class="vf-row">
+                    <span class="vf-label">Montant HT</span>
+                    <span class="vf-val vf-val--amount">@factureModel.MontantHT.ToString("N2") @factureModel.Devise</span>
+                </div>
+                <div class="vf-row">
+                    <span class="vf-label">Montant TTC</span>
+                    <span class="vf-val vf-val--amount-total">@factureModel.MontantTTC.ToString("N2") @factureModel.Devise</span>
+                </div>
+            </div>
+            <div class="form-section section-grid">
+                <h4 class="section-title">Montants</h4>
+                <div class="form-grid grid-cols-3">
+                    <div class="form-field">
+                        <label for="MontantHTDevise">Montant HT</label>
+                        <div class="readonly-field">@factureModel.MontantHT.ToString("N2")</div>
+                    </div>
+                    <div class="form-field">
+                        <label for="MontantTTCDevise">Montant TTC</label>
+                        <div class="readonly-field">@factureModel.MontantTTC.ToString("N2")</div>
+                    </div>
+                    <div class="form-field">
+                        <label for="Devise">Devise</label>
+                        <div class="readonly-field">@factureModel.Devise</div>
+                    </div>
+                </div>
+            </div>
+
+
+            @* Documents *@
+            @if (factureModel.Files != null && factureModel.Files.Any())
+            {
+                <div class="card vf-card--wide">
+                    <div class="card-section-title">
+                        <span class="card-section-icon">📁</span> Facture
+                    </div>
+
+                    @foreach (var file in factureModel.Files.Where(f => f.FieldName == "FactureFichier"))
+                    {
+                        <div class="vf-file">
+                            <span class="vf-file__icon">📄</span>
+                            <div class="vf-file__info">
+                                <span class="vf-file__name">@file.FileName</span>
+                                <span class="vf-file__meta">Facture principale · @FormatFileSize(file.FileSize)</span>
+                            </div>
+                            <button @onclick="() => DownloadFile(file)" class="vf-btn-dl">
+                                ↓ Télécharger
+                            </button>
+                        </div>
+                    }
+                </div>
+                <div class="card vf-card--wide">
+                    <div class="card-section-title">
+                        <span class="card-section-icon">📁</span> Documents complémentaires
+                    </div>
+
+                    @foreach (var file in factureModel.Files.Where(f => f.FieldName == "JustificatifsFichiers"))
+                    {
+                        <div class="vf-file">
+                            <span class="vf-file__icon">📎</span>
+                            <div class="vf-file__info">
+                                <span class="vf-file__name">@file.FileName</span>
+                                <span class="vf-file__meta">Justificatif · @FormatFileSize(file.FileSize)</span>
+                            </div>
+                            <button @onclick="() => DownloadFile(file)" class="vf-btn-dl">
+                                ↓ Télécharger
+                            </button>
+                        </div>
+                    }
+                </div>
+            }
+
+        </div>
+
+        @* ── Pied de page ── *@
+        <div class="vf-footer">
+            <BackButton Label="Retour à la liste" />
+        </div>
+    }
+</div>
+
+<style>
+    .card{
+        padding:5px;
+    }
+    /* ── Layout ── */
+    .vf-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+    }
+
+    .vf-card--wide { grid-column: 1 / -1; }
+
+    /* ── Section title inside card ── */
+    .card-section-title {
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: var(--clr-text-secondary, #475569);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .card-section-icon { font-size: 16px; }
+
+    /* ── Rows ── */
+    .vf-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #f1f5f9;
+        gap: 12px;
+    }
+    .vf-row:last-child { border-bottom: none; }
+    .vf-row--highlight {
+        background: #f8faff;
+        margin: 0 -20px -20px;
+        padding: 12px 20px;
+        border-radius: 0 0 12px 12px;
+        border-bottom: none;
+    }
+
+    .vf-label {
+        font-size: 13px;
+        color: var(--clr-text-secondary, #475569);
+        flex-shrink: 0;
+    }
+    .vf-val {
+        font-size: 14px;
+        color: var(--clr-text, #0f172a);
+        font-weight: 500;
+        text-align: right;
+    }
+    .vf-val--mono { font-family: monospace; letter-spacing: .02em; }
+    .vf-val--amount {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--clr-text, #0f172a);
+    }
+    .vf-val--amount-total {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--clr-primary, #1d4ed8);
+    }
+
+    /* ── File rows ── */
+    .vf-file {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 8px;
+    }
+    .vf-file:last-child { margin-bottom: 0; }
+    .vf-file__icon { font-size: 24px; flex-shrink: 0; }
+    .vf-file__info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .vf-file__name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .vf-file__meta { font-size: 12px; color: #64748b; }
+
+    .vf-btn-dl {
+        padding: 7px 14px;
+        background: var(--clr-primary, #1d4ed8);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background .2s;
+        flex-shrink: 0;
+    }
+    .vf-btn-dl:hover { background: var(--clr-primary-hover, #1e40af); }
+
+    /* ── Footer ── */
+    .vf-footer {
+        margin-top: 28px;
+        display: flex;
+        gap: 12px;
+    }
+
+    /* ── States ── */
+    .vf-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 60px 20px;
+        color: #475569;
+        font-size: 15px;
+    }
+    .vf-state--error { color: #dc2626; }
+    .vf-spinner {
+        width: 36px; height: 36px;
+        border: 3px solid #e2e8f0;
+        border-top-color: var(--clr-primary, #1d4ed8);
+        border-radius: 50%;
+        animation: spin .8s linear infinite;
+    }
+    @@keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Alerts ── */
+    .vf-alert {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        font-size: 14px;
+        animation: slideDown .25s ease;
+    }
+    @@keyframes slideDown {
+        from { opacity: 0; transform: translateY(-8px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .vf-alert--error  { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; }
+    .vf-alert--success{ background: #d1fae5; border: 1px solid #6ee7b7; color: #065f46; }
+    .vf-alert__icon   { font-size: 18px; flex-shrink: 0; }
+    .vf-alert__msg    { flex: 1; }
+    .vf-alert__close  {
+        background: none; border: none; cursor: pointer;
+        color: inherit; font-size: 16px; opacity: .6;
+        padding: 0; line-height: 1; transition: opacity .2s;
+    }
+    .vf-alert__close:hover { opacity: 1; }
+
+    @@media (max-width: 640px) {
+        .vf-grid { grid-template-columns: 1fr; }
+        .vf-card--wide { grid-column: auto; }
+        .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    }
+
+    /* Section styles */
+    .form-section {
+        margin-bottom: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 6px;
+    }
+
+    .section-title {
+        margin: 0 0 15px 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #0066cc;
+        padding-bottom: 8px;
+    }
+    /* Layout Grid */
+    .form-grid {
+        display: grid;
+        gap: 15px;
+    }
+
+    .grid-cols-1 { grid-template-columns: 1fr; }
+    .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+</style>
+<script>
+    window.downloadFile = function (filename, mimeType, base64) {
+        // Convertir base64 en blob
+        const byteCharacters = atob(base64);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: mimeType });
+
+        // Créer un lien temporaire et déclencher le téléchargement
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+
+        // Nettoyer
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+    };
+</script>
+@code {
+    [Parameter]
+    public string? FactureId { get; set; }
+    private string CurrentUserName = string.Empty;
+    private FactureModel? factureModel;
+    private bool isLoading = true;
+    private string? errorMessage;
+    private string? successMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        errorMessage = null;
+        await LoadFactureData();
+    }
+
+    private async Task LoadFactureData()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            AuthenticationState? authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            ApplicationUser? currentUser = await UserManager.GetUserAsync(authState.User);
+
+            if (currentUser != null && !string.IsNullOrEmpty(FactureId))
+            {
+                CurrentUserName = currentUser.UserName ?? "";
+                // Charger la facture depuis le service
+                factureModel = await FactureService.GetFacture(currentUser.UserName ?? "", FactureId);
+            }
+            else
+            {
+                errorMessage = "Impossible de charger la facture. Identifiant manquant.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur lors du chargement de la facture: {ex.Message}");
+            errorMessage = $"Une erreur est survenue lors du chargement de la facture : {ex.Message}";
+            factureModel = null;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private string FormatFileSize(long bytes)
+    {
+        if (bytes == 0) return "0 B";
+
+        string[] sizes = { "B", "KB", "MB", "GB" };
+        double len = bytes;
+        int order = 0;
+        while (len >= 1024 && order < sizes.Length - 1)
+        {
+            order++;
+            len = len / 1024;
+        }
+        return $"{len:0.##} {sizes[order]}";
+    }
+
+    private async Task DownloadFile(ApsFile file)
+    {
+        try
+        {
+            byte[]? fileBytes = await FactureService.GetFile(CurrentUserName, file.IdFile);
+
+            // Déterminer le type MIME en fonction de l'extension
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            var mimeType = extension switch
+            {
+                ".pdf" => "application/pdf",
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                ".doc" => "application/msword",
+                ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                ".xls" => "application/vnd.ms-excel",
+                ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                _ => "application/octet-stream"
+            };
+            if (fileBytes != null)
+            {
+                // Convertir en base64
+                var base64 = Convert.ToBase64String(fileBytes);
+
+                // Créer un lien de téléchargement et le déclencher via JavaScript
+                await JSRuntime.InvokeVoidAsync("downloadFile", file.FileName, mimeType, base64);
+
+                successMessage = $"Le fichier {file.FileName} a été téléchargé avec succès.";
+                Console.WriteLine($"Téléchargement réussi: {file.FileName}");
+
+                // Effacer le message de succès après 3 secondes
+                _ = Task.Delay(3000).ContinueWith(_ =>
+                {
+                    successMessage = null;
+                    InvokeAsync(StateHasChanged);
+                });
+
+                StateHasChanged();
+            }
+            else
+            {
+                errorMessage = "Echec du charchement du fichier.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur lors du téléchargement: {ex.Message}");
+            // Optionnel : afficher un message d'erreur à l'utilisateur
+            errorMessage = $"Erreur lors du téléchargement de {file.FileName} : {ex.Message}";
+            StateHasChanged();
+        }
+    }
+    private void ClearErrorMessage()
+    {
+        errorMessage = null;
+        StateHasChanged();
+    }
+
+    private void ClearSuccessMessage()
+    {
+        successMessage = null;
+        StateHasChanged();
+    }
+}

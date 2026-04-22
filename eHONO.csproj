@@ -8,18 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Data\QueryHttpService.cs" />
-    <Compile Remove="Data\SessionDbContext.cs" />
-    <Compile Remove="Services\CookieService.cs" />
-    <Compile Remove="Services\ICookieService.cs" />
-    <Compile Remove="Services\IQueryHttpService.cs" />
-    <Compile Remove="Services\UserSessionInitializer.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Remove="Components\Pages\Factures\DataGrid.razor" />
-    <Content Remove="Components\Pages\Factures\ListFactures.razor" />
-    <Content Remove="Components\SessionInitializer.razor" />
+    <Compile Remove="_OLD\**" />
+    <Content Remove="_OLD\**" />
+    <EmbeddedResource Remove="_OLD\**" />
+    <None Remove="_OLD\**" />
   </ItemGroup>
 
   <ItemGroup>
