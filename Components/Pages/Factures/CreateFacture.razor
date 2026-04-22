@@ -13,7 +13,7 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
 
-<PageTitle>Dépôt de Facture</PageTitle>
+<PageTitle>@L["InvoiceSubmission"]</PageTitle>
 
 @if (validationError != null)
 {
@@ -23,22 +23,23 @@
     </div>
 }
 
-<div class="container">
+<div class="container" >
+    <BackButton />
     <EditForm Model="@formModel" OnValidSubmit="@HandleSubmit" class="invoice-form">
         <DataAnnotationsValidator />
         <ValidationSummary />
 
-        <div class="form-group">
+        <div class="form-group" style="position:relative">
             <label class="form-label">
-                Sélectionner le bon de commande ou référence du contrat pour rattacher votre facture* :
+                @L["AttachReference"]
             </label>
             <div class="radio-group">
                 <InputRadioGroup @bind-Value="formModel.ReferenceType">
                     <div class="radio-item">
                         <InputRadio Value="@("BonCommande")" />
-                        <label>Bon de commande</label>
+                        <label>@L["WithPO"]</label>
                         <InputSelect @bind-Value="formModel.SelectedBonCommande" class="inline-select" disabled="@(formModel.ReferenceType != "BonCommande")">
-                            <option value="">Sélectionner un bon de commande</option>
+                            <option value="">@L["SelectPO"]</option>
                             @foreach (var bc in bonCommandeList)
                             {
                                 <option value="@bc.Name">@bc.Value</option>
@@ -47,9 +48,9 @@
                     </div>
                     <div class="radio-item">
                         <InputRadio Value="@("Contrat")" />
-                        <label>Contrat</label>
+                        <label>@L["WithContract"]</label>
                         <InputSelect @bind-Value="formModel.SelectedContrat" class="inline-select" disabled="@(formModel.ReferenceType != "Contrat")">
-                            <option value="">Sélectionner un contrat</option>
+                            <option value="">@L["SelectContract"]</option>
                             @foreach (var contrat in contratList)
                             {
                                 <option value="@contrat.Name">@contrat.Value</option>
@@ -58,9 +59,9 @@
                     </div>
                     <div class="radio-item">
                         <InputRadio Value="@("SansReference")" />
-                        <label>Sans référence</label>
+                        <label>@L["WithoutRef"]</label>
                         <InputSelect @bind-Value="formModel.SelectedSansReference" class="inline-select" disabled="@(formModel.ReferenceType != "SansReference")">
-                            <option value="">Sélectionner une direction</option>
+                            <option value="">@L["SelectDepartment"]</option>
                             @foreach (var direction in sansReferenceList)
                             {
                                 <option value="@direction.Name">@direction.Value</option>
@@ -70,25 +71,25 @@
                 </InputRadioGroup>
             </div>
             <ValidationMessage For="@(() => formModel.ReferenceType)" />
-            <a href="#" class="help-link">Vous n'avez de référence ?</a>
+            <a href="#" class="help-link">@L["NoReference"]</a>
         </div>
 
         <div class="form-group">
-            <label for="invoiceNumber">N° de la facture * :</label>
+            <label for="invoiceNumber">@L["InvoiceNumber"] * :</label>
             <InputText id="invoiceNumber" @bind-Value="formModel.ReferenceFacture" class="form-input" />
             <ValidationMessage For="@(() => formModel.ReferenceFacture)" />
         </div>
 
         <div class="form-group">
-            <label for="invoiceDate">Date de la facture * :</label>
+            <label for="invoiceDate">@L["InvoiceDate"] * :</label>
             <InputDate id="invoiceDate" @bind-Value="formModel.DateFacture" class="form-input" />
             <ValidationMessage For="@(() => formModel.DateFacture)" />
         </div>
 
         <div class="form-group">
-            <label for="currency">Devise * :</label>
+            <label for="currency">@L["Currency"] * :</label>
             <InputSelect id="currency" @bind-Value="formModel.Devise" class="form-select">
-                <option value="">Sélectionner</option>
+                <option value="">@L["Select"]</option>
                 <option value="XPF">XPF</option>
                 <option value="EUR">EUR</option>
                 <option value="USD">USD</option>
@@ -102,28 +103,28 @@
         </div>
 
         <div class="form-group">
-            <label for="amountHT">Montant HT * :</label>
+            <label for="amountHT">@L["AmountHT"] * :</label>
             <InputNumber id="amountHT" @bind-Value="formModel.MontantHT" class="form-input" />
             <ValidationMessage For="@(() => formModel.MontantHT)" />
         </div>
 
         <div class="form-group">
-            <label for="amountTTC">Montant TTC * :</label>
+            <label for="amountTTC">@L["AmountTTC"] * :</label>
             <InputNumber id="amountTTC" @bind-Value="formModel.MontantTTC" class="form-input" />
             <ValidationMessage For="@(() => formModel.MontantTTC)" />
         </div>
 
         @* Zone upload : facture principale *@
         <div class="form-group">
-            <label>Joindre la facture * :</label>
+            <label>@L["AttachInvoiceFile"] :</label>
             <div class="drop-zone-wrapper">
                 <div id="invoiceDropZone" class="file-upload-zone">
                     @if (invoiceFile != null)
                     {
                         <div class="file-item">
-                            @if (imagePreviews.TryGetValue(FileKey(invoiceFile), out var thumb))
+                            @if (invoiceFile.PreviewUrl != null)
                             {
-                                <img src="@thumb" class="file-thumb" alt="aperçu" />
+                                <img src="@invoiceFile.PreviewUrl" class="file-thumb" alt="aperçu" />
                             }
                             else
                             {
@@ -140,8 +141,8 @@
                     {
                         <div class="drop-prompt">
                             <span class="drop-icon">📁</span>
-                            <span class="drop-text">Glisser-déposer ou <strong>cliquer</strong> pour sélectionner</span>
-                            <span class="drop-hint">PDF, JPG, PNG — max 10 Mo</span>
+                            <span class="drop-text">@L["DragDropSelect"]</span>
+                            <span class="drop-hint">@L["InvoiceFileHint"]</span>
                         </div>
                     }
                 </div>
@@ -152,13 +153,13 @@
             </div>
             @if (showInvoiceFileError)
             {
-                <div class="validation-message">Le fichier de facture est requis</div>
+                <div class="validation-message">@L["InvoiceFileRequired"]</div>
             }
         </div>
 
         @* Zone upload : documents complémentaires *@
         <div class="form-group">
-            <label>Documents complémentaires :</label>
+            <label>@L["AdditionalDocuments"] :</label>
             <div class="drop-zone-wrapper">
                 <div id="additionalDropZone" class="file-upload-zone">
                     @if (additionalFiles.Any())
@@ -167,9 +168,9 @@
                             @foreach (var file in additionalFiles)
                             {
                                 <div class="file-item">
-                                    @if (imagePreviews.TryGetValue(FileKey(file), out var thumb))
+                                    @if (file.PreviewUrl != null)
                                     {
-                                        <img src="@thumb" class="file-thumb" alt="aperçu" />
+                                        <img src="@file.PreviewUrl" class="file-thumb" alt="aperçu" />
                                     }
                                     else
                                     {
@@ -182,15 +183,15 @@
                                     <button type="button" @onclick="() => RemoveAdditionalFile(file)" @onclick:stopPropagation="true" class="remove-file-btn">✕</button>
                                 </div>
                             }
-                            <div class="add-more-hint">+ Glisser ou cliquer pour ajouter d'autres fichiers</div>
+                            <div class="add-more-hint">@L["AddMoreFiles"]</div>
                         </div>
                     }
                     else
                     {
                         <div class="drop-prompt">
                             <span class="drop-icon">📎</span>
-                            <span class="drop-text">Glisser-déposer ou <strong>cliquer</strong> pour sélectionner</span>
-                            <span class="drop-hint">PDF, images, Word, Excel — max 10 Mo chacun</span>
+                            <span class="drop-text">@L["DragDropSelect"]</span>
+                            <span class="drop-hint">@L["AdditionalFilesHint"]</span>
                         </div>
                     }
                 </div>
@@ -215,15 +216,15 @@
         }
 
         <div class="submit-section">
-            <BackButton Label="Annuler" />
+            <BackButton Label="@L["Cancel"]" />
             <button type="submit" class="btn-submit" disabled="@isSubmitting">
                 @if (isSubmitting)
                 {
-                    <span>Envoi en cours...</span>
+                    <span>@L["Sending"]</span>
                 }
                 else
                 {
-                    <span>Enregistrer le dépôt de la facture</span>
+                    <span>@L["SaveInvoice"]</span>
                 }
             </button>
         </div>
@@ -599,10 +600,10 @@
     private List<ApsKeyValue> contratList       = new();
     private List<ApsKeyValue> sansReferenceList = new();
 
-    // ── État fichiers (références uniquement, lecture différée) ──
-    private IBrowserFile? invoiceFile;
-    private List<IBrowserFile> additionalFiles = new();
-    private Dictionary<string, string> imagePreviews = new(); // clé → data URL base64
+    // ── Modèle fichier : bytes lus dès la sélection, jamais de référence IBrowserFile conservée ──
+    private record FileEntry(string Name, long Size, byte[] Bytes, string? PreviewUrl);
+    private FileEntry? invoiceFile;
+    private List<FileEntry> additionalFiles = new();
     private InputFile? invoiceFileInput;
     private InputFile? additionalFilesInput;
 
@@ -635,94 +636,80 @@
         }
     }
 
-    // ── Sélection fichier facture ──
+    // ── Sélection fichier facture — bytes lus immédiatement ──
     private async Task HandleInvoiceFileSelected(InputFileChangeEventArgs e)
     {
         validationError = null;
         showInvoiceFileError = false;
         var file = e.File;
-        var error = Validate(file, InvoiceTypes);
+        var error = Validate(file.Name, file.Size, InvoiceTypes);
         if (error != null) { validationError = error; return; }
 
-        invoiceFile = file;
-        await GeneratePreviewAsync(file);
-        StateHasChanged();
+        try
+        {
+            var bytes   = await ReadFileBytesAsync(file);  // lecture AVANT tout StateHasChanged
+            var preview = BuildPreviewUrl(bytes, file.Name);
+            invoiceFile = new FileEntry(file.Name, file.Size, bytes, preview);
+        }
+        catch (Exception ex) { validationError = $"Erreur de lecture : {ex.Message}"; }
+        // Blazor appelle StateHasChanged automatiquement après le handler
     }
 
-    // ── Sélection fichiers complémentaires ──
+    // ── Sélection fichiers complémentaires — bytes lus immédiatement ──
     private async Task HandleAdditionalFilesSelected(InputFileChangeEventArgs e)
     {
         validationError = null;
         foreach (var file in e.GetMultipleFiles())
         {
-            var error = Validate(file, AdditionalTypes);
+            var error = Validate(file.Name, file.Size, AdditionalTypes);
             if (error != null) { validationError = error; continue; }
 
-            if (!additionalFiles.Any(f => f.Name == file.Name && f.Size == file.Size))
+            if (additionalFiles.Any(f => f.Name == file.Name && f.Size == file.Size)) continue;
+
+            try
             {
-                additionalFiles.Add(file);
-                await GeneratePreviewAsync(file);
+                var bytes   = await ReadFileBytesAsync(file);  // lecture AVANT tout StateHasChanged
+                var preview = BuildPreviewUrl(bytes, file.Name);
+                additionalFiles.Add(new FileEntry(file.Name, file.Size, bytes, preview));
             }
+            catch (Exception ex) { validationError = $"Erreur de lecture ({file.Name}) : {ex.Message}"; }
         }
-        StateHasChanged();
+        // Blazor appelle StateHasChanged automatiquement après le handler
     }
 
     // ── Suppression ──
-    private void RemoveInvoiceFile()
-    {
-        if (invoiceFile != null) imagePreviews.Remove(FileKey(invoiceFile));
-        invoiceFile = null;
-        StateHasChanged();
-    }
+    private void RemoveInvoiceFile() => invoiceFile = null;
 
-    private void RemoveAdditionalFile(IBrowserFile file)
-    {
-        imagePreviews.Remove(FileKey(file));
-        additionalFiles.Remove(file);
-        StateHasChanged();
-    }
+    private void RemoveAdditionalFile(FileEntry file) => additionalFiles.Remove(file);
 
     // ── Soumission avec lecture différée et progression ──
+    // ── Soumission — bytes déjà lus à la sélection, aucun accès IBrowserFile ──
     private async Task HandleSubmit()
     {
         if (isSubmitting) return;
-        if (invoiceFile == null) { showInvoiceFileError = true; StateHasChanged(); return; }
+        if (invoiceFile == null) { showInvoiceFileError = true; return; }
 
         showInvoiceFileError = false;
         validationError = null;
         isSubmitting = true;
-        var allFiles = new List<(IBrowserFile File, string FieldName)>();
-        allFiles.Add((invoiceFile, "FactureFichier"));
-        additionalFiles.ForEach(f => allFiles.Add((f, "JustificatifsFichiers")));
 
-        var totalSteps = allFiles.Count + 1; // +1 pour l'appel API
-        var step = 0;
+        // Construire la liste depuis les bytes pré-lus — aucun OpenReadStream ici
+        var uploadFiles = new List<ApsFileToField>
+        {
+            new() { KeyFileName = invoiceFile.Name, FieldName = "FactureFichier",
+                    FileName = Path.GetFileName(invoiceFile.Name), FileContent = invoiceFile.Bytes }
+        };
+        additionalFiles.ForEach(f => uploadFiles.Add(new()
+        {
+            KeyFileName = f.Name, FieldName = "JustificatifsFichiers",
+            FileName = Path.GetFileName(f.Name), FileContent = f.Bytes
+        }));
 
         try
         {
-            var uploadFiles = new List<ApsFileToField>();
-            foreach (var (file, fieldName) in allFiles)
-            {
-                submitStatus = $"Lecture : {file.Name}";
-                submitProgress = step * 100 / totalSteps;
-                StateHasChanged();
-                await Task.Yield(); // laisse Blazor rafraîchir l'UI
-
-                var bytes = await ReadFileBytesAsync(file);
-                uploadFiles.Add(new ApsFileToField
-                {
-                    KeyFileName = file.Name,
-                    FieldName   = fieldName,
-                    FileName    = Path.GetFileName(file.Name),
-                    FileContent = bytes
-                });
-                step++;
-            }
-
             submitStatus   = "Envoi au serveur...";
-            submitProgress = step * 100 / totalSteps;
-            StateHasChanged();
-            await Task.Yield();
+            submitProgress = 50;
+            StateHasChanged();  // sûr : tous les bytes sont déjà en mémoire
 
             var invoiceModel = new FactureModel
             {
@@ -759,33 +746,25 @@
         }
     }
 
-    // ── Génération aperçu image (lecture immédiate, affichage uniquement) ──
-    private async Task GeneratePreviewAsync(IBrowserFile file)
+    // ── Génération aperçu image depuis bytes déjà lus ──
+    private static string? BuildPreviewUrl(byte[] bytes, string fileName)
     {
-        var ext = Path.GetExtension(file.Name).ToLowerInvariant();
-        if (ext is not (".jpg" or ".jpeg" or ".png")) return;
-        try
-        {
-            var bytes    = await ReadFileBytesAsync(file);
-            var mime     = ext == ".png" ? "image/png" : "image/jpeg";
-            imagePreviews[FileKey(file)] = $"data:{mime};base64,{Convert.ToBase64String(bytes)}";
-        }
-        catch { /* aperçu optionnel */ }
+        var ext = Path.GetExtension(fileName).ToLowerInvariant();
+        if (ext is not (".jpg" or ".jpeg" or ".png")) return null;
+        var mime = ext == ".png" ? "image/png" : "image/jpeg";
+        return $"data:{mime};base64,{Convert.ToBase64String(bytes)}";
     }
 
     // ── Validation ──
-    private static string? Validate(IBrowserFile file, string[] accepted)
+    private static string? Validate(string name, long size, string[] accepted)
     {
-        var ext = Path.GetExtension(file.Name).ToLowerInvariant();
+        var ext = Path.GetExtension(name).ToLowerInvariant();
         if (!accepted.Contains(ext))
-            return $"Type non autorisé : {ext} — ({file.Name})";
-        if (file.Size > MaxFileSize)
-            return $"Fichier trop volumineux : {FormatFileSize(file.Size)} — max 10 Mo ({file.Name})";
+            return $"Type non autorisé : {ext} — ({name})";
+        if (size > MaxFileSize)
+            return $"Fichier trop volumineux : {FormatFileSize(size)} — max 10 Mo ({name})";
         return null;
     }
-
-    // ── Helpers ──
-    private static string FileKey(IBrowserFile f) => $"{f.Name}_{f.Size}";
 
     private static string FileIcon(string name) =>
         Path.GetExtension(name).ToLowerInvariant() switch

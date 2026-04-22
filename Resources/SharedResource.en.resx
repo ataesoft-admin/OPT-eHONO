@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata"><xsd:complexType><xsd:sequence><xsd:element name="value" type="xsd:string" minOccurs="0" /></xsd:sequence><xsd:attribute name="name" use="required" type="xsd:string" /><xsd:attribute name="type" type="xsd:string" /><xsd:attribute name="mimetype" type="xsd:string" /><xsd:attribute ref="xml:space" /></xsd:complexType></xsd:element>
+          <xsd:element name="assembly"><xsd:complexType><xsd:attribute name="alias" type="xsd:string" /><xsd:attribute name="name" type="xsd:string" /></xsd:complexType></xsd:element>
+          <xsd:element name="data"><xsd:complexType><xsd:sequence><xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" /><xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" /></xsd:sequence><xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" /><xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" /><xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" /><xsd:attribute ref="xml:space" /></xsd:complexType></xsd:element>
+          <xsd:element name="resheader"><xsd:complexType><xsd:sequence><xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" /></xsd:sequence><xsd:attribute name="name" type="xsd:string" use="required" /></xsd:complexType></xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Layout / common -->
+  <data name="PortalSubtitle" xml:space="preserve"><value>the OPT Group Supplier Portal</value></data>
+  <data name="Logout" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="InvoiceNotFound" xml:space="preserve"><value>Invoice not found</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="BackToList" xml:space="preserve"><value>Back to list</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Download" xml:space="preserve"><value>↓ Download</value></data>
+  <data name="Select" xml:space="preserve"><value>Select</value></data>
+  <data name="Saving" xml:space="preserve"><value>Saving...</value></data>
+  <data name="Sending" xml:space="preserve"><value>Sending to server...</value></data>
+  <data name="SaveInvoice" xml:space="preserve"><value>Save invoice submission</value></data>
+  <data name="UnhandledError" xml:space="preserve"><value>An unhandled error has occurred.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+
+  <!-- Invoice fields -->
+  <data name="InvoiceNumber" xml:space="preserve"><value>Invoice number</value></data>
+  <data name="InvoiceDate" xml:space="preserve"><value>Invoice date</value></data>
+  <data name="AmountHT" xml:space="preserve"><value>Amount excl. tax</value></data>
+  <data name="AmountTTC" xml:space="preserve"><value>Amount incl. tax</value></data>
+  <data name="Currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="InvoiceDetails" xml:space="preserve"><value>Invoice Details</value></data>
+  <data name="InvoiceSubmission" xml:space="preserve"><value>Invoice Submission</value></data>
+  <data name="OrderNumber" xml:space="preserve"><value>Purchase order number</value></data>
+  <data name="ContractNumber" xml:space="preserve"><value>Contract number</value></data>
+  <data name="Invoice" xml:space="preserve"><value>Invoice</value></data>
+  <data name="AdditionalDocuments" xml:space="preserve"><value>Additional documents</value></data>
+  <data name="MainInvoice" xml:space="preserve"><value>Main invoice</value></data>
+  <data name="Supporting" xml:space="preserve"><value>Supporting document</value></data>
+  <data name="CannotLoad" xml:space="preserve"><value>Cannot load invoice. Missing identifier.</value></data>
+
+  <!-- Grid columns -->
+  <data name="ColOrderNumber" xml:space="preserve"><value>Order No.</value></data>
+  <data name="ColInvoiceNumber" xml:space="preserve"><value>Invoice No.</value></data>
+  <data name="ColInvoiceDate" xml:space="preserve"><value>Invoice Date</value></data>
+  <data name="ColAmountHT" xml:space="preserve"><value>Amount excl. tax</value></data>
+  <data name="ColAmountTTC" xml:space="preserve"><value>Amount incl. tax</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="ColActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="InvoicesFound" xml:space="preserve"><value>{0} invoice(s) found</value></data>
+
+  <!-- Grid views -->
+  <data name="ViewEnCours" xml:space="preserve"><value>Invoices being processed</value></data>
+  <data name="ViewAll" xml:space="preserve"><value>All invoices</value></data>
+  <data name="ViewEnLitige" xml:space="preserve"><value>Disputed / pending invoices</value></data>
+  <data name="ViewMoins6" xml:space="preserve"><value>Invoices processed within 6 months</value></data>
+  <data name="ViewPlus6" xml:space="preserve"><value>Invoices processed over 6 months ago</value></data>
+
+  <!-- Home page -->
+  <data name="WelcomeTitle" xml:space="preserve"><value>Welcome to e-Hono, the OPT Group supplier portal</value></data>
+  <data name="WelcomeText" xml:space="preserve"><value>To simplify business operations and reduce payment delays, OPT has set up e-Hono for receiving invoices from their suppliers.</value></data>
+  <data name="LoginInstruction" xml:space="preserve"><value>Click on the relevant logo to log in and submit your invoices</value></data>
+  <data name="Warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="ComingSoon" xml:space="preserve"><value>Coming soon</value></data>
+  <data name="AlertMessage" xml:space="preserve"><value>Invoices linked to a tender ≥ 8 MF XPF excl. tax must be submitted on Chorus Pro.</value></data>
+  <data name="LearnMore" xml:space="preserve"><value>Click here to learn more</value></data>
+  <data name="MyInvoices" xml:space="preserve"><value>My invoices</value></data>
+  <data name="SubmitInvoice" xml:space="preserve"><value>Submit an invoice</value></data>
+  <data name="ProcessingInvoices" xml:space="preserve"><value>Invoices being processed</value></data>
+  <data name="DisputeInvoices" xml:space="preserve"><value>Disputed / pending invoices</value></data>
+  <data name="AllInvoicesBtn" xml:space="preserve"><value>View all invoices</value></data>
+  <data name="RecentInvoices" xml:space="preserve"><value>Invoices processed within 6 months</value></data>
+  <data name="OldInvoices" xml:space="preserve"><value>Invoices processed over 6 months ago</value></data>
+
+  <!-- Create form -->
+  <data name="AttachReference" xml:space="preserve"><value>Select how to attach your invoice* :</value></data>
+  <data name="WithPO" xml:space="preserve"><value>With a purchase order</value></data>
+  <data name="SelectPO" xml:space="preserve"><value>Select a purchase order</value></data>
+  <data name="WithContract" xml:space="preserve"><value>With a contract</value></data>
+  <data name="SelectContract" xml:space="preserve"><value>Select a contract</value></data>
+  <data name="WithoutRef" xml:space="preserve"><value>Without purchase order or contract (you will select the department next)</value></data>
+  <data name="SelectDepartment" xml:space="preserve"><value>Select a department</value></data>
+  <data name="NoReference" xml:space="preserve"><value>Don't have a reference?</value></data>
+  <data name="AttachInvoiceFile" xml:space="preserve"><value>Attach invoice *</value></data>
+  <data name="DragDropSelect" xml:space="preserve"><value>Drag and drop or click to select</value></data>
+  <data name="InvoiceFileHint" xml:space="preserve"><value>PDF, JPG, PNG — max 10 MB</value></data>
+  <data name="InvoiceFileRequired" xml:space="preserve"><value>Invoice file is required</value></data>
+  <data name="AdditionalFilesHint" xml:space="preserve"><value>PDF, images, Word, Excel — max 10 MB each</value></data>
+  <data name="AddMoreFiles" xml:space="preserve"><value>+ Drag or click to add more files</value></data>
+
+  <!-- Login -->
+  <data name="EmailAddress" xml:space="preserve"><value>Email address</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Forgot password?</value></data>
+  <data name="HowToConnect" xml:space="preserve"><value>How to connect?</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
+
+  <!-- ConnexionHelp -->
+  <data name="StandardLogin" xml:space="preserve"><value>1. Standard login</value></data>
+  <data name="StandardLoginDesc" xml:space="preserve"><value>Enter the email address associated with your supplier account. The initial password was sent to you by email.</value></data>
+  <data name="NoEmail" xml:space="preserve"><value>2. No associated email address?</value></data>
+  <data name="NoEmailDesc" xml:space="preserve"><value>Contact your usual representative to update your information.</value></data>
+  <data name="ForgotPwd" xml:space="preserve"><value>3. Forgotten password</value></data>
+  <data name="ForgotPwdDesc" xml:space="preserve"><value>If your email address is registered but you have forgotten your password, use the "Forgot password" feature.</value></data>
+</root>

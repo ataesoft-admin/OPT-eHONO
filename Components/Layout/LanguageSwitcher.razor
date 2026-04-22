@@ -1,0 +1,68 @@
+@using System.Globalization
+@inject NavigationManager Navigation
+
+<div class="lang-switcher">
+    @foreach (var lang in _langs)
+    {
+        <button class="lang-btn @(lang.Code == _current ? "lang-active" : "")"
+                title="@lang.Label"
+                @onclick="() => SetLanguage(lang.Code)">
+            @lang.Label
+        </button>
+        @if (lang.Code != _langs[^1].Code)
+        {
+            <span class="lang-sep">|</span>
+        }
+    }
+</div>
+
+<style>
+    .lang-switcher {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-right: 12px;
+    }
+
+    .lang-btn {
+        background: none;
+        border: none;
+        color: rgba(255,255,255,0.7);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 2px 6px;
+        cursor: pointer;
+        letter-spacing: 0.5px;
+        border-radius: 3px;
+        transition: color 0.15s ease;
+    }
+
+    .lang-btn:hover {
+        color: #fff;
+    }
+
+    .lang-active {
+        color: #fff;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .lang-sep {
+        color: rgba(255,255,255,0.4);
+        font-size: 12px;
+    }
+</style>
+
+@code {
+    private static readonly (string Code, string Label)[] _langs =
+        [("fr", "FR"), ("en", "EN")];
+
+    private string _current = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    private void SetLanguage(string culture)
+    {
+        if (culture == _current) return;
+        var encodedUri = Uri.EscapeDataString(Navigation.Uri);
+        Navigation.NavigateTo($"/api/culture/set?culture={culture}&redirectUri={encodedUri}", forceLoad: true);
+    }
+}

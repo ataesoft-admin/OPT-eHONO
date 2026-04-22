@@ -1,0 +1,25 @@
+@rendermode InteractiveServer
+@using eHONO.Services
+@inject ISessionIdService SessionIdService
+@inject ISessionStorageService SessionStorage
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthStateProvider
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        if (authState.User.Identity?.IsAuthenticated == true)
+        {
+            string sessionId = SessionIdService.GetOrCreateSessionId();
+            string appName = SessionStorage.GetParameter(sessionId, "CurrentAppName") ?? "";
+            if (string.IsNullOrEmpty(appName))
+            {
+                // Session serveur perdue : déconnexion forcée et retour à l'accueil
+                NavigationManager.NavigateTo("/Account/SessionExpired", forceLoad: true);
+            }
+        }
+    }
+}

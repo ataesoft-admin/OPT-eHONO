@@ -12,28 +12,21 @@
     @* ═══════ VUE NON CONNECTÉE ═══════ *@
     <NotAuthorized>
         <div class="home-header">
+            <div style="position:absolute;top:8px;right:12px;"><LanguageSwitcher /></div>
             <div class="home-header-images">
                 <img src="/images/GroupeOPT.png" alt="e-HONO" class="home-header-logo" />
             </div>
             <div class="home-header-title">
-                e-Hono, <span>le portail Fournisseurs du groupe OPT</span>
+                e-Hono, <span>@L["PortalSubtitle"]</span>
             </div>
         </div>
         <div class="home-container">
             <div class="home-welcome-box">
-                <h1 class="home-welcome-title">
-                    Bienvenue sur <span>e-Hono</span>, le portail fournisseurs du Groupe OPT
-                </h1>
-                <p class="home-welcome-text">
-                    Afin de simplifier la vie des entreprises et de réduire les délais de paiement,<br>
-                    l'OPT a mis en place e-Hono pour la réception des factures de leurs fournisseurs.
-                </p>
+                <h1 class="home-welcome-title">@L["WelcomeTitle"]</h1>
+                <p class="home-welcome-text">@L["WelcomeText"]</p>
 
                 <div class="home-login-section">
-                    <p class="home-login-instruction">
-                        Cliquez sur le logo concerné pour vous connecter et<br>
-                        déposer vos factures
-                    </p>
+                    <p class="home-login-instruction">@L["LoginInstruction"]</p>
                     
                     <div class="home-company-logos">
                         <div class="home-logo-button" @onclick="() => SelectOPT()">
@@ -53,21 +46,18 @@
             <div class="alert-container">
                 <div class="alert-header">
                     <div class="warning-icon">⚠</div>
-                        <h1 style="margin:0"  class="alert-title">Attention</h1>
+                        <h1 style="margin:0" class="alert-title">@L["Warning"]</h1>
                 </div>
 
                 <div class="alert-subtitle">
-                    <h2 style="margin:0">Prochainement</h2>
+                    <h2 style="margin:0">@L["ComingSoon"]</h2>
                 </div>
 
                 <div class="alert-content">
-                    <p class="alert-message">
-                        Les factures liées à un appel d'offre ≥ 8 MF XPF HT<br>
-                        devront être obligatoirement déposées sur Chorus Pro.
-                    </p>
+                    <p class="alert-message">@L["AlertMessage"]</p>
 
                         <a href="https://www.service-public.pf/marchespublics/" target="_blank" class="alert-link">
-                        Pour en savoir plus, cliquez ici <span class="hand-icon">👉</span>
+                        @L["LearnMore"] <span class="hand-icon">👉</span>
                             <img src="/images/DCO.png" style="height:50px" alt="Direction des finances publiques" />
                     </a>
                 </div>
@@ -309,46 +299,48 @@
     @* ═══════ VUE CONNECTÉE ═══════ *@
     <Authorized>
         <div class="main-panel">
-            <h1>Mes factures</h1>
+            <center>
+            <h1>@L["MyInvoices"]</h1>
 
-            <div class="actions-grid">
+            <center class="actions-grid">
                 <button class="button-3d" @onclick="NavigateToDeposer">
                     <span class="action-icon">📄</span>
-                    <span class="action-text">Déposer<br />une<br />facture</span>
+                    <span class="action-text">@L["SubmitInvoice"]</span>
                 </button>
 
                 <button class="action-card action-processing" @onclick="() => NavigateTo(FactureView.EnCours)">
                     <span class="action-icon">⏳</span>
-                    <span class="action-text">Factures en<br />cours de<br />traitement</span>
+                    <span class="action-text">@L["ProcessingInvoices"]</span>
                 </button>
 
                 <button class="action-card action-pending" @onclick="() => NavigateTo(FactureView.EnLitige)">
                     <span class="action-icon">⏸️</span>
-                    <span class="action-text">Factures en<br />litige/attente</span>
+                    <span class="action-text">@L["DisputeInvoices"]</span>
                 </button>
 
                 <button class="action-card action-all" @onclick="() => NavigateTo(FactureView.Toutes)">
                     <span class="action-icon">📋</span>
-                    <span class="action-text">Voir toutes<br />les factures</span>
+                    <span class="action-text">@L["AllInvoicesBtn"]</span>
                 </button>
 
-                <button class="action-card action-old" @onclick="() => NavigateTo(FactureView.Toutes)">
+                <button class="action-card action-old" @onclick="() => NavigateTo(FactureView.TraiteeMoins6Mois)">
                     <span class="action-icon">📅</span>
-                    <span class="action-text">Factures<br />traitées de<br />moins de 6<br />mois</span>
+                    <span class="action-text">@L["RecentInvoices"]</span>
                 </button>
 
-                <button class="action-card action-older" @onclick="() => NavigateTo(FactureView.Toutes)">
+                <button class="action-card action-older" @onclick="() => NavigateTo(FactureView.TraiteePlus6Mois)">
                     <span class="action-icon">📆</span>
-                    <span class="action-text">Factures<br />traitées de<br />plus de 6<br />mois</span>
+                    <span class="action-text">@L["OldInvoices"]</span>
                 </button>
-            </div>
+                </center>
+            </center>
         </div>
 </Authorized>
 </AuthorizeView>
         <style>
             /* ── Dashboard connecté ── */
             .main-panel {
-                /* max-width: 860px; */
+                 /*max-width: 1080px; */
                 /* margin: 0 auto; */
                 /* padding: 32px 20px; */
             }
@@ -360,10 +352,13 @@
                 margin: 0 0 24px;
             }
 
+            /* ── Grille d'actions (Desktop : 3 col) ── */
             .actions-grid {
                 display: grid;
-                grid-template-columns: repeat(3, 1fr);/* repeat(auto-fill, minmax(160px, 1fr)); */
+                grid-template-columns: repeat(3, 1fr);
                 gap: 14px;
+                width: 90%;
+                max-width: 900px;
             }
 
             .action-card {
@@ -381,8 +376,9 @@
                 font-weight: 600;
                 color: #fff;
                 transition: all .18s ease;
-                box-shadow: 0 3px 8px rgba(0,0,0,.15);
+                box-shadow: 0 3px 4px rgba(0,0,0,.15);
                 min-height: 110px;
+                width: 100%;
             }
 
             .action-card:hover {
@@ -390,11 +386,11 @@
                 box-shadow: 0 6px 16px rgba(0,0,0,.2);
             }
 
-            .action-processing { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
-            .action-pending    { background: linear-gradient(135deg, #f59e0b, #d97706); }
-            .action-all        { background: linear-gradient(135deg, #64748b, #475569); }
-            .action-old        { background: linear-gradient(135deg, #10b981, #059669); }
-            .action-older      { background: linear-gradient(135deg, #94a3b8, #64748b); }
+            .action-processing { background: linear-gradient(to bottom, #4e879b, #3c6f80); }
+            .action-pending    { background: linear-gradient(to bottom, #6f9cad, #5a8797); }
+            .action-all        { background: linear-gradient(to bottom, #4e879b, #3c6f80); }
+            .action-old        { background: linear-gradient(to bottom, #4e879b, #3c6f80); }
+            .action-older      { background: linear-gradient(to bottom, #6f9cad, #5a8797); }
 
             .action-icon { font-size: 48px; line-height: 1; }
             .action-text { line-height: 1.4; }
@@ -407,7 +403,6 @@
                 align-items: center;
                 justify-content: center;
                 padding: 20px 30px;
-                /* background: linear-gradient(to bottom, #ff8c5a 0%, #ff6b3d 100%); */
                 background-color: #FD8650;
                 color: white;
                 font-size: 16px;
@@ -420,10 +415,10 @@
                 text-decoration: none;
                 box-shadow: 5px 6px 0 #c94d28, 0 8px 12px rgba(0, 0, 0, 0.3);
                 transition: all 0.1s ease;
+                width: 100%;
             }
 
                 .button-3d:hover {
-                    /* background: linear-gradient(to bottom, #ff9b6f 0%, #ff7a52 100%); */
                     background-color: #FD8650;
                     transform: translateY(1px);
                     box-shadow: 4px 5px 0 #c94d28, 0 7px 10px rgba(0, 0, 0, 0.3);
@@ -434,6 +429,37 @@
                     box-shadow: 1px 2px 0 #c94d28, 0 3px 5px rgba(0, 0, 0, 0.3);
                 }
 
+            /* ── Tablette : 2 colonnes (≤ 900px) ── */
+            @@media (max-width: 900px) {
+                .actions-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 12px;
+                }
+                .action-icon { font-size: 40px; }
+            }
+
+            /* ── Mobile : 1 colonne (≤ 520px) ── */
+            @@media (max-width: 520px) {
+                .actions-grid {
+                    grid-template-columns: 1fr;
+                    gap: 10px;
+                }
+                .action-card {
+                    flex-direction: row;
+                    justify-content: flex-start;
+                    padding: 16px 20px;
+                    gap: 16px;
+                    min-height: auto;
+                    text-align: left;
+                }
+                .action-icon { font-size: 32px; }
+                .button-3d {
+                    flex-direction: row;
+                    justify-content: center;
+                    gap: 12px;
+                    padding: 16px 20px;
+                }
+            }
         </style>
     
 @code {
@@ -458,6 +484,8 @@
         {
             FactureView.EnCours   => "/Factures/GridFactures/FacturesEnCours",
             FactureView.EnLitige  => "/Factures/GridFactures/FacturesEnLitige",
+            FactureView.TraiteeMoins6Mois => "/Factures/GridFactures/FacturesTraiteesMoins6",
+            FactureView.TraiteePlus6Mois => "/Factures/GridFactures/FacturesTraiteesPlus6",
             _                     => "/Factures/GridFactures/Factures"
         };
         Navigation.NavigateTo(url);

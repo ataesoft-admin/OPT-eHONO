@@ -1,11 +1,12 @@
 ﻿@using eHONO.Services
 @inject ISessionIdService SessionIdService
 @inject ISessionStorageService SessionStorage
+@inject NavigationManager NavigationManager
 <AuthorizeView>
     <Authorized>
         <div class="d-flex align-items-center" style="flex:1">
             <img src="@UrlImgLogo" alt="@CurrentAppName" style="height: 45px;" /><div class="main-header-title">
-                e-Hono, <span>le portail Fournisseurs du groupe OPT</span>
+                e-Hono, <span>@L["PortalSubtitle"]</span>
             </div>
         </div>
     </Authorized>
@@ -33,5 +34,4 @@
                 break;
         }
     }
-    
 }

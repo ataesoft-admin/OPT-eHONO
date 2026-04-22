@@ -102,9 +102,25 @@ var supportedCultures = new[]
 
 app.UseRequestLocalization(new RequestLocalizationOptions
 {
-    DefaultRequestCulture = new RequestCulture("fr"), // par d�faut en FR
+    DefaultRequestCulture = new RequestCulture("fr"),
     SupportedCultures = supportedCultures,
     SupportedUICultures = supportedCultures
+    // Les providers par défaut (QueryString → Cookie → Accept-Language) sont conservés
+});
+
+// Endpoint pour changer la culture via cookie (appelé par LanguageSwitcher)
+app.MapGet("/api/culture/set", (string culture, string redirectUri, HttpContext ctx) =>
+{
+    var supported = new[] { "fr", "en" };
+    if (!supported.Contains(culture))
+        return Results.BadRequest();
+
+    ctx.Response.Cookies.Append(
+        CookieRequestCultureProvider.DefaultCookieName,
+        CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
+        new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true }
+    );
+    return Results.LocalRedirect(redirectUri);
 });
 
 // Configure the HTTP request pipeline.

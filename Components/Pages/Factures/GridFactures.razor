@@ -10,11 +10,20 @@
 @inject IServiceProvider ServiceProvider
 @inject FactureService FactureService
 @inject NavigationManager Navigation
+<style>
+    .page-body {
+        padding: 0px 0px;
+    }
+
+    .page-header {
+        margin-bottom: 0px;
+    }
+</style>
 <div class="page-body">
     <div class="page-header">
         <div>
             <h1 class="page-title">@Title</h1>
-            <p class="page-subtitle">@factures.Count facture(s) trouvée(s)</p>
+            <p class="page-subtitle">@string.Format(L["InvoicesFound"], factures.Count)</p>
         </div>
         <BackButton />
     </div>
@@ -46,19 +55,15 @@
         {
             factures = await FactureService.GetAllFactures(currentUser.UserName ?? "", View ?? "");
         }
-        switch (View)
+        Title = View switch
         {
-            case "FacturesEnCours":
-                Title = "Factures en cours de traitement";
-                break;
-            case "Factures":
-                Title = "Toutes les factures"; //Toutes
-                break;
-            case "FacturesEnLitige":
-                Title = "Factures en litige/attente";
-                break;
-
-        }
+            "FacturesEnCours"      => L["ViewEnCours"],
+            "Factures"             => L["ViewAll"],
+            "FacturesEnLitige"     => L["ViewEnLitige"],
+            "FacturesTraiteesMoins6" => L["ViewMoins6"],
+            "FacturesTraiteesPlus6"  => L["ViewPlus6"],
+            _                      => ""
+        };
         ConfigureColumns();
         isLoading = false;
     }
@@ -69,20 +74,20 @@
             new()
             {
                 PropertyName = nameof(FactureModel.NumeroCommande),
-                Header = "N° Commande",
+                Header = L["ColOrderNumber"],
                 Width = "180px",
                 FilterType = ColumnFilterType.Text
             },
             new()
             {
                 PropertyName = nameof(FactureModel.NumeroFacture),
-                Header = "N° Facture",
+                Header = L["ColInvoiceNumber"],
                 FilterType = ColumnFilterType.Text
             },
             new()
             {
                 PropertyName = nameof(FactureModel.DateFacture),
-                Header = "Date Facture",
+                Header = L["ColInvoiceDate"],
                 Width = "180px",
                 FilterType = ColumnFilterType.Date,
                 Template = item => @<text>@item.DateFacture?.ToString("dd/MM/yyyy")</text>
@@ -90,7 +95,7 @@
             new()
             {
                 PropertyName = nameof(FactureModel.MontantHT),
-                Header = "Montant HT",
+                Header = L["ColAmountHT"],
                 Width = "150px",
                 CssClass = "text-end",
                 FilterType = ColumnFilterType.Number,
@@ -99,7 +104,7 @@
             new()
             {
                 PropertyName = nameof(FactureModel.MontantTTC),
-                Header = "Montant TTC",
+                Header = L["ColAmountTTC"],
                 Width = "150px",
                 CssClass = "text-end",
                 FilterType = ColumnFilterType.Number,
@@ -107,17 +112,17 @@
             },
             new()
             {
-                PropertyName = nameof(FactureModel.Statut),
-                Header = "Statut",
+                PropertyName = nameof(FactureModel.StatutExterne),
+                Header = L["ColStatus"],
                 Width = "200px",
                 FilterType = ColumnFilterType.Select,
                 SelectOptions = new List<string> { "En traitement", "Litige/Attente complément", "payée" },
-                Template = item => @<span class="badge bg-info">@item.Statut</span>
+                Template = item => @<span class="badge bg-info">@item.StatutExterne</span>
             },
             new()
             {
                 PropertyName = "Actions",
-                Header = "Actions",
+                Header = L["ColActions"],
                 Width = "100px",
                 IsActionColumn = true,
                 Filterable = false,
@@ -149,7 +154,7 @@
     }
     private void EditFacture(FactureModel item)
     {
-        //Navigation.NavigateTo("/Factures/EditFacture/" + item.IdDoc);
-    Navigation.NavigateTo("/Factures/FactureForm/" + item.IdDoc);
+        Navigation.NavigateTo("/Factures/EditFacture/" + item.IdDoc);
+    //Navigation.NavigateTo("/Factures/FactureForm/" + item.IdDoc);
     }
 }

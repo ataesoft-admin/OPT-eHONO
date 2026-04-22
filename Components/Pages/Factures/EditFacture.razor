@@ -13,66 +13,62 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
 
-<PageTitle>Dépôt de Facture</PageTitle>
+<PageTitle>@L["InvoiceSubmission"]</PageTitle>
 
 <div class="container">
     @if (isLoading)
     {
-        <div class="loading">Chargement en cours...</div>
+        <div class="loading">@L["Loading"]</div>
     }
     else if (factureModel == null)
     {
-        <div class="error">Facture introuvable</div>
+        <div class="error">@L["InvoiceNotFound"]</div>
     }
     else
     {
-        <EditForm Model="@formModel" OnValidSubmit="@HandleSubmit" class="invoice-form">
-            <DataAnnotationsValidator />
-            <ValidationSummary />
-            <div class="invoice-details">
-                <div class="detail-section">
-                    <h3>Référence</h3>
-                    <div class="detail-group">
-                        <label class="detail-label">Type de référence :</label>
-                        <div class="detail-value">
-                            @if (!string.IsNullOrEmpty(factureModel.NumeroCommande))
+            @* ── En-tête de page ── *@
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">@L["InvoiceDetails"]</h1>
+                <p class="page-subtitle">
+                    @if (!string.IsNullOrEmpty(factureModel.NumeroCommande))
                             {
                                 @if (factureModel.NumeroCommande.StartsWith("CAC"))
                                 {
-                                    <span class="badge badge-primary">Bon de commande</span>
+                                    <label class="detail-label">@L["OrderNumber"] :</label>
+                                    <div class="detail-value" style="font-weight:bolder">@factureModel.NumeroCommande</div>
                                 }
                                 else
                                 {
-                                    <span class="badge badge-info">Contrat</span>
+                                    <label class="detail-label">@L["ContractNumber"] :</label>
+                                    <div class="detail-value" style="font-weight:bolder">@factureModel.NumeroCommande</div>
                                 }
                             }
-                        </div>
-                    </div>
-
-                    <div class="detail-group">
-                        <label class="detail-label">Numéro de référence :</label>
-                        <div class="detail-value">
-                            @factureModel.NumeroCommande</div>
-                    </div>
-                </div>
+                </p>
             </div>
+            <BackButton />
+        </div>
+        
+        <EditForm Model="@formModel" OnValidSubmit="@HandleSubmit" class="invoice-form">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
 
             <div class="form-group">
-                <label for="invoiceNumber">N° de la facture * :</label>
+                <label for="invoiceNumber">@L["InvoiceNumber"] * :</label>
                 <InputText id="invoiceNumber" @bind-Value="formModel.ReferenceFacture" disabled="@(!factureModel.EditableFields.Contains("ReferenceFacture"))" class="form-input" />
                 <ValidationMessage For="@(() => formModel.ReferenceFacture)" />
             </div>
 
             <div class="form-group">
-                <label for="invoiceDate">Date de la facture * :</label>
+                <label for="invoiceDate">@L["InvoiceDate"] * :</label>
                 <InputDate id="invoiceDate" @bind-Value="formModel.DateFacture" disabled="@(!factureModel.EditableFields.Contains("DateFacture"))" class="form-input" />
                 <ValidationMessage For="@(() => formModel.DateFacture)" />
             </div>
 
             <div class="form-group">
-                <label for="currency">Devise * :</label>
+                <label for="currency">@L["Currency"] * :</label>
                 <InputSelect id="currency" @bind-Value="formModel.Devise" disabled="@(!factureModel.EditableFields.Contains("Devise"))" class="form-select">
-                    <option value="">Sélectionner</option>
+                    <option value="">@L["Select"]</option>
                     <option value="XPF">XPF</option>
                     <option value="EUR">EUR</option>
                     <option value="USD">USD</option>
@@ -86,71 +82,129 @@
             </div>
 
             <div class="form-group">
-                <label for="amountHT">Montant HT * :</label>
+                <label for="amountHT">@L["AmountHT"] * :</label>
                 <InputNumber id="amountHT" @bind-Value="formModel.MontantHT" disabled="@(!factureModel.EditableFields.Contains("MontantHT"))" class="form-input" />
                 <ValidationMessage For="@(() => formModel.MontantHT)" />
             </div>
 
             <div class="form-group">
-                <label for="amountTTC">Montant TTC * :</label>
+                <label for="amountTTC">@L["AmountTTC"] * :</label>
                 <InputNumber id="amountTTC" @bind-Value="formModel.MontantTTC" disabled="@(!factureModel.EditableFields.Contains("MontantTTC"))" class="form-input" />
                 <ValidationMessage For="@(() => formModel.MontantTTC)" />
             </div>
 
             <div class="form-group">
-                <label for="invoiceFile">Joindre la facture * :</label>
-                <div class="file-upload-zone" @onclick="OpenInvoiceFileDialog">
-                    @if (invoiceFile != null)
-                    {
-                        <div class="file-selected">
-                            <span>📄 @invoiceFile.Name (@FormatFileSize(invoiceFile.Size))</span>
-                            <button type="button" @onclick:stopPropagation="true" @onclick="RemoveInvoiceFile" class="remove-file-btn">✕</button>
-                        </div>
-                    }
-                    else
-                    {
-                        <span>Cliquer pour sélectionner un fichier</span>
-                    }
-                </div>
-                <InputFile @ref="invoiceFileInput" id="invoiceFileInput" OnChange="@HandleInvoiceFileSelected" class="file-input" accept=".pdf,.jpg,.jpeg,.png" />
-                @if (showInvoiceFileError)
+                <label for="invoiceFileInput">@L["Invoice"] * :</label>
+                @if(factureModel.EditableFields.Contains("FactureFichier"))
                 {
-                    <div class="validation-message">Le fichier de facture est requis</div>
-                }
-            </div>
-
-            <div class="form-group">
-                <label for="additionalDocs">Documents complémentaires :</label>
-                <div class="file-upload-zone" @onclick="OpenAdditionalFilesDialog">
-                    @if (additionalFiles.Any())
+                    <div class="file-upload-zone">
+                        @if (invoiceFileName != null)
+                        {
+                            <div class="file-selected">
+                                <span>📄 @invoiceFileName (@FormatFileSize(invoiceFileSize))</span>
+                                <button type="button" class="remove-file-btn" @onclick="RemoveInvoiceFile">✕</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="drop-hint">
+                                <span class="drop-icon">📂</span>
+                                <span>@L["DragDropSelect"]</span>
+                                <span class="drop-formats">PDF, JPG, PNG</span>
+                            </div>
+                        }
+                        <InputFile id="invoiceFileInput" OnChange="@HandleInvoiceFileSelected"
+                                   class="file-input-overlay" accept=".pdf,.jpg,.jpeg,.png" />
+                    </div>
+                    @if (showInvoiceFileError)
                     {
-                        <div class="files-list">
-                            @foreach (var file in additionalFiles)
+                        <div class="validation-message">@L["InvoiceFileRequired"]</div>
+                    }
+                }
+                else
+                {
+                    @if (factureModel.Files != null && factureModel.Files.Any())
+                    {
+                        <div class="card vf-card--wide">
+                            @foreach (var file in factureModel.Files.Where(f => f.FieldName == "FactureFichier"))
                             {
-                                <div class="file-selected">
-                                    <span>📄 @file.Name (@FormatFileSize(file.Size))</span>
-                                    <button type="button" @onclick:stopPropagation="true" @onclick="() => RemoveAdditionalFile(file)" class="remove-file-btn">✕</button>
+                                <div class="vf-file">
+                                    <span class="vf-file__icon">📄</span>
+                                    <div class="vf-file__info">
+                                        <span class="vf-file__name">@file.FileName</span>
+                                        <span class="vf-file__meta">@L["MainInvoice"] · @FormatFileSize(file.FileSize)</span>
+                                    </div>
+                                    <button @onclick="() => DownloadFile(file)" class="vf-btn-dl">
+                                        ↓ Télécharger
+                                    </button>
                                 </div>
                             }
                         </div>
                     }
-                    else
+                }
+            </div>
+
+            <div class="form-group">
+                <label for="additionalFilesInput">@L["AdditionalDocuments"] :</label>
+                @if (factureModel.EditableFields.Contains("JustificatifsFichiers"))
+                {
+                    <div class="file-upload-zone">
+                        @if (additionalFiles.Any())
+                        {
+                            <div class="files-list">
+                                @foreach (var file in additionalFiles)
+                                {
+                                    <div class="file-selected">
+                                        <span>📄 @file.Name (@FormatFileSize(file.Size))</span>
+                                        <button type="button" class="remove-file-btn" @onclick="() => RemoveAdditionalFile(file.Name)">✕</button>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="drop-hint">
+                                <span class="drop-icon">📂</span>
+                                <span>@L["DragDropSelect"]</span>
+                                <span class="drop-formats">PDF, JPG, PNG, Word, Excel</span>
+                            </div>
+                        }
+                        <InputFile id="additionalFilesInput" OnChange="@HandleAdditionalFilesSelected"
+                               class="file-input-overlay" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" />
+                    </div>
+                }
+                else
+                {
+                    @if (factureModel.Files != null && factureModel.Files.Any())
                     {
-                        <span>Cliquer pour sélectionner des fichiers</span>
+                        <div class="card vf-card--wide">
+                            @foreach (var file in factureModel.Files.Where(f => f.FieldName == "JustificatifsFichiers"))
+                            {
+                                <div class="vf-file">
+                                    <span class="vf-file__icon">📎</span>
+                                    <div class="vf-file__info">
+                                        <span class="vf-file__name">@file.FileName</span>
+                                        <span class="vf-file__meta">@L["Supporting"] · @FormatFileSize(file.FileSize)</span>
+                                    </div>
+                                    <button @onclick="() => DownloadFile(file)" class="vf-btn-dl">
+                                        ↓ Télécharger
+                                    </button>
+                                </div>
+                            }
+                        </div>
                     }
-                </div>
-                <InputFile @ref="additionalFilesInput" id="additionalFilesInput" OnChange="@HandleAdditionalFilesSelected" class="file-input" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" />
+                }
             </div>
 
             <div class="submit-section">
                 <button type="submit" class="btn-submit" disabled="@isSubmitting">
                     @if (isSubmitting)
                     {
-                        <span>Enregistrement en cours...</span>
+                        <span>@L["Saving"]</span>
                     }
                     else
                     {
-                        <span>Enregistrer le dépôt de la facture</span>
+                        <span>@L["SaveInvoice"]</span>
                     }
                 </button>
             </div>
@@ -259,27 +313,66 @@
             box-shadow: 0 0 0 3px rgba(90, 103, 216, 0.1);
         }
 
-    .file-input {
-        display: none;
-    }
-
     .file-upload-zone {
+        position: relative;
         background: white;
-        border: 2px solid #cbd5e0;
-        border-radius: 4px;
+        border: 2px dashed #cbd5e0;
+        border-radius: 8px;
         padding: 30px;
         text-align: center;
         color: #718096;
         font-size: 13px;
-        font-style: italic;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: border-color 0.2s, background 0.2s;
     }
 
         .file-upload-zone:hover {
             border-color: #5a67d8;
             background: #f7fafc;
         }
+
+        /* Feedback visuel natif quand un fichier est glissé dessus */
+        .file-upload-zone:has(.file-input-overlay:focus-within),
+        .file-upload-zone:has(.file-input-overlay:focus) {
+            border-color: #5a67d8;
+            background: #ebf4ff;
+        }
+
+    /* L'InputFile couvre toute la zone — gère clic ET drag-drop nativement */
+    .file-input-overlay {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+        z-index: 10;
+    }
+
+    /* Le bouton supprimer doit passer au-dessus de l'overlay */
+    .remove-file-btn {
+        position: relative;
+        z-index: 20;
+    }
+
+    .drop-hint {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        pointer-events: none; /* laisse les événements passer vers l'overlay */
+    }
+
+    .drop-icon {
+        font-size: 32px;
+        line-height: 1;
+    }
+
+    .drop-formats {
+        font-size: 11px;
+        color: #a0aec0;
+        margin-top: 2px;
+    }
 
     .file-selected {
         display: flex;
@@ -359,6 +452,44 @@
         font-size: 12px;
         margin-top: 4px;
     }
+    /* ── File rows ── */
+    .vf-file {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 8px;
+    }
+    .vf-file:last-child { margin-bottom: 0; }
+    .vf-file__icon { font-size: 24px; flex-shrink: 0; }
+    .vf-file__info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .vf-file__name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .vf-file__meta { font-size: 12px; color: #64748b; }
+
+    .vf-btn-dl {
+        padding: 7px 14px;
+        background: var(--clr-primary, #1d4ed8);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background .2s;
+        flex-shrink: 0;
+    }
+    .vf-btn-dl:hover { background: var(--clr-primary-hover, #1e40af); }
 </style>
 
 @code {
@@ -367,15 +498,15 @@
     private FormModel formModel = new();
     private FactureModel? factureModel;
     private string CurrentUserName = string.Empty;
-    private IBrowserFile? invoiceFile;
-    private List<IBrowserFile> additionalFiles = new();
+    // Métadonnées fichier facture — pas d'IBrowserFile stocké après lecture
+    private string? invoiceFileName;
+    private long invoiceFileSize;
+    private record FileInfo(string Name, long Size);
+    private List<FileInfo> additionalFiles = new();
     private List<ApsFileToField> uploadFiles = new();
     private List<ApsKeyValue> bonCommandeList = new();
     private List<ApsKeyValue> contratList = new();
-    private InputFile? invoiceFileInput;
-    private InputFile? additionalFilesInput;
     private bool showInvoiceFileError = false;
-    private bool isProcessingFiles = false;
     private bool isSubmitting = false;
     private bool isLoading = true;
     private string? errorMessage;
@@ -393,11 +524,11 @@
         public string Devise { get; set; } = "XPF";
 
         [Required(ErrorMessage = "Le montant HT est requis")]
-        [Range(0.01, double.MaxValue, ErrorMessage = "Le montant HT doit être supérieur à 0")]
+        [Range(0, double.MaxValue, ErrorMessage = "Le montant HT doit être positif ou nul")]
         public double MontantHT { get; set; }
 
         [Required(ErrorMessage = "Le montant TTC est requis")]
-        [Range(0.01, double.MaxValue, ErrorMessage = "Le montant TTC doit être supérieur à 0")]
+        [Range(0, double.MaxValue, ErrorMessage = "Le montant TTC doit être positif ou nul")]
         public double MontantTTC { get; set; }
     }
 
@@ -449,70 +580,57 @@
     }
     private async Task HandleInvoiceFileSelected(InputFileChangeEventArgs e)
     {
-        invoiceFile = e.File;
         showInvoiceFileError = false;
-        StateHasChanged();
-
         try
         {
-            var bytes = await GetFileBytes(invoiceFile);
-            ApsFileToField fileData = new ApsFileToField
+            // Lire les bytes AVANT tout StateHasChanged pour éviter l'invalidation du file ID
+            var bytes = await GetFileBytes(e.File);
+            uploadFiles.RemoveAll(f => f.FieldName == "FactureFichier");
+            uploadFiles.Add(new ApsFileToField
             {
                 KeyFileName = e.File.Name,
                 FieldName = "FactureFichier",
                 FileName = Path.GetFileName(e.File.Name),
                 FileContent = bytes
-            };
-
-            uploadFiles.RemoveAll(f => f.FieldName == "FactureFichier");
-            uploadFiles.Add(fileData);
-            Console.WriteLine($"Fichier de facture chargé: {invoiceFile.Name} ({FormatFileSize(bytes.Length)})");
+            });
+            // Stocker uniquement les métadonnées — jamais l'IBrowserFile
+            invoiceFileName = e.File.Name;
+            invoiceFileSize = e.File.Size;
+            Console.WriteLine($"Fichier de facture chargé: {e.File.Name} ({FormatFileSize(bytes.Length)})");
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Erreur lors du chargement du fichier: {ex.Message}");
-            invoiceFile = null;
+            invoiceFileName = null;
             showInvoiceFileError = true;
         }
-        finally
-        {
-            isProcessingFiles = false;
-            StateHasChanged();
-        }
+        // Blazor appelle StateHasChanged automatiquement après le handler
     }
 
     private async Task HandleAdditionalFilesSelected(InputFileChangeEventArgs e)
     {
-        isProcessingFiles = true;
-        StateHasChanged();
-
         try
         {
-            var newFiles = e.GetMultipleFiles().ToList();
-
-            foreach (var file in newFiles)
+            foreach (var file in e.GetMultipleFiles())
             {
-                if (!uploadFiles.Any(f => f.FileName == file.Name && f.FileContent.Length == file.Size))
+                if (additionalFiles.Any(f => f.Name == file.Name)) continue;
+                try
                 {
-                    try
+                    // Lire les bytes AVANT tout StateHasChanged
+                    var bytes = await GetFileBytes(file);
+                    uploadFiles.Add(new ApsFileToField
                     {
-                        var bytes = await GetFileBytes(file);
-                        ApsFileToField fileData = new ApsFileToField
-                        {
-                            KeyFileName = file.Name,
-                            FieldName = "JustificatifsFichiers",
-                            FileName = Path.GetFileName(file.Name),
-                            FileContent = bytes
-                        };
-                        uploadFiles.Add(fileData);
-                        additionalFiles.Add(file);
-
-                        Console.WriteLine($"Fichier supplémentaire chargé: {file.Name} ({FormatFileSize(bytes.Length)})");
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Erreur lors du chargement de {file.Name}: {ex.Message}");
-                    }
+                        KeyFileName = file.Name,
+                        FieldName = "JustificatifsFichiers",
+                        FileName = Path.GetFileName(file.Name),
+                        FileContent = bytes
+                    });
+                    additionalFiles.Add(new FileInfo(file.Name, file.Size));
+                    Console.WriteLine($"Fichier supplémentaire chargé: {file.Name} ({FormatFileSize(bytes.Length)})");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Erreur lors du chargement de {file.Name}: {ex.Message}");
                 }
             }
         }
@@ -520,25 +638,20 @@
         {
             Console.WriteLine($"Erreur lors du traitement des fichiers: {ex.Message}");
         }
-        finally
-        {
-            isProcessingFiles = false;
-            StateHasChanged();
-        }
+        // Blazor appelle StateHasChanged automatiquement après le handler
     }
 
     private void RemoveInvoiceFile()
     {
-        invoiceFile = null;
+        invoiceFileName = null;
+        invoiceFileSize = 0;
         uploadFiles.RemoveAll(f => f.FieldName == "FactureFichier");
-        StateHasChanged();
     }
 
-    private void RemoveAdditionalFile(IBrowserFile file)
+    private void RemoveAdditionalFile(string fileName)
     {
-        additionalFiles.Remove(file);
-        uploadFiles.RemoveAll(f => f.FileName == file.Name && f.FileContent.Length == file.Size);
-        StateHasChanged();
+        additionalFiles.RemoveAll(f => f.Name == fileName);
+        uploadFiles.RemoveAll(f => f.FileName == fileName);
     }
 
     private string FormatFileSize(long bytes)
@@ -554,15 +667,6 @@
         return $"{len:0.##} {sizes[order]}";
     }
 
-    private async Task OpenInvoiceFileDialog()
-    {
-        await JSRuntime.InvokeVoidAsync("eval", "document.getElementById('invoiceFileInput').click()");
-    }
-
-    private async Task OpenAdditionalFilesDialog()
-    {
-        await JSRuntime.InvokeVoidAsync("eval", "document.getElementById('additionalFilesInput').click()");
-    }
 
     private async Task<byte[]> GetFileBytes(IBrowserFile file)
     {
@@ -588,10 +692,11 @@
         if (isSubmitting)
             return;
 
-        if (invoiceFile == null)
+        // Fichier requis seulement si la zone d'upload est affichée (champ non déjà rempli)
+        bool fileZoneVisible = factureModel.EditableFields.Contains("FactureFichier");
+        if (fileZoneVisible && invoiceFileName == null)
         {
             showInvoiceFileError = true;
-            StateHasChanged();
             return;
         }
 
@@ -647,7 +752,7 @@
 
             if (currentUser != null)
             {
-                await FactureService.SaveFacture(currentUser.UserName ?? "", factureModel);
+                await FactureService.SaveFacture(currentUser.UserName ?? "", factureModel, "PortailValider", "Portail (mise à jour)");
                 Navigation.NavigateTo("/");
             }
         }
@@ -656,6 +761,59 @@
             Console.WriteLine($"Erreur lors de la lecture des fichiers: {ex.Message}");
             // Réactiver le bouton en cas d'erreur
             isSubmitting = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task DownloadFile(ApsFile file)
+    {
+        try
+        {
+            byte[]? fileBytes = await FactureService.GetFile(CurrentUserName, file.IdFile);
+
+            // Déterminer le type MIME en fonction de l'extension
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            var mimeType = extension switch
+            {
+                ".pdf" => "application/pdf",
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                ".doc" => "application/msword",
+                ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                ".xls" => "application/vnd.ms-excel",
+                ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                _ => "application/octet-stream"
+            };
+            if (fileBytes != null)
+            {
+                // Convertir en base64
+                var base64 = Convert.ToBase64String(fileBytes);
+
+                // Créer un lien de téléchargement et le déclencher via JavaScript
+                await JSRuntime.InvokeVoidAsync("downloadFile", file.FileName, mimeType, base64);
+
+                successMessage = $"Le fichier {file.FileName} a été téléchargé avec succès.";
+                Console.WriteLine($"Téléchargement réussi: {file.FileName}");
+
+                // Effacer le message de succès après 3 secondes
+                _ = Task.Delay(3000).ContinueWith(_ =>
+                {
+                    successMessage = null;
+                    InvokeAsync(StateHasChanged);
+                });
+
+                StateHasChanged();
+            }
+            else
+            {
+                errorMessage = "Echec du charchement du fichier.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur lors du téléchargement: {ex.Message}");
+            // Optionnel : afficher un message d'erreur à l'utilisateur
+            errorMessage = $"Erreur lors du téléchargement de {file.FileName} : {ex.Message}";
             StateHasChanged();
         }
     }

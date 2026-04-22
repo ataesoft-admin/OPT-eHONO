@@ -10,7 +10,7 @@
 @inject FactureService FactureService
 @inject IJSRuntime JSRuntime
 
-<PageTitle>Détails de la Facture</PageTitle>
+<PageTitle>@L["InvoiceDetails"]</PageTitle>
 
 @if (!string.IsNullOrEmpty(errorMessage))
 {
@@ -30,7 +30,7 @@
     </div>
 }
 
-<div class="page-body">
+<div class="container">
 
     @* ── Alertes ── *@
     @if (!string.IsNullOrEmpty(errorMessage))
@@ -54,14 +54,14 @@
     {
         <div class="vf-state">
             <div class="vf-spinner"></div>
-            <span>Chargement en cours…</span>
+            <span>@L["Loading"]</span>
         </div>
     }
     else if (factureModel == null)
     {
         <div class="vf-state vf-state--error">
             <span style="font-size:32px">📭</span>
-            <span>Facture introuvable</span>
+            <span>@L["InvoiceNotFound"]</span>
         </div>
     }
     else
@@ -69,84 +69,75 @@
         @* ── En-tête de page ── *@
         <div class="page-header">
             <div>
-                <h1 class="page-title">Détails de la Facture</h1>
-                <p class="page-subtitle">N° @factureModel.NumeroFacture</p>
+                <h1 class="page-title">@L["InvoiceDetails"]</h1>
+                <p class="page-subtitle">
+                    @if (!string.IsNullOrEmpty(factureModel.NumeroCommande))
+                            {
+                                @if (factureModel.NumeroCommande.StartsWith("CAC"))
+                                {
+                                    <label class="detail-label">@L["OrderNumber"] :</label>
+                                    <div class="detail-value" style="font-weight:bolder">@factureModel.NumeroCommande</div>
+                                }
+                                else
+                                {
+                                    <label class="detail-label">@L["ContractNumber"] :</label>
+                                    <div class="detail-value" style="font-weight:bolder">@factureModel.NumeroCommande</div>
+                                }
+                            }
+                </p>
             </div>
             <BackButton />
+        </div>
+
+        <div class="invoice-form">
+            <div class="form-group">
+                <label for="invoiceNumber">@L["InvoiceNumber"] :</label>
+                <div id="invoiceNumber" class="form-input">@factureModel.NumeroFacture</div>
+            </div>
+
+            <div class="form-group">
+                <label for="invoiceDate">@L["InvoiceDate"] :</label>
+                <div id="invoiceDate" class="form-input">@factureModel.DateFacture?.ToString("dd MMMM yyyy")</div>
+            </div>
+
+            <div class="form-group">
+                <label for="amountHT">@L["AmountHT"] :</label>
+                @if(@factureModel.Devise=="XPF")
+                {
+                    <div id="amountHT" class="form-input" >@factureModel.MontantHT.ToString("N0") @factureModel.Devise</div>
+                }
+                else
+                {
+                    <div id="amountHT" class="form-input" >@factureModel.MontantHT.ToString("N2") @factureModel.Devise</div>
+                }
+            </div>
+
+            <div class="form-group">
+                <label for="amountTTC">@L["AmountTTC"] :</label>
+                @if(@factureModel.Devise=="XPF")
+                {
+                    <div id="amountTTC" class="form-input" >@factureModel.MontantTTC.ToString("N0") @factureModel.Devise</div>
+                }
+                else
+                {
+                    <div id="amountTTC" class="form-input" >@factureModel.MontantTTC.ToString("N2") @factureModel.Devise</div>
+                }
+            </div>
+
         </div>
 
         @* ── Grille de cartes ── *@
         <div class="vf-grid">
 
-            @* Référence *@
-            <div class="card">
-                <div class="card-section-title">
-                    <span class="card-section-icon">🔖</span> Référence
-                </div>
-                <div class="vf-row">
-                    <span class="vf-label">Type</span>
-                    <span class="vf-val">
-                        @if (!string.IsNullOrEmpty(factureModel.NumeroCommande))
-                        {
-                            @if (factureModel.NumeroCommande.StartsWith("CAC"))
-                            {
-                                <span class="status-badge status-badge--info">Bon de commande</span>
-                            }
-                            else
-                            {
-                                <span class="status-badge status-badge--neutral">Contrat</span>
-                            }
-                        }
-                    </span>
-                </div>
-                <div class="vf-row">
-                    <span class="vf-label">N° de référence</span>
-                    <span class="vf-val vf-val--mono">@factureModel.NumeroCommande</span>
-                </div>
-            </div>
+                          
 
-            @* Informations *@
-            <div class="card">
-                <div class="card-section-title">
-                    <span class="card-section-icon">🧾</span> Informations
-                </div>
-                <div class="vf-row">
-                    <span class="vf-label">N° de facture</span>
-                    <span class="vf-val vf-val--mono">@factureModel.NumeroFacture</span>
-                </div>
-                <div class="vf-row">
-                    <span class="vf-label">Date</span>
-                    <span class="vf-val">@factureModel.DateFacture?.ToString("dd MMMM yyyy")</span>
-                </div>
-                <div class="vf-row">
-                    <span class="vf-label">Devise</span>
-                    <span class="vf-val">
-                        <span class="status-badge status-badge--warning">@factureModel.Devise</span>
-                    </span>
-                </div>
-            </div>
-
-            @* Montants *@
-            <div class="card">
-                <div class="card-section-title">
-                    <span class="card-section-icon">💰</span> Montants
-                </div>
-                <div class="vf-row">
-                    <span class="vf-label">Montant HT</span>
-                    <span class="vf-val vf-val--amount">@factureModel.MontantHT.ToString("N2") @factureModel.Devise</span>
-                </div>
-                <div class="vf-row vf-row--highlight">
-                    <span class="vf-label">Montant TTC</span>
-                    <span class="vf-val vf-val--amount-total">@factureModel.MontantTTC.ToString("N2") @factureModel.Devise</span>
-                </div>
-            </div>
-
+            
             @* Documents *@
             @if (factureModel.Files != null && factureModel.Files.Any())
             {
                 <div class="card vf-card--wide">
                     <div class="card-section-title">
-                        <span class="card-section-icon">📁</span> Documents
+                        <span class="card-section-icon">📁</span> @L["Invoice"]
                     </div>
 
                     @foreach (var file in factureModel.Files.Where(f => f.FieldName == "FactureFichier"))
@@ -155,13 +146,18 @@
                             <span class="vf-file__icon">📄</span>
                             <div class="vf-file__info">
                                 <span class="vf-file__name">@file.FileName</span>
-                                <span class="vf-file__meta">Facture principale · @FormatFileSize(file.FileSize)</span>
+                                <span class="vf-file__meta">@L["MainInvoice"] · @FormatFileSize(file.FileSize)</span>
                             </div>
                             <button @onclick="() => DownloadFile(file)" class="vf-btn-dl">
-                                ↓ Télécharger
+                                @L["Download"]
                             </button>
                         </div>
                     }
+                </div>
+                <div class="card vf-card--wide">
+                    <div class="card-section-title">
+                        <span class="card-section-icon">📁</span> @L["AdditionalDocuments"]
+                    </div>
 
                     @foreach (var file in factureModel.Files.Where(f => f.FieldName == "JustificatifsFichiers"))
                     {
@@ -169,10 +165,10 @@
                             <span class="vf-file__icon">📎</span>
                             <div class="vf-file__info">
                                 <span class="vf-file__name">@file.FileName</span>
-                                <span class="vf-file__meta">Justificatif · @FormatFileSize(file.FileSize)</span>
+                                <span class="vf-file__meta">@L["Supporting"] · @FormatFileSize(file.FileSize)</span>
                             </div>
                             <button @onclick="() => DownloadFile(file)" class="vf-btn-dl">
-                                ↓ Télécharger
+                                @L["Download"]
                             </button>
                         </div>
                     }
@@ -183,12 +179,42 @@
 
         @* ── Pied de page ── *@
         <div class="vf-footer">
-            <BackButton Label="Retour à la liste" />
+            <BackButton Label="@L["BackToList"]" />
         </div>
     }
 </div>
 
 <style>
+    .container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 30px;
+        background: linear-gradient(to bottom, #d4e4f0 0%, #e8f0f7 100%);
+        border-radius: 8px;
+    }
+    .invoice-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .form-input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e0;
+        border-radius: 4px;
+        font-size: 14px;
+        background: white;
+    }
+
+
+
+    
     /* ── Layout ── */
     .vf-grid {
         display: grid;
@@ -351,6 +377,33 @@
         .vf-card--wide { grid-column: auto; }
         .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
     }
+
+    /* Section styles */
+    .form-section {
+        margin-bottom: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 6px;
+    }
+
+    .section-title {
+        margin: 0 0 15px 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #0066cc;
+        padding-bottom: 8px;
+    }
+    /* Layout Grid */
+    .form-grid {
+        display: grid;
+        gap: 15px;
+    }
+
+    .grid-cols-1 { grid-template-columns: 1fr; }
+    .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
 </style>
 <script>
     window.downloadFile = function (filename, mimeType, base64) {

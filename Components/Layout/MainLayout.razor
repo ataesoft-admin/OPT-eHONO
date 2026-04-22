@@ -1,15 +1,12 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
 <div class="page">
-    @* <div class="sidebar">
-        <NavMenu />
-    </div> *@
-
     <main>
         <AuthorizeView>
             <Authorized>
                 <div class="top-row px-4 auth main-header" style="background-color: #2c5282;">
                     <HeaderCompany />
+                    <LanguageSwitcher />
                     <LoginDisplay />
                 </div>
             </Authorized>
@@ -21,8 +18,10 @@
     </main>
 </div>
 
+<SessionGuard />
+
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
+    @L["UnhandledError"]
+    <a href="." class="reload">@L["Reload"]</a>
     <span class="dismiss">🗙</span>
 </div>
