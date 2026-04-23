@@ -12,6 +12,14 @@ namespace eHONO.Services
             _AppQueryService = appQueryService;
         }
 
+        public async Task<List<ApsKeyValue>> GetCodeFournisseurs(string userName)
+        {
+            return await _AppQueryService.GetListCodeFournisseursAsync(userName);
+        }
+        public async Task<string> GetDefaultDevise(string userName)
+        {
+            return await _AppQueryService.GetDefaultDeviseAsync(userName);
+        }
         public async Task<List<FactureModel>> GetAllFactures(string userName, string view)
         {
             List<FactureModel> factures = new List<FactureModel>();
@@ -89,6 +97,7 @@ namespace eHONO.Services
                 facture.CanEdit = apsDoc.CanWrite;
                 if (apsDoc.EditableFields != null)
                     facture.EditableFields.AddRange(apsDoc.EditableFields);
+                facture.PortailMessage = apsDoc.GetStringValue("PortailExt_Msg");
                 //facture.NomFournisseur = apsDoc.GetStringValue("Fournisseur");
                 //facture.CodeFournisseur = apsDoc.GetStringValue("CodeFournisseur");
                 facture.NumeroFacture = apsDoc.GetStringValue("ReferenceExterne");

@@ -33,7 +33,7 @@ namespace eHONO.Services
             get { return _QueryClient; }
         }
         public string? CurrentAppName { get { return _CurrentAppName; } }
-        public string CodeFour { get { return _CodeFour ?? "E000000857"; } } //Avanteam
+        public string CodeFour { get { return _CodeFour ?? ""; } } 
         #endregion Properties
 
 
@@ -672,6 +672,39 @@ namespace eHONO.Services
                 return list;
             }
         }
+        public async Task<List<ApsKeyValue>> GetListCodeFournisseursAsync(string userName)
+        {
+            List<ApsKeyValue> list = new List<ApsKeyValue>();
+            try
+            {
+                if (QueryClient == null)
+                    return list;
+
+                ApsAction apsAct = new ApsAction
+                {
+                    Action = "GetListCodeFournisseurs",
+                    Author = userName
+                };
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return list;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        var lst = JsonSerializer.Deserialize<List<ApsKeyValue>>(apsResp.ReturnValue);
+                        if (lst != null) return lst;
+                    }
+                }
+                return list;
+            }
+            catch (Exception)
+            {
+                return list;
+            }
+        }
         /// <summary>
         /// 
         /// </summary>
@@ -709,6 +742,44 @@ namespace eHONO.Services
             catch (Exception)
             {
                 return list;
+            }
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="userName"></param>
+        /// <returns></returns>
+        public async Task<string> GetDefaultDeviseAsync(string userName)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return string.Empty;
+
+                ApsAction apsAct = new ApsAction
+                {
+                    Action = "GetDefaultDevise",
+                    Author = userName
+                };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "[CodeFour]", Value = CodeFour }); //JR 2025-10-03
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return string.Empty;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        if (!string.IsNullOrEmpty(apsResp.ReturnValue)) 
+                            return apsResp.ReturnValue;
+                    }
+                }
+                return string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
             }
         }
         /// <summary>

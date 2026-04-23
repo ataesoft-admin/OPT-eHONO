@@ -17,6 +17,7 @@ namespace eHONO.Models
         public bool CanEdit { get; set; } = false;
         private List<string> _EditableFields = new List<string>();
         public List<string> EditableFields { get {  return _EditableFields; } }
+        public string? PortailMessage {  get; set; }
 
         [Display(Name ="Statut")]
         [ReadOnly(true)]
@@ -26,8 +27,6 @@ namespace eHONO.Models
         [Display(Name = "N° de commande (CACxxxxOTITxxxxxx)")]
         [Required]
         public string NumeroCommande { get; set; } = string.Empty;
-
-        //public string CodeFournisseur { get; set; }
 
         //public string NomFournisseur { get; set; }
 

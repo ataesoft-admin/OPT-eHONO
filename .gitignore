@@ -3,6 +3,7 @@ bin/
 obj/
 
 # User-specific
+session.db
 *.user
 *.suo
 .vs/

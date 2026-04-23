@@ -614,6 +614,8 @@
     private string submitStatus       = "";
     private string? validationError   = null;
 
+    private string defaultDevise = "XPF";
+
     // ── Initialisation ──
     protected override async Task OnInitializedAsync()
     {
@@ -624,6 +626,11 @@
             bonCommandeList   = await FactureService.GetListNumeroCommande(currentUser.UserName ?? "");
             contratList       = await FactureService.GetListContrat(currentUser.UserName ?? "");
             sansReferenceList = await FactureService.GetListSansReference(currentUser.UserName ?? "");
+            defaultDevise = await FactureService.GetDefaultDevise(currentUser.UserName ?? "");
+            if(string.IsNullOrEmpty(formModel.Devise))
+            {
+                formModel.Devise = defaultDevise == "" ? "XPF" : defaultDevise;
+            }
         }
     }
 
@@ -810,7 +817,7 @@
         public DateTime DateFacture { get; set; } = DateTime.Today;
 
         [Required(ErrorMessage = "La devise est requise")]
-        public string Devise { get; set; } = "XPF";
+        public string Devise { get; set; } = "";
 
         [Required(ErrorMessage = "Le montant HT est requis")]
         [Range(0.01, double.MaxValue, ErrorMessage = "Le montant HT doit être supérieur à 0")]
