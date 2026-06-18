@@ -113,4 +113,195 @@
   <data name="NoEmailDesc" xml:space="preserve"><value>Contact your usual representative to update your information.</value></data>
   <data name="ForgotPwd" xml:space="preserve"><value>3. Forgotten password</value></data>
   <data name="ForgotPwdDesc" xml:space="preserve"><value>If your email address is registered but you have forgotten your password, use the "Forgot password" feature.</value></data>
+
+  <!-- Account - common fields -->
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="NewPasswordLabel" xml:space="preserve"><value>New password</value></data>
+  <data name="OldPasswordLabel" xml:space="preserve"><value>Old password</value></data>
+  <data name="ConfirmPasswordLabel" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="EmailLabel" xml:space="preserve"><value>Email</value></data>
+  <data name="NewEmailLabel" xml:space="preserve"><value>New email</value></data>
+  <data name="Username" xml:space="preserve"><value>Username</value></data>
+  <data name="PhoneNumberLabel" xml:space="preserve"><value>Phone number</value></data>
+  <data name="PasswordLengthError" xml:space="preserve"><value>The {0} must be at least {2} and at max {1} characters long.</value></data>
+  <data name="PasswordMismatchError" xml:space="preserve"><value>The password and confirmation password do not match.</value></data>
+  <data name="InvalidLogin" xml:space="preserve"><value>Error: Invalid login attempt.</value></data>
+
+  <!-- ForgotPassword -->
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Forgot your password?</value></data>
+  <data name="EnterYourEmail" xml:space="preserve"><value>Enter your email address.</value></data>
+  <data name="ResetPasswordBtn" xml:space="preserve"><value>Reset password</value></data>
+  <data name="ForgotPasswordConfirmTitle" xml:space="preserve"><value>Reset confirmation</value></data>
+  <data name="ForgotPasswordConfirmText" xml:space="preserve"><value>Please check your email to reset your password.</value></data>
+
+  <!-- ResetPassword -->
+  <data name="ResetPasswordTitle" xml:space="preserve"><value>Reset your password</value></data>
+  <data name="ChooseNewPassword" xml:space="preserve"><value>Choose a new password.</value></data>
+  <data name="ResetBtn" xml:space="preserve"><value>Reset</value></data>
+  <data name="PasswordResetTitle" xml:space="preserve"><value>Password reset</value></data>
+  <data name="PasswordResetText" xml:space="preserve"><value>Your password has been reset.</value></data>
+  <data name="ClickHereToLogin" xml:space="preserve"><value>Click here to log in</value></data>
+
+  <!-- Admin - Password Reset -->
+  <data name="AdminSendResetTitle" xml:space="preserve"><value>Send a password reset link</value></data>
+  <data name="AdminSendResetDesc" xml:space="preserve"><value>Enter the user's email address to send them a password reset link.</value></data>
+  <data name="AdminSendResetBtn" xml:space="preserve"><value>Send link</value></data>
+  <data name="AdminSendResetSuccess" xml:space="preserve"><value>The reset email has been sent to {0}.</value></data>
+  <data name="AdminSendResetUserNotFound" xml:space="preserve"><value>No user found with this email address.</value></data>
+  <data name="AdminSendResetError" xml:space="preserve"><value>An error occurred while sending the email.</value></data>
+  <data name="AdminSendResetNav" xml:space="preserve"><value>Reset Password</value></data>
+
+  <!-- AccessDenied / Lockout / Errors -->
+  <data name="AccessDeniedTitle" xml:space="preserve"><value>Access denied</value></data>
+  <data name="AccessDeniedText" xml:space="preserve"><value>You do not have access to this resource.</value></data>
+  <data name="LockoutTitle" xml:space="preserve"><value>Account locked</value></data>
+  <data name="LockoutText" xml:space="preserve"><value>This account has been locked out, please try again later.</value></data>
+  <data name="InvalidPasswordResetTitle" xml:space="preserve"><value>Invalid password reset</value></data>
+  <data name="InvalidPasswordResetText" xml:space="preserve"><value>The password reset link is invalid.</value></data>
+  <data name="InvalidUserTitle" xml:space="preserve"><value>Invalid user</value></data>
+
+  <!-- ConfirmEmail / ConfirmEmailChange -->
+  <data name="ConfirmEmailTitle" xml:space="preserve"><value>Confirm email</value></data>
+  <data name="ConfirmEmailSuccess" xml:space="preserve"><value>Thank you for confirming your email.</value></data>
+  <data name="ConfirmEmailError" xml:space="preserve"><value>Error confirming your email.</value></data>
+  <data name="ConfirmEmailChangeTitle" xml:space="preserve"><value>Confirm email change</value></data>
+  <data name="EmailChangeSuccess" xml:space="preserve"><value>Thank you for confirming your email change.</value></data>
+  <data name="EmailChangeError" xml:space="preserve"><value>Error changing email.</value></data>
+  <data name="EmailChangeUserNameError" xml:space="preserve"><value>Error changing user name.</value></data>
+  <data name="InvalidEmailChangeLink" xml:space="preserve"><value>Error: Invalid email change confirmation link.</value></data>
+
+  <!-- Register -->
+  <data name="RegisterTitle" xml:space="preserve"><value>Register</value></data>
+  <data name="CreateNewAccount" xml:space="preserve"><value>Create a new account.</value></data>
+  <data name="RegisterBtn" xml:space="preserve"><value>Register</value></data>
+  <data name="UseAnotherService" xml:space="preserve"><value>Use another service to register.</value></data>
+  <data name="RegisterConfirmationTitle" xml:space="preserve"><value>Register confirmation</value></data>
+  <data name="RegisterConfirmCheckEmail" xml:space="preserve"><value>Please check your email to confirm your account.</value></data>
+  <data name="ConfirmAccountLink" xml:space="preserve"><value>Click here to confirm your account</value></data>
+  <data name="ResendEmailTitle" xml:space="preserve"><value>Resend email confirmation</value></data>
+  <data name="ResendBtn" xml:space="preserve"><value>Resend</value></data>
+  <data name="VerificationEmailSent" xml:space="preserve"><value>Verification email sent. Please check your email.</value></data>
+
+  <!-- Manage - Layout and navigation -->
+  <data name="ManageAccountTitle" xml:space="preserve"><value>Manage your account</value></data>
+  <data name="ChangeAccountSettings" xml:space="preserve"><value>Change your account settings</value></data>
+  <data name="ProfileNav" xml:space="preserve"><value>Profile</value></data>
+  <data name="EmailNav" xml:space="preserve"><value>Email</value></data>
+  <data name="PasswordNav" xml:space="preserve"><value>Password</value></data>
+  <data name="ExternalLoginsNav" xml:space="preserve"><value>External logins</value></data>
+  <data name="TwoFactorAuthNav" xml:space="preserve"><value>Two-factor authentication</value></data>
+  <data name="PersonalDataNav" xml:space="preserve"><value>Personal data</value></data>
+
+  <!-- ChangePassword -->
+  <data name="ChangePasswordTitle" xml:space="preserve"><value>Change password</value></data>
+  <data name="UpdatePasswordBtn" xml:space="preserve"><value>Update password</value></data>
+  <data name="PasswordChangedSuccess" xml:space="preserve"><value>Your password has been changed</value></data>
+
+  <!-- Profile -->
+  <data name="ProfileTitle" xml:space="preserve"><value>Profile</value></data>
+  <data name="ProfileUpdatedSuccess" xml:space="preserve"><value>Your profile has been updated</value></data>
+  <data name="FailedSetPhone" xml:space="preserve"><value>Error: Failed to set phone number.</value></data>
+
+  <!-- Manage Email -->
+  <data name="ManageEmailTitle" xml:space="preserve"><value>Manage email</value></data>
+  <data name="SendVerificationEmail" xml:space="preserve"><value>Send verification email</value></data>
+  <data name="ChangeEmailBtn" xml:space="preserve"><value>Change email</value></data>
+  <data name="EmailUnchanged" xml:space="preserve"><value>Your email is unchanged.</value></data>
+  <data name="ChangeEmailLinkSent" xml:space="preserve"><value>Confirmation link to change email sent. Please check your email.</value></data>
+
+  <!-- SetPassword -->
+  <data name="SetPasswordTitle" xml:space="preserve"><value>Set your password</value></data>
+  <data name="SetPasswordInfo" xml:space="preserve"><value>You do not have a local username/password for this site. Add a local account so you can log in without an external login.</value></data>
+  <data name="SetPasswordBtn" xml:space="preserve"><value>Set password</value></data>
+  <data name="PasswordSetSuccess" xml:space="preserve"><value>Your password has been set.</value></data>
+
+  <!-- DeletePersonalData / PersonalData -->
+  <data name="DeletePersonalDataTitle" xml:space="preserve"><value>Delete Personal Data</value></data>
+  <data name="DeleteDataWarning" xml:space="preserve"><value>Deleting this data will permanently remove your account, and this cannot be recovered.</value></data>
+  <data name="DeleteDataBtn" xml:space="preserve"><value>Delete data and close my account</value></data>
+  <data name="IncorrectPassword" xml:space="preserve"><value>Error: Incorrect password.</value></data>
+  <data name="PersonalDataTitle" xml:space="preserve"><value>Personal Data</value></data>
+  <data name="PersonalDataDesc" xml:space="preserve"><value>Your account contains personal data that you have given us. This page allows you to download or delete that data.</value></data>
+  <data name="DeleteBtn" xml:space="preserve"><value>Delete</value></data>
+
+  <!-- 2FA - TwoFactorAuthentication -->
+  <data name="TwoFactorTitle" xml:space="preserve"><value>Two-factor authentication (2FA)</value></data>
+  <data name="NoRecoveryCodesLeft" xml:space="preserve"><value>You have no recovery codes left.</value></data>
+  <data name="MustGenerateCodesBefore" xml:space="preserve"><value>You must</value></data>
+  <data name="BeforeLoginWithRecovery" xml:space="preserve"><value>before you can log in with a recovery code.</value></data>
+  <data name="OneRecoveryCodeLeft" xml:space="preserve"><value>You have 1 recovery code left.</value></data>
+  <data name="CanGenerateCodes" xml:space="preserve"><value>You can</value></data>
+  <data name="FewRecoveryCodesLeft" xml:space="preserve"><value>You have {0} recovery codes left.</value></data>
+  <data name="ShouldGenerateCodes" xml:space="preserve"><value>You should</value></data>
+  <data name="GenerateNewRecoveryCodes" xml:space="preserve"><value>generate a new set of recovery codes</value></data>
+  <data name="ForgetBrowserBtn" xml:space="preserve"><value>Forget this browser</value></data>
+  <data name="Disable2faBtn" xml:space="preserve"><value>Disable 2FA</value></data>
+  <data name="ResetRecoveryCodes" xml:space="preserve"><value>Reset recovery codes</value></data>
+  <data name="AuthenticatorAppSection" xml:space="preserve"><value>Authenticator app</value></data>
+  <data name="AddAuthenticatorApp" xml:space="preserve"><value>Add authenticator app</value></data>
+  <data name="SetUpAuthenticatorApp" xml:space="preserve"><value>Set up authenticator app</value></data>
+  <data name="ResetAuthenticatorAppBtn" xml:space="preserve"><value>Reset authenticator app</value></data>
+  <data name="PrivacyNotAccepted" xml:space="preserve"><value>Privacy and cookie policy have not been accepted.</value></data>
+  <data name="MustAcceptPolicy" xml:space="preserve"><value>You must accept the policy before you can enable two factor authentication.</value></data>
+
+  <!-- Disable2fa -->
+  <data name="Disable2faTitle" xml:space="preserve"><value>Disable two-factor authentication (2FA)</value></data>
+  <data name="Disable2faOnlyWarning" xml:space="preserve"><value>This action only disables 2FA.</value></data>
+  <data name="Disable2faNote" xml:space="preserve"><value>Disabling 2FA does not change the keys used in authenticator apps. If you wish to change the key used in an authenticator app you should</value></data>
+  <data name="ResetAuthenticatorKeys" xml:space="preserve"><value>reset your authenticator keys</value></data>
+  <data name="Disable2faSuccess" xml:space="preserve"><value>2FA has been disabled. You can re-enable 2FA when you set up an authenticator app.</value></data>
+
+  <!-- EnableAuthenticator -->
+  <data name="EnableAuthenticatorTitle" xml:space="preserve"><value>Configure authenticator app</value></data>
+  <data name="EnableAuthStep1" xml:space="preserve"><value>Download a two-factor authenticator app like Microsoft Authenticator for</value></data>
+  <data name="EnableAuthStep1Or" xml:space="preserve"><value>or Google Authenticator for</value></data>
+  <data name="EnableAuthStep2Prefix" xml:space="preserve"><value>Scan the QR Code or enter this key</value></data>
+  <data name="EnableAuthStep2Suffix" xml:space="preserve"><value>into your two factor authenticator app. Spaces and casing do not matter.</value></data>
+  <data name="EnableQrCodeInfoPrefix" xml:space="preserve"><value>Learn how to</value></data>
+  <data name="EnableQrCodeInfoLink" xml:space="preserve"><value>enable QR code generation</value></data>
+  <data name="EnableAuthStep3" xml:space="preserve"><value>Once you have scanned the QR code or input the key above, your two factor authentication app will provide you with a unique code. Enter the code in the confirmation box below.</value></data>
+  <data name="VerificationCode" xml:space="preserve"><value>Verification Code</value></data>
+  <data name="VerifyBtn" xml:space="preserve"><value>Verify</value></data>
+  <data name="VerificationCodeInvalid" xml:space="preserve"><value>Error: Verification code is invalid.</value></data>
+  <data name="AuthenticatorVerified" xml:space="preserve"><value>Your authenticator app has been verified.</value></data>
+
+  <!-- ExternalLogins -->
+  <data name="ManageExternalLoginsTitle" xml:space="preserve"><value>Manage your external logins</value></data>
+  <data name="RegisteredLogins" xml:space="preserve"><value>Registered Logins</value></data>
+  <data name="RemoveLoginBtn" xml:space="preserve"><value>Remove</value></data>
+  <data name="AddAnotherService" xml:space="preserve"><value>Add another service to log in.</value></data>
+
+  <!-- GenerateRecoveryCodes -->
+  <data name="GenerateRecoveryCodesTitle" xml:space="preserve"><value>Generate two-factor authentication (2FA) recovery codes</value></data>
+  <data name="PutCodesInSafePlace" xml:space="preserve"><value>Put these codes in a safe place.</value></data>
+  <data name="LoseDeviceWarning" xml:space="preserve"><value>If you lose your device and don't have the recovery codes you will lose access to your account.</value></data>
+  <data name="GeneratingCodesNote" xml:space="preserve"><value>Generating new recovery codes does not change the keys used in authenticator apps. If you wish to change the key used in an authenticator app you should</value></data>
+  <data name="GenerateRecoveryCodesBtn" xml:space="preserve"><value>Generate Recovery Codes</value></data>
+  <data name="NewRecoveryCodesGenerated" xml:space="preserve"><value>You have generated new recovery codes.</value></data>
+
+  <!-- ResetAuthenticator -->
+  <data name="ResetAuthenticatorTitle" xml:space="preserve"><value>Reset authenticator key</value></data>
+  <data name="ResetAuthenticatorWarning" xml:space="preserve"><value>If you reset your authenticator key your authenticator app will not work until you reconfigure it.</value></data>
+  <data name="ResetAuthenticatorNote" xml:space="preserve"><value>This process disables 2FA until you verify your authenticator app. If you do not complete your authenticator app configuration you may lose access to your account.</value></data>
+  <data name="ResetAuthenticatorKeyBtn" xml:space="preserve"><value>Reset authenticator key</value></data>
+  <data name="AuthenticatorKeyReset" xml:space="preserve"><value>Your authenticator app key has been reset, you will need to configure your authenticator app using the new key.</value></data>
+
+  <!-- ShowRecoveryCodes -->
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>Recovery codes</value></data>
+
+  <!-- LoginWith2fa -->
+  <data name="TwoFactorLoginTitle" xml:space="preserve"><value>Two-factor authentication</value></data>
+  <data name="TwoFactorLoginDesc" xml:space="preserve"><value>Your login is protected with an authenticator app. Enter your authenticator code below.</value></data>
+  <data name="AuthenticatorCode" xml:space="preserve"><value>Authenticator code</value></data>
+  <data name="RememberMachine" xml:space="preserve"><value>Remember this machine</value></data>
+  <data name="LoginBtn" xml:space="preserve"><value>Log in</value></data>
+  <data name="NoAccessToAuthenticatorPrefix" xml:space="preserve"><value>Don't have access to your authenticator device? You can</value></data>
+  <data name="LoginWithRecoveryCodeLink" xml:space="preserve"><value>log in with a recovery code</value></data>
+  <data name="InvalidAuthenticatorCode" xml:space="preserve"><value>Error: Invalid authenticator code.</value></data>
+
+  <!-- LoginWithRecoveryCode -->
+  <data name="RecoveryCodeLoginTitle" xml:space="preserve"><value>Recovery code verification</value></data>
+  <data name="RecoveryCodeLoginDesc" xml:space="preserve"><value>You have requested to log in with a recovery code. This login will not be remembered until you provide an authenticator app code at log in or disable 2FA and log in again.</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>Recovery Code</value></data>
+  <data name="InvalidRecoveryCode" xml:space="preserve"><value>Error: Invalid recovery code entered.</value></data>
 </root>

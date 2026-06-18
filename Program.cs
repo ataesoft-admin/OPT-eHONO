@@ -5,7 +5,10 @@ using eHONO.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.WebUtilities;
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +23,6 @@ builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityUserAccessor>();
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
-builder.Services.AddScoped<IFormConfigService, FormConfigService>();
 
 // Ajouter le service de session storage avec LiteDB
 builder.Services.AddSingleton<ISessionStorageService, SessionStorageService>();
@@ -49,7 +51,7 @@ builder.Services.Configure<IdentityOptions>(options =>
     options.Password.RequireLowercase = true;
     options.Password.RequireNonAlphanumeric = true;
     options.Password.RequireUppercase = true;
-    options.Password.RequiredLength = 6;
+    options.Password.RequiredLength = 10;
     options.Password.RequiredUniqueChars = 1;
     options.User.RequireUniqueEmail = true;
     options.SignIn.RequireConfirmedAccount = false;
@@ -158,4 +160,54 @@ app.MapRazorComponents<App>()
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
 
+// Retourne le lien de réinitialisation de mot de passe pour un utilisateur donné.
+// Accessible aux applications externes via la clé API configurée dans ApiKeys.
+app.MapPost("/api/account/password-reset-link", async (
+    PasswordResetRequest req,
+    UserManager<ApplicationUser> userManager,
+    ISessionStorageService sessionStorage,
+    ISessionIdService sessionIdService,
+    IConfiguration configuration,
+    HttpContext ctx) =>
+{
+    // Validation de la clé API (comparaison en temps constant)
+    if (!ctx.Request.Headers.TryGetValue("X-Api-Key", out var providedKey))
+        return Results.Unauthorized();
+
+    var providedBytes = Encoding.UTF8.GetBytes(providedKey.ToString());
+    var isValid = configuration.GetSection("ApiKeys")
+        .GetChildren()
+        .Any(k =>
+        {
+            var validBytes = Encoding.UTF8.GetBytes(k.Value ?? "");
+            return providedBytes.Length == validBytes.Length
+                && CryptographicOperations.FixedTimeEquals(providedBytes, validBytes);
+        });
+    if (!isValid)
+        return Results.Unauthorized();
+
+    var user = await userManager.FindByEmailAsync(req.Email);
+    if (user is null)
+        return Results.NotFound(new { error = "Utilisateur introuvable." });
+
+    // AppName : priorité au paramètre fourni, sinon lecture depuis la session courante
+    string appName = req.AppName
+        ?? sessionStorage.GetParameter(sessionIdService.GetOrCreateSessionId(), "CurrentAppName")
+        ?? "";
+
+    var code = await userManager.GeneratePasswordResetTokenAsync(user);
+    code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+
+    var scheme = ctx.Request.Headers.TryGetValue("X-Forwarded-Proto", out var proto)
+        ? proto.ToString().Split(',')[0].Trim()
+        : ctx.Request.Scheme;
+    var baseUrl = $"{scheme}://{ctx.Request.Host}";
+    var resetLink = $"{baseUrl}/Account/ResetPassword?code={Uri.EscapeDataString(code)}&app={Uri.EscapeDataString(appName)}";
+
+    return Results.Ok(new { resetLink });
+})
+.AllowAnonymous();
+
 app.Run();
+
+record PasswordResetRequest(string Email, string? AppName = null);
