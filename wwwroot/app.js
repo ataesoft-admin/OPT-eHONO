@@ -1,3 +1,28 @@
+// Bascule l'affichage d'un mot de passe (icône "œil"). Délégation globale sur document
+// car la navigation "enhanced" de Blazor ne réexécute pas les <script> injectés par
+// composant lors des navigations internes — seule une délégation posée une fois ici survit.
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.login-pw-toggle');
+    if (!btn) return;
+    const input = document.getElementById(btn.getAttribute('data-target'));
+    if (!input) return;
+    const open = btn.querySelector('.icon-eye-open');
+    const closed = btn.querySelector('.icon-eye-closed');
+    const showing = input.type === 'text';
+    input.type = showing ? 'password' : 'text';
+    if (open) open.style.display = showing ? '' : 'none';
+    if (closed) closed.style.display = showing ? 'none' : '';
+});
+
+// Ferme le menu utilisateur de l'en-tête (liste des fournisseurs) au clic en dehors.
+document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.user-menu[open]').forEach(function (el) {
+        if (!el.contains(e.target)) {
+            el.removeAttribute('open');
+        }
+    });
+});
+
 // Initialise le comportement drag-and-drop des zones de dépôt de fichiers.
 // Appelé par DynamicFormWithPresentation après le premier rendu.
 function initializeFileDropZone() {

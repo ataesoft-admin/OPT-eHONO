@@ -111,6 +111,40 @@
         transition: all 0.2s ease;
     }
 
+    .login-input-group--password .login-form-input {
+        padding-right: 46px;
+    }
+
+    .login-pw-toggle {
+        position: absolute;
+        right: 12px;
+        top: 28px;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: none;
+        padding: 4px;
+        cursor: pointer;
+        color: #7A8CA0;
+        z-index: 10;
+    }
+
+        .login-pw-toggle:hover {
+            color: #1C7ED6;
+        }
+
+        .login-pw-toggle .icon-eye {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
         .login-form-input::placeholder {
             color: #7A8CA0;
         }
@@ -227,7 +261,7 @@
                 <ValidationMessage For="() => Input.Email" class="text-danger" />
             </div>
             <!-- Password Input -->
-            <div class="login-input-group">
+            <div class="login-input-group login-input-group--password">
                 <div class="login-input-icon">
                     <svg viewBox="0 0 24 24" class="icon-stroke">
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -236,6 +270,16 @@
                 </div>
                 <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="login-form-input" autocomplete="current-password" aria-required="true" placeholder="password" />
                 <label for="Input.Password" class="form-label">@L["Password"]</label>
+                <button type="button" class="login-pw-toggle" data-target="Input.Password" aria-label="@L["ShowPassword"]" title="@L["ShowPassword"]">
+                    <svg viewBox="0 0 24 24" class="icon-eye icon-eye-open">
+                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg viewBox="0 0 24 24" class="icon-eye icon-eye-closed" style="display:none">
+                        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a18.6 18.6 0 0 1 4.22-5.06M9.9 4.24A11 11 0 0 1 12 4c7 0 11 7 11 7a18.6 18.6 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                        <path d="M1 1l22 22"></path>
+                    </svg>
+                </button>
                 <ValidationMessage For="() => Input.Password" class="text-danger" />
             </div>
             

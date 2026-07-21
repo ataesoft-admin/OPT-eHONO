@@ -172,17 +172,6 @@
         }
 </style>
 
-<script>
-    // Ferme le menu utilisateur quand on clique en dehors.
-    document.addEventListener('click', function (e) {
-        document.querySelectorAll('details.user-menu[open]').forEach(function (el) {
-            if (!el.contains(e.target)) {
-                el.removeAttribute('open');
-            }
-        });
-    });
-</script>
-
 @code {
     private List<ApsKeyValue> fournisseurs = new();
     private string? supplierName;

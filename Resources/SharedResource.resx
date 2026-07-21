@@ -399,6 +399,9 @@
   <data name="Password" xml:space="preserve">
     <value>Mot de passe</value>
   </data>
+  <data name="ShowPassword" xml:space="preserve">
+    <value>Afficher le mot de passe</value>
+  </data>
   <data name="NewPasswordLabel" xml:space="preserve">
     <value>Nouveau mot de passe</value>
   </data>
