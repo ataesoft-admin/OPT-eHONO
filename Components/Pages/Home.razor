@@ -42,7 +42,8 @@
                     
                 </div>
             </div>
-            <div style="padding-top: 30px;display: flex; justify-content:center">
+            
+            @* <div style="padding-top: 30px;display: flex; justify-content:center">
             <div class="alert-container">
                 <div class="alert-header">
                     <div class="warning-icon">⚠</div>
@@ -62,7 +63,7 @@
                     </a>
                 </div>
                 </div>
-            </div>
+            </div> *@
         </div>
         <style>
             /* ── En-tête ── */
@@ -95,47 +96,45 @@
                 max-width: 760px;
                 margin: 0 auto;
                 padding: 32px 20px 48px;
+                background:
+                    radial-gradient(ellipse 70% 45% at 12% 100%, rgba(28,126,214,.14), transparent 62%),
+                    radial-gradient(ellipse 60% 50% at 92% 6%, rgba(52,196,232,.16), transparent 60%);
             }
 
             /* ── Boîte de bienvenue ── */
             .home-welcome-box {
-                background: #c8dcf0e6;
-                border: 1px solid #e2e8f0;
-                border-radius: 10px;
+                background: #ffffff;
+                border: 1px solid #D7E7F5;
+                border-radius: 20px;
                 padding: 32px 36px;
-                box-shadow: 0 2px 8px rgba(0,0,0,.06);
+                box-shadow: 0 10px 24px rgba(11,42,74,.08);
                 text-align: center;
             }
 
             .home-welcome-title {
                 font-size: 22px;
-                font-weight: 600;
-                color: #1e3a5f;
+                font-weight: 700;
+                color: #0B2A4A;
                 margin: 0 0 12px;
                 line-height: 1.4;
             }
 
-            .home-welcome-title span {
-                color: #2c5282;
-                font-weight: 700;
-            }
-
             .home-welcome-text {
                 font-size: 16px;
-                color: #475569;
+                color: #4C6478;
                 line-height: 1.7;
                 margin: 0 0 28px;
             }
 
             /* ── Section connexion ── */
             .home-login-section {
-                border-top: 1px solid #e2e8f0;
+                border-top: 1px solid #D7E7F5;
                 padding-top: 24px;
             }
 
             .home-login-instruction {
                 font-size: 14px;
-                color: #475569;
+                color: #4C6478;
                 margin: 0 0 20px;
                 line-height: 1.6;
             }
@@ -148,19 +147,18 @@
             }
 
             .home-logo-button {
-                /* padding: 14px 18px; */
-                background: #f8fafc;
-                border: 2px solid #e2e8f0;
-                border-radius: 10px;
+                background: #ffffff;
+                border: 1.5px solid #D7E7F5;
+                border-radius: 16px;
                 cursor: pointer;
                 transition: all .2s ease;
+                box-shadow: 0 6px 16px rgba(11,42,74,.06);
             }
 
             .home-logo-button:hover {
-                border-color: #2c5282;
-                background: #eff6ff;
-                transform: translateY(-2px);
-                box-shadow: 0 4px 12px rgba(44,82,130,.15);
+                border-color: #1C7ED6;
+                transform: translateY(-3px);
+                box-shadow: 0 10px 22px rgba(28,126,214,.18);
             }
 
             .home-logo {
@@ -386,16 +384,16 @@
                 box-shadow: 0 6px 16px rgba(0,0,0,.2);
             }
 
-            .action-processing { background: linear-gradient(to bottom, #4e879b, #3c6f80); }
-            .action-pending    { background: linear-gradient(to bottom, #6f9cad, #5a8797); }
-            .action-all        { background: linear-gradient(to bottom, #4e879b, #3c6f80); }
-            .action-old        { background: linear-gradient(to bottom, #4e879b, #3c6f80); }
-            .action-older      { background: linear-gradient(to bottom, #6f9cad, #5a8797); }
+            .action-processing { background: linear-gradient(135deg, #1C7ED6, #145FA8); }
+            .action-pending    { background: linear-gradient(135deg, #34C4E8, #1C9FC4); }
+            .action-all        { background: linear-gradient(135deg, #1C7ED6, #34C4E8); }
+            .action-old        { background: linear-gradient(135deg, #1C7ED6, #145FA8); }
+            .action-older      { background: linear-gradient(135deg, #34C4E8, #1C9FC4); }
 
             .action-icon { font-size: 48px; line-height: 1; }
             .action-text { line-height: 1.4; }
 
-            /* ── Bouton 3D ── */
+            /* ── Bouton principal (dépôt de facture) ── */
             .button-3d {
                 position: relative;
                 display: inline-flex;
@@ -403,7 +401,7 @@
                 align-items: center;
                 justify-content: center;
                 padding: 20px 30px;
-                background-color: #FD8650;
+                background: linear-gradient(135deg, #1C7ED6, #34C4E8);
                 color: white;
                 font-size: 16px;
                 font-weight: bold;
@@ -413,20 +411,19 @@
                 border-radius: 12px;
                 cursor: pointer;
                 text-decoration: none;
-                box-shadow: 5px 6px 0 #c94d28, 0 8px 12px rgba(0, 0, 0, 0.3);
-                transition: all 0.1s ease;
+                box-shadow: 0 8px 16px rgba(28,126,214,.28);
+                transition: all 0.18s ease;
                 width: 100%;
             }
 
                 .button-3d:hover {
-                    background-color: #FD8650;
-                    transform: translateY(1px);
-                    box-shadow: 4px 5px 0 #c94d28, 0 7px 10px rgba(0, 0, 0, 0.3);
+                    transform: translateY(-2px);
+                    box-shadow: 0 12px 22px rgba(28,126,214,.34);
                 }
 
                 .button-3d:active {
-                    transform: translateY(4px);
-                    box-shadow: 1px 2px 0 #c94d28, 0 3px 5px rgba(0, 0, 0, 0.3);
+                    transform: translateY(0);
+                    box-shadow: 0 6px 12px rgba(28,126,214,.28);
                 }
 
             /* ── Tablette : 2 colonnes (≤ 900px) ── */

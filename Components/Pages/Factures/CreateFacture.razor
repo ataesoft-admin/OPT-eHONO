@@ -237,8 +237,9 @@
         max-width: 800px;
         margin: 40px auto;
         padding: 30px;
-        background: linear-gradient(to bottom, #d4e4f0 0%, #e8f0f7 100%);
-        border-radius: 8px;
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 10px 24px rgba(11,42,74,.08);
     }
 
     .invoice-form {
@@ -290,7 +291,7 @@
 
     .help-link {
         font-size: 13px;
-        color: #5a67d8;
+        color: #1C7ED6;
         text-decoration: none;
         font-style: italic;
     }
@@ -308,8 +309,8 @@
 
         .form-input:focus, .form-select:focus {
             outline: none;
-            border-color: #5a67d8;
-            box-shadow: 0 0 0 3px rgba(90, 103, 216, 0.1);
+            border-color: #1C7ED6;
+            box-shadow: 0 0 0 3px rgba(28, 126, 214, 0.12);
         }
 
     /* ── Drop zone ── */
@@ -341,8 +342,8 @@
 
     /* Visual feedback driven by JS adding/removing .drag-over */
     .file-upload-zone.drag-over {
-        border-color: #5a67d8;
-        background: #eef0fd;
+        border-color: #1C7ED6;
+        background: #E7F2FC;
     }
 
     .drop-prompt {
@@ -376,8 +377,8 @@
         align-items: center;
         gap: 12px;
         padding: 10px 12px;
-        background: #f0f4ff;
-        border: 1px solid #c3d0f5;
+        background: #E7F2FC;
+        border: 1px solid #BFE0F5;
         border-radius: 6px;
         pointer-events: none;
     }
@@ -474,7 +475,7 @@
 
     .progress-bar-fill {
         height: 100%;
-        background: linear-gradient(to right, #5a67d8, #4c51bf);
+        background: linear-gradient(90deg, #1C7ED6, #34C4E8);
         border-radius: 4px;
         transition: width 0.3s ease;
     }
@@ -482,7 +483,7 @@
     .progress-percent {
         font-size: 12px;
         font-weight: 600;
-        color: #5a67d8;
+        color: #1C7ED6;
         min-width: 36px;
         text-align: right;
     }
@@ -526,19 +527,20 @@
     .btn-submit {
         flex: 1;
         padding: 14px 24px;
-        background: #5a67d8;
+        background: linear-gradient(90deg, #1C7ED6, #34C4E8);
         color: white;
         border: none;
-        border-radius: 4px;
+        border-radius: 999px;
         font-size: 15px;
-        font-weight: 500;
+        font-weight: 600;
         cursor: pointer;
-        transition: background 0.2s;
+        box-shadow: 0 8px 16px rgba(28,126,214,.24);
+        transition: all 0.2s;
     }
 
-        .btn-submit:hover:not(:disabled) { background: #4c51bf; }
-        .btn-submit:active:not(:disabled) { background: #434190; }
-        .btn-submit:disabled { background: #a0aec0; cursor: not-allowed; opacity: 0.7; }
+        .btn-submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(28,126,214,.3); }
+        .btn-submit:active:not(:disabled) { transform: translateY(0); }
+        .btn-submit:disabled { background: #a0aec0; box-shadow: none; cursor: not-allowed; opacity: 0.7; }
 
     .validation-message {
         color: #dc2626;

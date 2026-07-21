@@ -18,6 +18,12 @@
     .page-header {
         margin-bottom: 0px;
     }
+
+    .grid-card {
+        border-radius: 16px;
+        box-shadow: 0 10px 24px rgba(11,42,74,.06);
+        border-color: var(--clr-border);
+    }
 </style>
 <div class="page-body">
     <div class="page-header">
@@ -28,7 +34,7 @@
         <BackButton />
     </div>
 
-    <div class="card" style="padding: 0; overflow: hidden;">
+    <div class="card grid-card" style="padding: 0; overflow: hidden;">
         <DataGrid TItem="FactureModel"
                   Data="@factures"
                   Columns="@columns"

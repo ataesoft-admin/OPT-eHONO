@@ -1,17 +1,52 @@
 @inherits LayoutComponentBase
 @layout eHONO.Components.Layout.MainLayout
 
-<h1>@L["ManageAccountTitle"]</h1>
+<div class="manage-shell">
+    <h1>@L["ManageAccountTitle"]</h1>
 
-<div>
-    <h2>@L["ChangeAccountSettings"]</h2>
-    <hr />
-    <div class="row">
-        <div class="col-lg-3">
-            <ManageNavMenu />
-        </div>
-        <div class="col-lg-9">
-            @Body
+    <div class="manage-card">
+        <h2>@L["ChangeAccountSettings"]</h2>
+        <hr />
+        <div class="row">
+            <div class="col-lg-3">
+                <ManageNavMenu />
+            </div>
+            <div class="col-lg-9">
+                @Body
+            </div>
         </div>
     </div>
 </div>
+
+<style>
+    .manage-shell {
+        max-width: 960px;
+        margin: 32px auto;
+        padding: 0 20px 40px;
+    }
+
+    .manage-shell h1 {
+        color: #0B2A4A;
+        font-weight: 700;
+        font-size: 24px;
+        margin-bottom: 16px;
+    }
+
+    .manage-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 10px 24px rgba(11,42,74,.08);
+        padding: 28px 32px;
+    }
+
+    .manage-card h2 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #0B2A4A;
+    }
+
+    .manage-card hr {
+        border-color: #D7E7F5;
+        opacity: 1;
+    }
+</style>

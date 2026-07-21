@@ -27,6 +27,25 @@
     </li>
 </ul>
 
+<style>
+    .nav-pills .nav-link {
+        color: #4C6478;
+        border-radius: 10px;
+        margin-bottom: 4px;
+        transition: all .15s ease;
+    }
+
+    .nav-pills .nav-link:hover {
+        background: #E7F2FC;
+        color: #1C7ED6;
+    }
+
+    .nav-pills .nav-link.active {
+        background: linear-gradient(90deg, #1C7ED6, #34C4E8);
+        color: #fff;
+    }
+</style>
+
 @code {
     private bool hasExternalLogins;
 

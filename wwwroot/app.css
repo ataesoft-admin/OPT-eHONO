@@ -2,12 +2,15 @@
    Design System — eHONO
    ═══════════════════════════════════════════ */
 :root {
-    /* Couleurs primaires */
-    --clr-primary:        #1d4ed8;
-    --clr-primary-hover:  #1e40af;
-    --clr-primary-light:  #3b82f6;
-    --clr-primary-bg:     #eff6ff;
-    --clr-primary-border: #bfdbfe;
+    /* Couleurs primaires — thème "La Vague" (bleu → cyan) */
+    --clr-primary:        #1C7ED6;
+    --clr-primary-2:      #34C4E8;
+    --clr-primary-hover:  #145FA8;
+    --clr-primary-light:  #34C4E8;
+    --clr-primary-bg:     #E7F2FC;
+    --clr-primary-border: #BFE0F5;
+    --clr-navy:           #0B2A4A;
+    --grad-primary:       linear-gradient(90deg, var(--clr-primary), var(--clr-primary-2));
 
     /* Couleurs sémantiques */
     --clr-success:        #059669;
@@ -137,17 +140,69 @@ body {
 }
 
 a, .btn-link {
-    color: #006bb7;
+    color: var(--clr-primary);
 }
 
 .btn-primary {
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    background-color: var(--clr-primary);
+    border-color: var(--clr-primary-hover);
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--clr-primary-light);
+}
+
+/* Fond "vague" réutilisable — halos bleu/cyan sur fond clair */
+.wave-bg {
+    background:
+        radial-gradient(ellipse 70% 45% at 12% 100%, rgba(28,126,214,.14), transparent 62%),
+        radial-gradient(ellipse 60% 50% at 92% 6%, rgba(52,196,232,.16), transparent 60%),
+        #EAF4FC;
+}
+
+/* Texte en dégradé bleu → cyan (marque "e-Hono") */
+.grad-text {
+    background: var(--grad-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ── Bootstrap — alignement sur le thème "La Vague" ── */
+.table-primary,
+.table-primary > th,
+.table-primary > td {
+    background-color: var(--clr-primary-bg);
+    color: var(--clr-navy);
+    border-color: var(--clr-primary-border);
+}
+
+.badge.bg-info {
+    background-color: var(--clr-primary-2) !important;
+    color: #072033 !important;
+}
+
+.btn-info {
+    color: #072033;
+    background-color: var(--clr-primary-2);
+    border-color: var(--clr-primary-2);
+}
+.btn-info:hover {
+    color: #072033;
+    background-color: #1C9FC4;
+    border-color: #1C9FC4;
+}
+
+.page-link {
+    color: var(--clr-primary);
+}
+.page-item.active .page-link {
+    background-color: var(--clr-primary);
+    border-color: var(--clr-primary);
+}
+.page-link:focus {
+    box-shadow: 0 0 0 0.2rem var(--clr-primary-border);
 }
 
 .content {
@@ -442,34 +497,31 @@ h1:focus {
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
     }
 .action-deposit {
-    background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);
+    background: var(--grad-primary);
     color: white;
 }
 
 .action-processing {
-    /*background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);*/
-    background-color:#347490;
+    background: linear-gradient(135deg, #1C7ED6 0%, #145FA8 100%);
     color: white;
 }
 
 .action-pending {
-    /*background: linear-gradient(135deg, #68d391 0%, #48bb78 100%);*/
-    background-color: #347490;
+    background: linear-gradient(135deg, #34C4E8 0%, #1C9FC4 100%);
     color: white;
 }
 .action-all {
-    /*background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);*/
-    background: linear-gradient(135deg, #347490 0%, #3182ce 100%);
+    background: linear-gradient(135deg, #1C7ED6 0%, #34C4E8 100%);
     color: white;
 }
 
 .action-old {
-    background: linear-gradient(135deg, #347490 0%, #3182ce 100%);
+    background: linear-gradient(135deg, #1C7ED6 0%, #145FA8 100%);
     color: white;
 }
 
 .action-older {
-    background: linear-gradient(135deg, #347490 0%, #3182ce 100%);
+    background: linear-gradient(135deg, #34C4E8 0%, #1C9FC4 100%);
     color: white;
 }
 
