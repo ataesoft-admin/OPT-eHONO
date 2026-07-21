@@ -1,9 +1,13 @@
 @page "/"
 @rendermode InteractiveServer
+@implements IDisposable
 @using eHONO.Services
 @inject ISessionIdService SessionIdService
 @inject IServiceProvider ServiceProvider
 @inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject UserManager<ApplicationUser> UserManager
+@inject FactureService FactureService
 
 <PageTitle>e-Hono — Portail Fournisseurs</PageTitle>
 
@@ -387,6 +391,10 @@
                 </button>
 
                 <button class="action-card action-processing" @onclick="() => NavigateTo(FactureView.EnCours)">
+                    @if (countEnCours.HasValue)
+                    {
+                        <span class="action-card-count">@countEnCours</span>
+                    }
                     <span class="action-card-icon">
                         <svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10" /><path d="M7 3c0 5 5 6.5 5 9s-5 4-5 9M17 3c0 5-5 6.5-5 9s5 4 5 9" /></svg>
                     </span>
@@ -400,6 +408,10 @@
                 </button>
 
                 <button class="action-card action-pending" @onclick="() => NavigateTo(FactureView.EnLitige)">
+                    @if (countLitige.HasValue)
+                    {
+                        <span class="action-card-count">@countLitige</span>
+                    }
                     <span class="action-card-icon">
                         <svg viewBox="0 0 24 24"><path d="M12 4 3 20h18L12 4z" /><path d="M12 10.5v4M12 17h.01" /></svg>
                     </span>
@@ -413,6 +425,10 @@
                 </button>
 
                 <button class="action-card action-all" @onclick="() => NavigateTo(FactureView.Toutes)">
+                    @if (countToutes.HasValue)
+                    {
+                        <span class="action-card-count">@countToutes</span>
+                    }
                     <span class="action-card-icon">
                         <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6" /><path d="M8 13h8M8 17h5" /></svg>
                     </span>
@@ -426,6 +442,10 @@
                 </button>
 
                 <button class="action-card action-old" @onclick="() => NavigateTo(FactureView.TraiteeMoins6Mois)">
+                    @if (countMoins6.HasValue)
+                    {
+                        <span class="action-card-count">@countMoins6</span>
+                    }
                     <span class="action-card-icon">
                         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
                     </span>
@@ -439,6 +459,10 @@
                 </button>
 
                 <button class="action-card action-older" @onclick="() => NavigateTo(FactureView.TraiteePlus6Mois)">
+                    @if (countPlus6.HasValue)
+                    {
+                        <span class="action-card-count">@countPlus6</span>
+                    }
                     <span class="action-card-icon">
                         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
                     </span>
@@ -477,6 +501,7 @@
             }
 
             .action-card {
+                position: relative;
                 display: flex;
                 align-items: center;
                 gap: 16px;
@@ -488,6 +513,20 @@
                 color: #fff;
                 transition: all .18s ease;
                 box-shadow: 0 8px 18px rgba(0,0,0,.12);
+            }
+
+            .action-card-count {
+                position: absolute;
+                top: 12px;
+                right: 14px;
+                background: rgba(255,255,255,.92);
+                font-size: 11px;
+                font-weight: 700;
+                padding: 3px 9px;
+                border-radius: 999px;
+                min-width: 22px;
+                text-align: center;
+                line-height: 1.4;
             }
 
             .action-card:hover {
@@ -561,6 +600,12 @@
             .action-old        .action-card-icon, .action-old        .action-card-arrow { color: #74A82E; }
             .action-older      .action-card-icon, .action-older      .action-card-arrow { color: #0B7285; }
 
+            .action-processing .action-card-count { color: #1A5DAE; }
+            .action-pending    .action-card-count { color: #0C8599; }
+            .action-all        .action-card-count { color: #7048E8; }
+            .action-old        .action-card-count { color: #74A82E; }
+            .action-older      .action-card-count { color: #0B7285; }
+
             /* ── Tablette : 2 colonnes (≤ 900px) ── */
             @@media (max-width: 900px) {
                 .actions-grid {
@@ -588,12 +633,60 @@
     
 @code {
     private AppQueryService? AppService;
+    private readonly CancellationTokenSource _cts = new();
 
-    protected override void OnInitialized()
+    private int? countEnCours;
+    private int? countLitige;
+    private int? countToutes;
+    private int? countMoins6;
+    private int? countPlus6;
+
+    protected override async Task OnInitializedAsync()
     {
-        base.OnInitialized();
         SessionIdService.GetOrCreateSessionId();
         AppService = ServiceProvider.GetRequiredService<AppQueryService>();
+
+        AuthenticationState authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        ApplicationUser? currentUser = await UserManager.GetUserAsync(authState.User);
+        if (currentUser != null)
+        {
+            // Chargé en tâche de fond : la page s'affiche sans attendre les compteurs,
+            // qui apparaissent dès qu'ils sont prêts via StateHasChanged.
+            _ = LoadCountsAsync(currentUser.UserName ?? "", _cts.Token);
+        }
+    }
+
+    private async Task LoadCountsAsync(string userName, CancellationToken cancellationToken)
+    {
+        try
+        {
+            Task<List<FactureModel>> enCoursTask = FactureService.GetAllFactures(userName, "FacturesEnCours");
+            Task<List<FactureModel>> litigeTask = FactureService.GetAllFactures(userName, "FacturesEnLitige");
+            Task<List<FactureModel>> toutesTask = FactureService.GetAllFactures(userName, "Factures");
+            Task<List<FactureModel>> moins6Task = FactureService.GetAllFactures(userName, "FacturesTraiteesMoins6");
+            Task<List<FactureModel>> plus6Task = FactureService.GetAllFactures(userName, "FacturesTraiteesPlus6");
+
+            await Task.WhenAll(enCoursTask, litigeTask, toutesTask, moins6Task, plus6Task);
+            if (cancellationToken.IsCancellationRequested) return;
+
+            countEnCours = enCoursTask.Result.Count;
+            countLitige = litigeTask.Result.Count;
+            countToutes = toutesTask.Result.Count;
+            countMoins6 = moins6Task.Result.Count;
+            countPlus6 = plus6Task.Result.Count;
+
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception)
+        {
+            // Échec silencieux : les compteurs restent simplement absents des cartes.
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
     }
 
     private void SelectOPT()      { AppService?.SetCurrentApp("OPT"); Navigation.NavigateTo("Account/Login"); }
