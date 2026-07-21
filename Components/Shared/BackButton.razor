@@ -1,12 +1,23 @@
 @inject IJSRuntime JSRuntime
+@inject NavigationManager Navigation
 
 <button class="btn-back" @onclick="GoBack">← @Label</button>
 
 @code {
     [Parameter] public string Label { get; set; } = "Retour";
 
+    /// <summary>Destination explicite. Si absent, retombe sur l'historique du navigateur.</summary>
+    [Parameter] public string? Href { get; set; }
+
     private async Task GoBack()
     {
-        await JSRuntime.InvokeVoidAsync("history.back");
+        if (!string.IsNullOrEmpty(Href))
+        {
+            Navigation.NavigateTo(Href);
+        }
+        else
+        {
+            await JSRuntime.InvokeVoidAsync("history.back");
+        }
     }
 }

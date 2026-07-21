@@ -64,12 +64,14 @@
     }
 </style>
 <div class="page-body">
+    <div class="page-back-row">
+        <BackButton Href="/" />
+    </div>
     <div class="page-header">
         <div>
             <h1 class="page-title">@Title</h1>
             <p class="page-subtitle">@string.Format(L["InvoicesFound"], factures.Count)</p>
         </div>
-        <BackButton />
     </div>
 
     <div class="card grid-card" style="padding: 0; overflow: hidden;">
@@ -204,11 +206,10 @@
 
     private void OpenFacture(FactureModel item)
     {
-        Navigation.NavigateTo("/Factures/ViewFacture/"+item.IdDoc);
+        Navigation.NavigateTo($"/Factures/ViewFacture/{item.IdDoc}?returnUrl={Uri.EscapeDataString($"/Factures/GridFactures/{View}")}");
     }
     private void EditFacture(FactureModel item)
     {
-        Navigation.NavigateTo("/Factures/EditFacture/" + item.IdDoc);
-    //Navigation.NavigateTo("/Factures/FactureForm/" + item.IdDoc);
+        Navigation.NavigateTo($"/Factures/EditFacture/{item.IdDoc}?returnUrl={Uri.EscapeDataString($"/Factures/GridFactures/{View}")}");
     }
 }

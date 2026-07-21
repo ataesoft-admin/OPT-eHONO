@@ -67,6 +67,9 @@
     else
     {
         @* ── En-tête de page ── *@
+        <div class="page-back-row">
+            <BackButton Href="@ReturnUrl" />
+        </div>
         <div class="page-header">
             <div>
                 <h1 class="page-title">@L["InvoiceDetails"]</h1>
@@ -86,7 +89,6 @@
                             }
                 </p>
             </div>
-            <BackButton />
         </div>
         @* ── Message Invoice Manager ── *@
         @if (!string.IsNullOrEmpty(factureModel.PortailMessage))
@@ -187,7 +189,7 @@
 
         @* ── Pied de page ── *@
         <div class="vf-footer">
-            <BackButton Label="@L["BackToList"]" />
+            <BackButton Label="@L["BackToList"]" Href="@(ReturnUrl ?? "/")" />
         </div>
     }
 </div>
@@ -455,6 +457,9 @@
 @code {
     [Parameter]
     public string? FactureId { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
     private string CurrentUserName = string.Empty;
     private FactureModel? factureModel;
     private bool isLoading = true;
