@@ -41,13 +41,13 @@
     private List<FactureModel> factures = new();
     private List<GridColumn<FactureModel>> columns = new();
     public string? Title { get; set; }
-    private bool isLoading = true;
+    //private bool isLoading = true;
     [Parameter]
     public string? View { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        isLoading = true;
+        //isLoading = true;
         AuthenticationState? authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         ApplicationUser? currentUser = await UserManager.GetUserAsync(authState.User);
 
@@ -65,7 +65,7 @@
             _                      => ""
         };
         ConfigureColumns();
-        isLoading = false;
+        //isLoading = false;
     }
     private void ConfigureColumns()
     {

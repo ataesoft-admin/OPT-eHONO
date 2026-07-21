@@ -126,7 +126,6 @@ eHONO/
 │   ├── Grid/
 │   │   └── GridColumn.cs
 │   ├── DataGrid.razor
-│   ├── DynamicFormWithPresentation.razor
 │   ├── App.razor
 │   └── Routes.razor
 ├── Data/
@@ -142,15 +141,12 @@ eHONO/
 ├── Models/
 │   ├── FactureModel.cs
 │   ├── FactureView.cs
-│   ├── FormConfig.cs
 │   ├── FormData.cs
-│   ├── PresentationConfig.cs
 │   └── SessionParameter.cs
 ├── Services/
 │   ├── AppQueryService.cs
 │   ├── IAppQueryService.cs
 │   ├── FactureService.cs
-│   ├── FormConfigService.cs
 │   ├── UserSession.cs
 │   ├── SessionStorageService.cs
 │   ├── SessionIdService.cs
@@ -293,7 +289,6 @@ Point d'entrée unique vers l'API Avanteam. Sélectionne la connexion à utilise
 | `SaveDocumentAsync()` | Sauvegarde un document (champs + fichiers) |
 | `GetFileAsync()` | Téléchargement d'un fichier joint |
 | `SendEmailAsync()` | Envoi d'email via Avanteam |
-| `GetFormPresentation()` | Configuration JSON du formulaire |
 | `GetListCodeFournisseursAsync()` | Codes fournisseurs disponibles |
 | `GetListNumeroCommandeAsync()` | Bons de commande |
 | `GetListContratAsync()` | Contrats |
@@ -357,52 +352,6 @@ public enum FactureView
 }
 ```
 
-### `FormConfig` / `FieldConfig`
-
-Métadonnées dynamiques d'un formulaire chargées depuis Avanteam.
-
-```csharp
-public class FormConfig
-{
-    public string IdForm { get; set; }
-    public string Name { get; set; }
-    public List<string> EditableFields { get; set; }
-    public List<string> MandatoryFields { get; set; }
-    public List<FieldConfig> Fields { get; set; }
-}
-
-public class FieldConfig
-{
-    public string Name { get; set; }
-    public string TypeField { get; set; }   // text, date, file, select, ...
-    public string Display { get; set; }     // Visible / ReadOnly / Hidden
-    public string Accept { get; set; }      // .pdf, .jpg, .png, ...
-    public bool Multiple { get; set; }
-    public List<string> Options { get; set; }
-}
-```
-
-### `PresentationConfig`
-
-Configuration de mise en page des formulaires dynamiques.
-
-```csharp
-public class PresentationConfig
-{
-    public string Layout { get; set; }     // default | grid | columns | tabs
-    public List<Section> Sections { get; set; }
-}
-
-public class Section
-{
-    public string Title { get; set; }
-    public string Type { get; set; }       // default | grid | inline | card | group
-    public int? Columns { get; set; }
-    public List<string> Fields { get; set; }
-    public string? CssClass { get; set; }
-    public List<Section>? SubSections { get; set; }
-}
-```
 
 ---
 
@@ -414,7 +363,6 @@ public class Section
 |---|---|---|
 | `AppQueryService` | Scoped | `IAppQueryService` |
 | `FactureService` | Scoped | — |
-| `FormConfigService` | Scoped | `IFormConfigService` |
 | `UserSession` | Scoped | — |
 | `SessionStorageService` | Singleton | `ISessionStorageService` |
 | `SessionIdService` | Scoped | `ISessionIdService` |
@@ -465,15 +413,6 @@ Grille générique réutilisable :
 - Tri multi-colonnes avec indicateurs visuels
 - Colonnes configurables via `GridColumn.cs`
 - Affichage du nombre de résultats
-
-### `DynamicFormWithPresentation.razor`
-
-Rendu de formulaires piloté par configuration :
-- Lit `FormConfig` + `PresentationConfig` chargés depuis Avanteam
-- Supporte les layouts : `default`, `grid`, `inline`, `card`, `group`
-- Rendu des types de champs : `text`, `date`, `file`, `select`, `number`
-- Upload de fichiers avec drag-and-drop
-- Validation DataAnnotations
 
 ### `SessionGuard.razor`
 
@@ -594,6 +533,5 @@ static double? Convert2Double(string)        // culture fr-FR
 ## Points d'extension
 
 - **Nouvelle société** : ajouter une entrée `AvanteamConnection_<Nom>` dans `appsettings.json` et l'exposer sur `Home.razor`.
-- **Nouveau type de document** : créer un `FormConfig` côté Avanteam ; `DynamicFormWithPresentation` le rendra automatiquement.
 - **Nouveau champ dans `FactureModel`** : mapper la propriété dans `FactureService` (méthodes `GetFacture` et `SaveFacture`).
 - **Nouvelle langue** : ajouter les fichiers `.resx` correspondants et la culture dans `Program.cs`.

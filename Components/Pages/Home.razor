@@ -314,12 +314,12 @@
                 </button>
 
                 <button class="action-card action-pending" @onclick="() => NavigateTo(FactureView.EnLitige)">
-                    <span class="action-icon">⏸️</span>
+                    <span class="action-icon">⚠️</span>
                     <span class="action-text">@L["DisputeInvoices"]</span>
                 </button>
 
                 <button class="action-card action-all" @onclick="() => NavigateTo(FactureView.Toutes)">
-                    <span class="action-icon">📋</span>
+                    <span class="action-icon">📑</span>
                     <span class="action-text">@L["AllInvoicesBtn"]</span>
                 </button>
 
@@ -472,7 +472,7 @@
         AppService = ServiceProvider.GetRequiredService<AppQueryService>();
     }
 
-    private void SelectOPT()      { AppService?.SetCurrentApp("OPTLocal"); Navigation.NavigateTo("Account/Login"); }
+    private void SelectOPT()      { AppService?.SetCurrentApp("OPT"); Navigation.NavigateTo("Account/Login"); }
     private void SelectFareRata() { AppService?.SetCurrentApp("FareRata"); Navigation.NavigateTo("Account/Login"); }
     private void SelectONATi()    { AppService?.SetCurrentApp("ONATi");    Navigation.NavigateTo("Account/Login"); }
 

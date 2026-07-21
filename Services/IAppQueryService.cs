@@ -69,6 +69,7 @@ namespace eHONO.Services
         /// </summary>
         /// <returns>success or failure</returns>
         public Task<bool> SendEmailAsync(string email, string subject, string htmlMessage);
+        public Task<ApsEmailTemplate?> GetEmailTemplateAsync(string nameTemplate, string language);
 
         #region Facture
         public Task<List<ApsDoc>> GetListDocsAsync(string userName, string nameList);
@@ -84,8 +85,5 @@ namespace eHONO.Services
         public Task<ApsTable?> RunQueryAsync(string userName, string nameQuery, int start, int max, string filter);
         #endregion //Facture
 
-        #region Présentation
-        public Task<string?> GetFormPresentation(string userName, string idForm, string key);
-        #endregion //Présentation
     }
 }

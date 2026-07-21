@@ -16,8 +16,8 @@
     {
         private List<ApsRowFile> _IdFiles = new List<ApsRowFile>();
         public string Id { get { return string.Format("{0}_{1}", KeyView, IdDoc); } set { } }
-        public string IdDoc { get; set; }
-        public string[] Values { get; set; }
+        public string IdDoc { get; set; } = string.Empty;
+        public string[] Values { get; set; }= [];
         public int FilesCount { get; set; }
         public List<ApsRowFile> IdFiles
         {
@@ -32,11 +32,11 @@
         /// <summary>
         /// Nom Application utilisé dans la vue des Favoris
         /// </summary>
-        public string AppName { get; set; }
+        public string AppName { get; set; } = string.Empty;
         /// <summary>
         /// Clé utiliser pour reftrouver toutes les ligne d'une vue
         /// </summary>
-        public string KeyView { get; set; }
+        public string KeyView { get; set; } = string.Empty;
 
         public string StringValues
         {

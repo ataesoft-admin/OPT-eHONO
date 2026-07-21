@@ -137,7 +137,7 @@ namespace eHONO.Data
 
         public Task<string> GetEmailAsync(ApplicationUser user, CancellationToken cancellationToken)
         {
-            return Task.FromResult(user.Email);
+            return Task.FromResult(user.Email ?? string.Empty);
         }
 
         public Task<bool> GetEmailConfirmedAsync(ApplicationUser user, CancellationToken cancellationToken)

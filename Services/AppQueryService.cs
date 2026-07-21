@@ -18,7 +18,7 @@ namespace eHONO.Services
         #region private Fields
         private HttpClient? _QueryClient;
         private ApsConnectionString? _CnxInfo;
-        private string _Name;
+        private string _Name = string.Empty;
         #endregion //private Fields
 
         private Dictionary<string, string> _DicoUrls=new Dictionary<string, string>();
@@ -293,7 +293,7 @@ namespace eHONO.Services
                     ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
                     if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
                     {
-                        return JsonSerializer.Deserialize<List<string>>(apsResp.ReturnValue);
+                        return JsonSerializer.Deserialize<List<string>>(apsResp.ReturnValue) ?? list;
                     }
                 }
                 return list;
@@ -309,10 +309,11 @@ namespace eHONO.Services
         /// <returns>Liste des rôles de l'utilisateur </returns>
         public async Task<IList<ApplicationUser>> GetUsersInRolesAsync(string roleName, CancellationToken cancellationToken)
         {
+            List<ApplicationUser> list = new List<ApplicationUser>();
             try
             {
                 if (QueryClient == null)
-                    return null;
+                    return list;
                 ApsAction apsAct = new ApsAction { Action = "GetUsersInRoles" };
                 apsAct.KeyValues.Add(new ApsKeyValue { Name = "RoleName", Value = roleName });
                 HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
@@ -320,18 +321,18 @@ namespace eHONO.Services
                 {
                     string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                     if (string.IsNullOrEmpty(resultat))
-                        return null;
+                        return list;
                     ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
                     if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
                     {
-                        return JsonSerializer.Deserialize<List<ApplicationUser>>(apsResp.ReturnValue);
+                        return JsonSerializer.Deserialize<List<ApplicationUser>>(apsResp.ReturnValue) ?? list;
                     }
                 }
-                return null;
+                return list;
             }
             catch (Exception)
             {
-                return null;
+                return list;
             }
         }
         /// <summary>
@@ -467,6 +468,34 @@ namespace eHONO.Services
             catch (Exception)
             {
                 return false;
+            }
+        }
+        public async Task<ApsEmailTemplate?> GetEmailTemplateAsync(string nameTemplate, string language)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return null;
+                ApsAction apsAct = new ApsAction { Action = "GetEmailTemplate" };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "NameTemplate", Value = nameTemplate });
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "Language", Value = language });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return null;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return JsonSerializer.Deserialize<ApsEmailTemplate>(apsResp.ReturnValue);
+                    }
+                }
+                return null;
+            }
+            catch (Exception)
+            {
+                return null;
             }
         }
         /// <summary>
@@ -921,46 +950,6 @@ namespace eHONO.Services
             }
         }
         #endregion //Facture
-
-        #region Présentation
-        public async Task<string?> GetFormPresentation(string userName, string idForm, string key)
-        {
-            try
-            {
-                if (QueryClient == null)
-                    return null;
-
-                ApsAction apsAct = new ApsAction
-                {
-                    Action = "GetFormPresentation",
-                    Author = userName
-                };
-                apsAct.KeyValues.Add(new ApsKeyValue { Name = "[CodeFour]", Value = CodeFour }); //JR 2025-10-03
-                apsAct.KeyValues.Add(new ApsKeyValue { Name = "IdForm", Value = idForm });
-                apsAct.KeyValues.Add(new ApsKeyValue { Name = "Key", Value = key });
-                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
-                if (response.IsSuccessStatusCode)
-                {
-                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-                    if (string.IsNullOrEmpty(resultat))
-                        return null;
-                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
-                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
-                    {
-                        return apsResp.ReturnValue;
-                    }
-                }
-                return null;
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
-        #endregion //Présentation
-
-
-
 
 
     }

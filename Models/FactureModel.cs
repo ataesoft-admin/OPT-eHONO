@@ -22,7 +22,7 @@ namespace eHONO.Models
         [Display(Name ="Statut")]
         [ReadOnly(true)]
         [DefaultValue("")]
-        public string StatutExterne { get; set; }
+        public string StatutExterne { get; set; } = string.Empty;
 
         [Display(Name = "N° de commande (CACxxxxOTITxxxxxx)")]
         [Required]
@@ -32,7 +32,7 @@ namespace eHONO.Models
 
         [Display(Name = "Réference de la facture")]
         [Required]
-        public string NumeroFacture { get; set; }
+        public string NumeroFacture { get; set; } = string.Empty;
 
         [Display(Name = "Date facture")]
         [Required]

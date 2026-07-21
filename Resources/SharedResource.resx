@@ -1,307 +1,822 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
     <xsd:element name="root" msdata:IsDataSet="true">
       <xsd:complexType>
         <xsd:choice maxOccurs="unbounded">
-          <xsd:element name="metadata"><xsd:complexType><xsd:sequence><xsd:element name="value" type="xsd:string" minOccurs="0" /></xsd:sequence><xsd:attribute name="name" use="required" type="xsd:string" /><xsd:attribute name="type" type="xsd:string" /><xsd:attribute name="mimetype" type="xsd:string" /><xsd:attribute ref="xml:space" /></xsd:complexType></xsd:element>
-          <xsd:element name="assembly"><xsd:complexType><xsd:attribute name="alias" type="xsd:string" /><xsd:attribute name="name" type="xsd:string" /></xsd:complexType></xsd:element>
-          <xsd:element name="data"><xsd:complexType><xsd:sequence><xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" /><xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" /></xsd:sequence><xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" /><xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" /><xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" /><xsd:attribute ref="xml:space" /></xsd:complexType></xsd:element>
-          <xsd:element name="resheader"><xsd:complexType><xsd:sequence><xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" /></xsd:sequence><xsd:attribute name="name" type="xsd:string" use="required" /></xsd:complexType></xsd:element>
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
         </xsd:choice>
       </xsd:complexType>
     </xsd:element>
   </xsd:schema>
-  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-  <resheader name="version"><value>2.0</value></resheader>
-  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-
-  <!-- Layout / commun -->
-  <data name="PortalSubtitle" xml:space="preserve"><value>le portail Fournisseurs du groupe OPT</value></data>
-  <data name="Logout" xml:space="preserve"><value>Déconnexion</value></data>
-  <data name="Loading" xml:space="preserve"><value>Chargement en cours…</value></data>
-  <data name="InvoiceNotFound" xml:space="preserve"><value>Facture introuvable</value></data>
-  <data name="Back" xml:space="preserve"><value>Retour</value></data>
-  <data name="BackToList" xml:space="preserve"><value>Retour à la liste</value></data>
-  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
-  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
-  <data name="Download" xml:space="preserve"><value>↓ Télécharger</value></data>
-  <data name="Select" xml:space="preserve"><value>Sélectionner</value></data>
-  <data name="Saving" xml:space="preserve"><value>Enregistrement en cours...</value></data>
-  <data name="Sending" xml:space="preserve"><value>Envoi au serveur...</value></data>
-  <data name="SaveInvoice" xml:space="preserve"><value>Enregistrer le dépôt de la facture</value></data>
-  <data name="UnhandledError" xml:space="preserve"><value>Une erreur non gérée s'est produite.</value></data>
-  <data name="Reload" xml:space="preserve"><value>Recharger</value></data>
-
-  <!-- Champs facture -->
-  <data name="InvoiceNumber" xml:space="preserve"><value>N° de la facture</value></data>
-  <data name="InvoiceDate" xml:space="preserve"><value>Date de la facture</value></data>
-  <data name="AmountHT" xml:space="preserve"><value>Montant HT</value></data>
-  <data name="AmountTTC" xml:space="preserve"><value>Montant TTC</value></data>
-  <data name="Currency" xml:space="preserve"><value>Devise</value></data>
-  <data name="InvoiceDetails" xml:space="preserve"><value>Détails de la Facture</value></data>
-  <data name="InvoiceSubmission" xml:space="preserve"><value>Dépôt de Facture</value></data>
-  <data name="OrderNumber" xml:space="preserve"><value>Numéro du bon de commande</value></data>
-  <data name="ContractNumber" xml:space="preserve"><value>N° du contrat</value></data>
-  <data name="Invoice" xml:space="preserve"><value>Facture</value></data>
-  <data name="AdditionalDocuments" xml:space="preserve"><value>Documents complémentaires</value></data>
-  <data name="MainInvoice" xml:space="preserve"><value>Facture principale</value></data>
-  <data name="Supporting" xml:space="preserve"><value>Justificatif</value></data>
-  <data name="CannotLoad" xml:space="preserve"><value>Impossible de charger la facture. Identifiant manquant.</value></data>
-
-  <!-- Grille colonnes -->
-  <data name="ColOrderNumber" xml:space="preserve"><value>N° Commande</value></data>
-  <data name="ColInvoiceNumber" xml:space="preserve"><value>N° Facture</value></data>
-  <data name="ColInvoiceDate" xml:space="preserve"><value>Date Facture</value></data>
-  <data name="ColAmountHT" xml:space="preserve"><value>Montant HT</value></data>
-  <data name="ColAmountTTC" xml:space="preserve"><value>Montant TTC</value></data>
-  <data name="ColStatus" xml:space="preserve"><value>Statut</value></data>
-  <data name="ColActions" xml:space="preserve"><value>Actions</value></data>
-  <data name="InvoicesFound" xml:space="preserve"><value>{0} facture(s) trouvée(s)</value></data>
-
-  <!-- Vues grille -->
-  <data name="ViewEnCours" xml:space="preserve"><value>Factures en cours de traitement</value></data>
-  <data name="ViewAll" xml:space="preserve"><value>Toutes les factures</value></data>
-  <data name="ViewEnLitige" xml:space="preserve"><value>Factures en litige/attente</value></data>
-  <data name="ViewMoins6" xml:space="preserve"><value>Factures traitées de moins de 6 mois</value></data>
-  <data name="ViewPlus6" xml:space="preserve"><value>Factures traitées de plus de 6 mois</value></data>
-
-  <!-- Page Home -->
-  <data name="WelcomeTitle" xml:space="preserve"><value>Bienvenue sur e-Hono, le portail fournisseurs du Groupe OPT</value></data>
-  <data name="WelcomeText" xml:space="preserve"><value>Afin de simplifier la vie des entreprises et de réduire les délais de paiement, l'OPT a mis en place e-Hono pour la réception des factures de leurs fournisseurs.</value></data>
-  <data name="LoginInstruction" xml:space="preserve"><value>Cliquez sur le logo concerné pour vous connecter et déposer vos factures</value></data>
-  <data name="Warning" xml:space="preserve"><value>Attention</value></data>
-  <data name="ComingSoon" xml:space="preserve"><value>Prochainement</value></data>
-  <data name="AlertMessage" xml:space="preserve"><value>Les factures liées à un appel d'offre ≥ 8 MF XPF HT devront être obligatoirement déposées sur Chorus Pro.</value></data>
-  <data name="LearnMore" xml:space="preserve"><value>Pour en savoir plus, cliquez ici</value></data>
-  <data name="MyInvoices" xml:space="preserve"><value>Mes factures</value></data>
-  <data name="SubmitInvoice" xml:space="preserve"><value>Déposer une facture</value></data>
-  <data name="ProcessingInvoices" xml:space="preserve"><value>Factures en cours de traitement</value></data>
-  <data name="DisputeInvoices" xml:space="preserve"><value>Factures en litige/attente</value></data>
-  <data name="AllInvoicesBtn" xml:space="preserve"><value>Voir toutes les factures</value></data>
-  <data name="RecentInvoices" xml:space="preserve"><value>Factures traitées de moins de 6 mois</value></data>
-  <data name="OldInvoices" xml:space="preserve"><value>Factures traitées de plus de 6 mois</value></data>
-
-  <!-- Formulaire création -->
-  <data name="AttachReference" xml:space="preserve"><value>Sélectionnez comment rattacher votre facture* :</value></data>
-  <data name="WithPO" xml:space="preserve"><value>Avec un bon de commande</value></data>
-  <data name="SelectPO" xml:space="preserve"><value>Sélectionner un bon de commande</value></data>
-  <data name="WithContract" xml:space="preserve"><value>Avec un contrat</value></data>
-  <data name="SelectContract" xml:space="preserve"><value>Sélectionner un contrat</value></data>
-  <data name="WithoutRef" xml:space="preserve"><value>Sans bon de commande ni contrat (vous choisirez ensuite la direction concernée)</value></data>
-  <data name="SelectDepartment" xml:space="preserve"><value>Sélectionner une direction</value></data>
-  <data name="NoReference" xml:space="preserve"><value>Vous n'avez de référence ?</value></data>
-  <data name="AttachInvoiceFile" xml:space="preserve"><value>Joindre la facture *</value></data>
-  <data name="DragDropSelect" xml:space="preserve"><value>Glisser-déposer ou cliquer pour sélectionner</value></data>
-  <data name="InvoiceFileHint" xml:space="preserve"><value>PDF, JPG, PNG — max 10 Mo</value></data>
-  <data name="InvoiceFileRequired" xml:space="preserve"><value>Le fichier de facture est requis</value></data>
-  <data name="AdditionalFilesHint" xml:space="preserve"><value>PDF, images, Word, Excel — max 10 Mo chacun</value></data>
-  <data name="AddMoreFiles" xml:space="preserve"><value>+ Glisser ou cliquer pour ajouter d'autres fichiers</value></data>
-
-  <!-- Login -->
-  <data name="EmailAddress" xml:space="preserve"><value>Adresse mail</value></data>
-  <data name="ForgotPassword" xml:space="preserve"><value>Mot de passe oublié ?</value></data>
-  <data name="HowToConnect" xml:space="preserve"><value>Comment se connecter ?</value></data>
-  <data name="SignIn" xml:space="preserve"><value>Connexion</value></data>
-
-  <!-- ConnexionHelp -->
-  <data name="StandardLogin" xml:space="preserve"><value>1. Connexion standard</value></data>
-  <data name="StandardLoginDesc" xml:space="preserve"><value>Saisissez l'adresse e-mail associée à votre compte fournisseur. Le mot de passe initial vous a été envoyé par e-mail.</value></data>
-  <data name="NoEmail" xml:space="preserve"><value>2. Pas d'adresse e-mail associée ?</value></data>
-  <data name="NoEmailDesc" xml:space="preserve"><value>Contactez votre interlocuteur habituel pour mettre à jour vos informations.</value></data>
-  <data name="ForgotPwd" xml:space="preserve"><value>3. Mot de passe oublié</value></data>
-  <data name="ForgotPwdDesc" xml:space="preserve"><value>Si votre adresse e-mail est référencée mais que vous avez oublié votre mot de passe, utilisez la fonctionnalité « Mot de passe oublié ».</value></data>
-
-  <!-- Account - Champs communs -->
-  <data name="Password" xml:space="preserve"><value>Mot de passe</value></data>
-  <data name="NewPasswordLabel" xml:space="preserve"><value>Nouveau mot de passe</value></data>
-  <data name="OldPasswordLabel" xml:space="preserve"><value>Ancien mot de passe</value></data>
-  <data name="ConfirmPasswordLabel" xml:space="preserve"><value>Confirmer le mot de passe</value></data>
-  <data name="EmailLabel" xml:space="preserve"><value>E-mail</value></data>
-  <data name="NewEmailLabel" xml:space="preserve"><value>Nouvelle adresse e-mail</value></data>
-  <data name="Username" xml:space="preserve"><value>Nom d'utilisateur</value></data>
-  <data name="PhoneNumberLabel" xml:space="preserve"><value>Numéro de téléphone</value></data>
-  <data name="PasswordLengthError" xml:space="preserve"><value>Le {0} doit contenir au moins {2} et au maximum {1} caractères.</value></data>
-  <data name="PasswordMismatchError" xml:space="preserve"><value>Le mot de passe et sa confirmation ne correspondent pas.</value></data>
-  <data name="InvalidLogin" xml:space="preserve"><value>Erreur : Identifiants invalides.</value></data>
-
-  <!-- ForgotPassword -->
-  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Mot de passe oublié ?</value></data>
-  <data name="EnterYourEmail" xml:space="preserve"><value>Saisissez votre adresse e-mail.</value></data>
-  <data name="ResetPasswordBtn" xml:space="preserve"><value>Réinitialiser le mot de passe</value></data>
-  <data name="ForgotPasswordConfirmTitle" xml:space="preserve"><value>Confirmation de réinitialisation</value></data>
-  <data name="ForgotPasswordConfirmText" xml:space="preserve"><value>Veuillez consulter votre boîte e-mail pour réinitialiser votre mot de passe.</value></data>
-
-  <!-- ResetPassword -->
-  <data name="ResetPasswordTitle" xml:space="preserve"><value>Réinitialisation du mot de passe</value></data>
-  <data name="ChooseNewPassword" xml:space="preserve"><value>Choisissez un nouveau mot de passe.</value></data>
-  <data name="ResetBtn" xml:space="preserve"><value>Réinitialiser</value></data>
-  <data name="PasswordResetTitle" xml:space="preserve"><value>Mot de passe réinitialisé</value></data>
-  <data name="PasswordResetText" xml:space="preserve"><value>Votre mot de passe a bien été réinitialisé.</value></data>
-  <data name="ClickHereToLogin" xml:space="preserve"><value>Cliquez ici pour vous connecter</value></data>
-
-  <!-- Admin - Réinitialisation de mot de passe -->
-  <data name="AdminSendResetTitle" xml:space="preserve"><value>Envoyer un lien de réinitialisation</value></data>
-  <data name="AdminSendResetDesc" xml:space="preserve"><value>Saisir l'adresse e-mail de l'utilisateur pour lui envoyer un lien de réinitialisation de mot de passe.</value></data>
-  <data name="AdminSendResetBtn" xml:space="preserve"><value>Envoyer le lien</value></data>
-  <data name="AdminSendResetSuccess" xml:space="preserve"><value>L'e-mail de réinitialisation a été envoyé à {0}.</value></data>
-  <data name="AdminSendResetUserNotFound" xml:space="preserve"><value>Aucun utilisateur trouvé avec cette adresse e-mail.</value></data>
-  <data name="AdminSendResetError" xml:space="preserve"><value>Une erreur s'est produite lors de l'envoi de l'e-mail.</value></data>
-  <data name="AdminSendResetNav" xml:space="preserve"><value>Réinitialisation MDP</value></data>
-
-  <!-- AccessDenied / Lockout / Erreurs -->
-  <data name="AccessDeniedTitle" xml:space="preserve"><value>Accès refusé</value></data>
-  <data name="AccessDeniedText" xml:space="preserve"><value>Vous n'avez pas accès à cette ressource.</value></data>
-  <data name="LockoutTitle" xml:space="preserve"><value>Compte verrouillé</value></data>
-  <data name="LockoutText" xml:space="preserve"><value>Ce compte a été verrouillé. Veuillez réessayer ultérieurement.</value></data>
-  <data name="InvalidPasswordResetTitle" xml:space="preserve"><value>Réinitialisation invalide</value></data>
-  <data name="InvalidPasswordResetText" xml:space="preserve"><value>Le lien de réinitialisation du mot de passe est invalide.</value></data>
-  <data name="InvalidUserTitle" xml:space="preserve"><value>Utilisateur invalide</value></data>
-
-  <!-- ConfirmEmail / ConfirmEmailChange -->
-  <data name="ConfirmEmailTitle" xml:space="preserve"><value>Confirmation de l'adresse e-mail</value></data>
-  <data name="ConfirmEmailSuccess" xml:space="preserve"><value>Merci d'avoir confirmé votre adresse e-mail.</value></data>
-  <data name="ConfirmEmailError" xml:space="preserve"><value>Erreur lors de la confirmation de l'adresse e-mail.</value></data>
-  <data name="ConfirmEmailChangeTitle" xml:space="preserve"><value>Confirmation du changement d'adresse e-mail</value></data>
-  <data name="EmailChangeSuccess" xml:space="preserve"><value>Merci d'avoir confirmé le changement de votre adresse e-mail.</value></data>
-  <data name="EmailChangeError" xml:space="preserve"><value>Erreur lors du changement d'adresse e-mail.</value></data>
-  <data name="EmailChangeUserNameError" xml:space="preserve"><value>Erreur lors du changement du nom d'utilisateur.</value></data>
-  <data name="InvalidEmailChangeLink" xml:space="preserve"><value>Erreur : Lien de confirmation invalide.</value></data>
-
-  <!-- Register -->
-  <data name="RegisterTitle" xml:space="preserve"><value>Créer un compte</value></data>
-  <data name="CreateNewAccount" xml:space="preserve"><value>Créer un nouveau compte.</value></data>
-  <data name="RegisterBtn" xml:space="preserve"><value>S'inscrire</value></data>
-  <data name="UseAnotherService" xml:space="preserve"><value>Utiliser un autre service pour s'inscrire.</value></data>
-  <data name="RegisterConfirmationTitle" xml:space="preserve"><value>Confirmation d'inscription</value></data>
-  <data name="RegisterConfirmCheckEmail" xml:space="preserve"><value>Veuillez consulter votre boîte e-mail pour confirmer votre compte.</value></data>
-  <data name="ConfirmAccountLink" xml:space="preserve"><value>Cliquez ici pour confirmer votre compte</value></data>
-  <data name="ResendEmailTitle" xml:space="preserve"><value>Renvoyer la confirmation par e-mail</value></data>
-  <data name="ResendBtn" xml:space="preserve"><value>Renvoyer</value></data>
-  <data name="VerificationEmailSent" xml:space="preserve"><value>E-mail de vérification envoyé. Veuillez consulter votre boîte e-mail.</value></data>
-
-  <!-- Manage - Disposition et navigation -->
-  <data name="ManageAccountTitle" xml:space="preserve"><value>Gérer votre compte</value></data>
-  <data name="ChangeAccountSettings" xml:space="preserve"><value>Modifier les paramètres du compte</value></data>
-  <data name="ProfileNav" xml:space="preserve"><value>Profil</value></data>
-  <data name="EmailNav" xml:space="preserve"><value>E-mail</value></data>
-  <data name="PasswordNav" xml:space="preserve"><value>Mot de passe</value></data>
-  <data name="ExternalLoginsNav" xml:space="preserve"><value>Connexions externes</value></data>
-  <data name="TwoFactorAuthNav" xml:space="preserve"><value>Authentification à deux facteurs</value></data>
-  <data name="PersonalDataNav" xml:space="preserve"><value>Données personnelles</value></data>
-
-  <!-- ChangePassword -->
-  <data name="ChangePasswordTitle" xml:space="preserve"><value>Changer le mot de passe</value></data>
-  <data name="UpdatePasswordBtn" xml:space="preserve"><value>Mettre à jour le mot de passe</value></data>
-  <data name="PasswordChangedSuccess" xml:space="preserve"><value>Votre mot de passe a été modifié.</value></data>
-
-  <!-- Profile -->
-  <data name="ProfileTitle" xml:space="preserve"><value>Profil</value></data>
-  <data name="ProfileUpdatedSuccess" xml:space="preserve"><value>Votre profil a été mis à jour.</value></data>
-  <data name="FailedSetPhone" xml:space="preserve"><value>Erreur : Impossible de définir le numéro de téléphone.</value></data>
-
-  <!-- Manage Email -->
-  <data name="ManageEmailTitle" xml:space="preserve"><value>Gérer l'adresse e-mail</value></data>
-  <data name="SendVerificationEmail" xml:space="preserve"><value>Envoyer l'e-mail de vérification</value></data>
-  <data name="ChangeEmailBtn" xml:space="preserve"><value>Changer l'adresse e-mail</value></data>
-  <data name="EmailUnchanged" xml:space="preserve"><value>Votre adresse e-mail est inchangée.</value></data>
-  <data name="ChangeEmailLinkSent" xml:space="preserve"><value>Lien de confirmation envoyé. Veuillez consulter votre boîte e-mail.</value></data>
-
-  <!-- SetPassword -->
-  <data name="SetPasswordTitle" xml:space="preserve"><value>Définir votre mot de passe</value></data>
-  <data name="SetPasswordInfo" xml:space="preserve"><value>Vous n'avez pas de compte local sur ce site. Ajoutez un compte local pour vous connecter sans connexion externe.</value></data>
-  <data name="SetPasswordBtn" xml:space="preserve"><value>Définir le mot de passe</value></data>
-  <data name="PasswordSetSuccess" xml:space="preserve"><value>Votre mot de passe a été défini.</value></data>
-
-  <!-- DeletePersonalData / PersonalData -->
-  <data name="DeletePersonalDataTitle" xml:space="preserve"><value>Supprimer les données personnelles</value></data>
-  <data name="DeleteDataWarning" xml:space="preserve"><value>La suppression de ces données supprimera définitivement votre compte et ne pourra pas être récupérée.</value></data>
-  <data name="DeleteDataBtn" xml:space="preserve"><value>Supprimer les données et fermer mon compte</value></data>
-  <data name="IncorrectPassword" xml:space="preserve"><value>Erreur : Mot de passe incorrect.</value></data>
-  <data name="PersonalDataTitle" xml:space="preserve"><value>Données personnelles</value></data>
-  <data name="PersonalDataDesc" xml:space="preserve"><value>Votre compte contient des données personnelles que vous nous avez fournies. Cette page vous permet de télécharger ou de supprimer ces données.</value></data>
-  <data name="DeleteBtn" xml:space="preserve"><value>Supprimer</value></data>
-
-  <!-- 2FA - TwoFactorAuthentication -->
-  <data name="TwoFactorTitle" xml:space="preserve"><value>Authentification à deux facteurs (2FA)</value></data>
-  <data name="NoRecoveryCodesLeft" xml:space="preserve"><value>Vous n'avez plus aucun code de récupération.</value></data>
-  <data name="MustGenerateCodesBefore" xml:space="preserve"><value>Vous devez</value></data>
-  <data name="BeforeLoginWithRecovery" xml:space="preserve"><value>avant de pouvoir vous connecter avec un code de récupération.</value></data>
-  <data name="OneRecoveryCodeLeft" xml:space="preserve"><value>Il vous reste 1 code de récupération.</value></data>
-  <data name="CanGenerateCodes" xml:space="preserve"><value>Vous pouvez</value></data>
-  <data name="FewRecoveryCodesLeft" xml:space="preserve"><value>Il vous reste {0} codes de récupération.</value></data>
-  <data name="ShouldGenerateCodes" xml:space="preserve"><value>Vous devriez</value></data>
-  <data name="GenerateNewRecoveryCodes" xml:space="preserve"><value>générer un nouveau jeu de codes de récupération</value></data>
-  <data name="ForgetBrowserBtn" xml:space="preserve"><value>Oublier ce navigateur</value></data>
-  <data name="Disable2faBtn" xml:space="preserve"><value>Désactiver la 2FA</value></data>
-  <data name="ResetRecoveryCodes" xml:space="preserve"><value>Réinitialiser les codes de récupération</value></data>
-  <data name="AuthenticatorAppSection" xml:space="preserve"><value>Application d'authentification</value></data>
-  <data name="AddAuthenticatorApp" xml:space="preserve"><value>Ajouter une application d'authentification</value></data>
-  <data name="SetUpAuthenticatorApp" xml:space="preserve"><value>Configurer l'application d'authentification</value></data>
-  <data name="ResetAuthenticatorAppBtn" xml:space="preserve"><value>Réinitialiser l'application d'authentification</value></data>
-  <data name="PrivacyNotAccepted" xml:space="preserve"><value>La politique de confidentialité et de cookies n'a pas été acceptée.</value></data>
-  <data name="MustAcceptPolicy" xml:space="preserve"><value>Vous devez accepter la politique avant d'activer l'authentification à deux facteurs.</value></data>
-
-  <!-- Disable2fa -->
-  <data name="Disable2faTitle" xml:space="preserve"><value>Désactiver l'authentification à deux facteurs (2FA)</value></data>
-  <data name="Disable2faOnlyWarning" xml:space="preserve"><value>Cette action désactive uniquement la 2FA.</value></data>
-  <data name="Disable2faNote" xml:space="preserve"><value>Désactiver la 2FA ne modifie pas les clés utilisées dans les applications d'authentification. Si vous souhaitez changer la clé, vous devez</value></data>
-  <data name="ResetAuthenticatorKeys" xml:space="preserve"><value>réinitialiser vos clés d'authentification</value></data>
-  <data name="Disable2faSuccess" xml:space="preserve"><value>La 2FA a été désactivée. Vous pouvez la réactiver en configurant une application d'authentification.</value></data>
-
-  <!-- EnableAuthenticator -->
-  <data name="EnableAuthenticatorTitle" xml:space="preserve"><value>Configurer l'application d'authentification</value></data>
-  <data name="EnableAuthStep1" xml:space="preserve"><value>Téléchargez une application d'authentification à deux facteurs comme Microsoft Authenticator pour</value></data>
-  <data name="EnableAuthStep1Or" xml:space="preserve"><value>ou Google Authenticator pour</value></data>
-  <data name="EnableAuthStep2Prefix" xml:space="preserve"><value>Scannez le code QR ou saisissez cette clé</value></data>
-  <data name="EnableAuthStep2Suffix" xml:space="preserve"><value>dans votre application d'authentification. Les espaces et la casse n'ont pas d'importance.</value></data>
-  <data name="EnableQrCodeInfoPrefix" xml:space="preserve"><value>Découvrez comment</value></data>
-  <data name="EnableQrCodeInfoLink" xml:space="preserve"><value>activer la génération de code QR</value></data>
-  <data name="EnableAuthStep3" xml:space="preserve"><value>Une fois que vous avez scanné le code QR ou saisi la clé ci-dessus, votre application d'authentification vous fournira un code unique. Saisissez ce code dans la zone de confirmation ci-dessous.</value></data>
-  <data name="VerificationCode" xml:space="preserve"><value>Code de vérification</value></data>
-  <data name="VerifyBtn" xml:space="preserve"><value>Vérifier</value></data>
-  <data name="VerificationCodeInvalid" xml:space="preserve"><value>Erreur : Code de vérification invalide.</value></data>
-  <data name="AuthenticatorVerified" xml:space="preserve"><value>Votre application d'authentification a été vérifiée.</value></data>
-
-  <!-- ExternalLogins -->
-  <data name="ManageExternalLoginsTitle" xml:space="preserve"><value>Gérer vos connexions externes</value></data>
-  <data name="RegisteredLogins" xml:space="preserve"><value>Connexions enregistrées</value></data>
-  <data name="RemoveLoginBtn" xml:space="preserve"><value>Supprimer</value></data>
-  <data name="AddAnotherService" xml:space="preserve"><value>Ajouter un autre service de connexion.</value></data>
-
-  <!-- GenerateRecoveryCodes -->
-  <data name="GenerateRecoveryCodesTitle" xml:space="preserve"><value>Générer des codes de récupération 2FA</value></data>
-  <data name="PutCodesInSafePlace" xml:space="preserve"><value>Conservez ces codes dans un endroit sûr.</value></data>
-  <data name="LoseDeviceWarning" xml:space="preserve"><value>Si vous perdez votre appareil et n'avez pas les codes de récupération, vous perdrez l'accès à votre compte.</value></data>
-  <data name="GeneratingCodesNote" xml:space="preserve"><value>La génération de nouveaux codes de récupération ne modifie pas les clés utilisées dans les applications d'authentification. Si vous souhaitez changer la clé, vous devez</value></data>
-  <data name="GenerateRecoveryCodesBtn" xml:space="preserve"><value>Générer les codes de récupération</value></data>
-  <data name="NewRecoveryCodesGenerated" xml:space="preserve"><value>Vous avez généré de nouveaux codes de récupération.</value></data>
-
-  <!-- ResetAuthenticator -->
-  <data name="ResetAuthenticatorTitle" xml:space="preserve"><value>Réinitialiser la clé d'authentification</value></data>
-  <data name="ResetAuthenticatorWarning" xml:space="preserve"><value>Si vous réinitialisez votre clé d'authentification, votre application ne fonctionnera plus jusqu'à ce que vous la reconfiguriez.</value></data>
-  <data name="ResetAuthenticatorNote" xml:space="preserve"><value>Ce processus désactive la 2FA jusqu'à ce que vous vérifiiez votre application d'authentification. Si vous ne terminez pas la configuration, vous risquez de perdre l'accès à votre compte.</value></data>
-  <data name="ResetAuthenticatorKeyBtn" xml:space="preserve"><value>Réinitialiser la clé d'authentification</value></data>
-  <data name="AuthenticatorKeyReset" xml:space="preserve"><value>Votre clé d'authentification a été réinitialisée. Vous devez reconfigurer votre application d'authentification avec la nouvelle clé.</value></data>
-
-  <!-- ShowRecoveryCodes -->
-  <data name="RecoveryCodesTitle" xml:space="preserve"><value>Codes de récupération</value></data>
-
-  <!-- LoginWith2fa -->
-  <data name="TwoFactorLoginTitle" xml:space="preserve"><value>Authentification à deux facteurs</value></data>
-  <data name="TwoFactorLoginDesc" xml:space="preserve"><value>Votre connexion est protégée par une application d'authentification. Saisissez votre code d'authentification ci-dessous.</value></data>
-  <data name="AuthenticatorCode" xml:space="preserve"><value>Code d'authentification</value></data>
-  <data name="RememberMachine" xml:space="preserve"><value>Se souvenir de cet appareil</value></data>
-  <data name="LoginBtn" xml:space="preserve"><value>Se connecter</value></data>
-  <data name="NoAccessToAuthenticatorPrefix" xml:space="preserve"><value>Vous n'avez pas accès à votre appareil d'authentification ? Vous pouvez</value></data>
-  <data name="LoginWithRecoveryCodeLink" xml:space="preserve"><value>vous connecter avec un code de récupération</value></data>
-  <data name="InvalidAuthenticatorCode" xml:space="preserve"><value>Erreur : Code d'authentification invalide.</value></data>
-
-  <!-- LoginWithRecoveryCode -->
-  <data name="RecoveryCodeLoginTitle" xml:space="preserve"><value>Vérification par code de récupération</value></data>
-  <data name="RecoveryCodeLoginDesc" xml:space="preserve"><value>Vous avez demandé à vous connecter avec un code de récupération. Cette connexion ne sera pas mémorisée jusqu'à ce que vous fournissiez un code d'authentification lors de la connexion ou désactiviez la 2FA.</value></data>
-  <data name="RecoveryCode" xml:space="preserve"><value>Code de récupération</value></data>
-  <data name="InvalidRecoveryCode" xml:space="preserve"><value>Erreur : Code de récupération invalide.</value></data>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PortalSubtitle" xml:space="preserve">
+    <value>le portail Fournisseurs du groupe OPT</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Déconnexion</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Chargement en cours…</value>
+  </data>
+  <data name="InvoiceNotFound" xml:space="preserve">
+    <value>Facture introuvable</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Retour</value>
+  </data>
+  <data name="BackToList" xml:space="preserve">
+    <value>Retour à la liste</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>↓ Télécharger</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>Sélectionner</value>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>Enregistrement en cours...</value>
+  </data>
+  <data name="Sending" xml:space="preserve">
+    <value>Envoi au serveur...</value>
+  </data>
+  <data name="SaveInvoice" xml:space="preserve">
+    <value>Enregistrer le dépôt de la facture</value>
+  </data>
+  <data name="UnhandledError" xml:space="preserve">
+    <value>Une erreur non gérée s'est produite.</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>Recharger</value>
+  </data>
+  <data name="InvoiceNumber" xml:space="preserve">
+    <value>N° de la facture</value>
+  </data>
+  <data name="InvoiceDate" xml:space="preserve">
+    <value>Date de la facture</value>
+  </data>
+  <data name="AmountHT" xml:space="preserve">
+    <value>Montant HT</value>
+  </data>
+  <data name="AmountTTC" xml:space="preserve">
+    <value>Montant TTC</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Devise</value>
+  </data>
+  <data name="InvoiceDetails" xml:space="preserve">
+    <value>Détails de la Facture</value>
+  </data>
+  <data name="InvoiceSubmission" xml:space="preserve">
+    <value>Dépôt de Facture</value>
+  </data>
+  <data name="OrderNumber" xml:space="preserve">
+    <value>Numéro du bon de commande</value>
+  </data>
+  <data name="ContractNumber" xml:space="preserve">
+    <value>N° du contrat</value>
+  </data>
+  <data name="Invoice" xml:space="preserve">
+    <value>Facture</value>
+  </data>
+  <data name="AdditionalDocuments" xml:space="preserve">
+    <value>Documents complémentaires</value>
+  </data>
+  <data name="MainInvoice" xml:space="preserve">
+    <value>Facture principale</value>
+  </data>
+  <data name="Supporting" xml:space="preserve">
+    <value>Justificatif</value>
+  </data>
+  <data name="CannotLoad" xml:space="preserve">
+    <value>Impossible de charger la facture. Identifiant manquant.</value>
+  </data>
+  <data name="ColOrderNumber" xml:space="preserve">
+    <value>N° Commande</value>
+  </data>
+  <data name="ColInvoiceNumber" xml:space="preserve">
+    <value>N° Facture</value>
+  </data>
+  <data name="ColInvoiceDate" xml:space="preserve">
+    <value>Date Facture</value>
+  </data>
+  <data name="ColAmountHT" xml:space="preserve">
+    <value>Montant HT</value>
+  </data>
+  <data name="ColAmountTTC" xml:space="preserve">
+    <value>Montant TTC</value>
+  </data>
+  <data name="ColStatus" xml:space="preserve">
+    <value>Statut</value>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="InvoicesFound" xml:space="preserve">
+    <value>{0} facture(s) trouvée(s)</value>
+  </data>
+  <data name="ViewEnCours" xml:space="preserve">
+    <value>Factures en cours de traitement</value>
+  </data>
+  <data name="ViewAll" xml:space="preserve">
+    <value>Toutes les factures</value>
+  </data>
+  <data name="ViewEnLitige" xml:space="preserve">
+    <value>Factures en litige/attente</value>
+  </data>
+  <data name="ViewMoins6" xml:space="preserve">
+    <value>Factures traitées de moins de 6 mois</value>
+  </data>
+  <data name="ViewPlus6" xml:space="preserve">
+    <value>Factures traitées de plus de 6 mois</value>
+  </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Bienvenue sur e-Hono, le portail fournisseurs du Groupe OPT</value>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>Afin de simplifier la vie des entreprises et de réduire les délais de paiement, l'OPT a mis en place e-Hono pour la réception des factures de leurs fournisseurs.</value>
+  </data>
+  <data name="LoginInstruction" xml:space="preserve">
+    <value>Cliquez sur le logo concerné pour vous connecter et déposer vos factures</value>
+  </data>
+  <data name="Warning" xml:space="preserve">
+    <value>Attention</value>
+  </data>
+  <data name="ComingSoon" xml:space="preserve">
+    <value>Prochainement</value>
+  </data>
+  <data name="AlertMessage" xml:space="preserve">
+    <value>Les factures liées à un appel d'offre ≥ 8 MF XPF HT devront être obligatoirement déposées sur Chorus Pro.</value>
+  </data>
+  <data name="LearnMore" xml:space="preserve">
+    <value>Pour en savoir plus, cliquez ici</value>
+  </data>
+  <data name="MyInvoices" xml:space="preserve">
+    <value>Mes factures</value>
+  </data>
+  <data name="SubmitInvoice" xml:space="preserve">
+    <value>Déposer une facture</value>
+  </data>
+  <data name="ProcessingInvoices" xml:space="preserve">
+    <value>Factures en cours de traitement</value>
+  </data>
+  <data name="DisputeInvoices" xml:space="preserve">
+    <value>Factures en litige/attente</value>
+  </data>
+  <data name="AllInvoicesBtn" xml:space="preserve">
+    <value>Voir toutes les factures</value>
+  </data>
+  <data name="RecentInvoices" xml:space="preserve">
+    <value>Factures traitées de moins de 6 mois</value>
+  </data>
+  <data name="OldInvoices" xml:space="preserve">
+    <value>Factures traitées de plus de 6 mois</value>
+  </data>
+  <data name="AttachReference" xml:space="preserve">
+    <value>Sélectionnez comment rattacher votre facture* :</value>
+  </data>
+  <data name="WithPO" xml:space="preserve">
+    <value>Avec un bon de commande</value>
+  </data>
+  <data name="SelectPO" xml:space="preserve">
+    <value>Sélectionner un bon de commande</value>
+  </data>
+  <data name="WithContract" xml:space="preserve">
+    <value>Avec un contrat</value>
+  </data>
+  <data name="SelectContract" xml:space="preserve">
+    <value>Sélectionner un contrat</value>
+  </data>
+  <data name="WithoutRef" xml:space="preserve">
+    <value>Sans bon de commande ni contrat (vous choisirez ensuite la direction concernée)</value>
+  </data>
+  <data name="SelectDepartment" xml:space="preserve">
+    <value>Sélectionner une direction</value>
+  </data>
+  <data name="NoReference" xml:space="preserve">
+    <value>Vous n'avez de référence ?</value>
+  </data>
+  <data name="AttachInvoiceFile" xml:space="preserve">
+    <value>Joindre la facture *</value>
+  </data>
+  <data name="DragDropSelect" xml:space="preserve">
+    <value>Glisser-déposer ou cliquer pour sélectionner</value>
+  </data>
+  <data name="InvoiceFileHint" xml:space="preserve">
+    <value>PDF, JPG, PNG — max 10 Mo</value>
+  </data>
+  <data name="InvoiceFileRequired" xml:space="preserve">
+    <value>Le fichier de facture est requis</value>
+  </data>
+  <data name="AdditionalFilesHint" xml:space="preserve">
+    <value>PDF, images, Word, Excel — max 10 Mo chacun</value>
+  </data>
+  <data name="AddMoreFiles" xml:space="preserve">
+    <value>+ Glisser ou cliquer pour ajouter d'autres fichiers</value>
+  </data>
+  <data name="EmailAddress" xml:space="preserve">
+    <value>Adresse mail</value>
+  </data>
+  <data name="ForgotPassword" xml:space="preserve">
+    <value>Mot de passe oublié ?</value>
+  </data>
+  <data name="HowToConnect" xml:space="preserve">
+    <value>Comment se connecter ?</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="StandardLogin" xml:space="preserve">
+    <value>1. Connexion standard</value>
+  </data>
+  <data name="StandardLoginDesc" xml:space="preserve">
+    <value>Saisissez l'adresse e-mail associée à votre compte fournisseur. Le mot de passe initial vous a été envoyé par e-mail.</value>
+  </data>
+  <data name="NoEmail" xml:space="preserve">
+    <value>2. Pas d'adresse e-mail associée ?</value>
+  </data>
+  <data name="NoEmailDesc" xml:space="preserve">
+    <value>Contactez votre interlocuteur habituel pour mettre à jour vos informations.</value>
+  </data>
+  <data name="ForgotPwd" xml:space="preserve">
+    <value>3. Mot de passe oublié</value>
+  </data>
+  <data name="ForgotPwdDesc" xml:space="preserve">
+    <value>Si votre adresse e-mail est référencée mais que vous avez oublié votre mot de passe, utilisez la fonctionnalité « Mot de passe oublié ».</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Mot de passe</value>
+  </data>
+  <data name="NewPasswordLabel" xml:space="preserve">
+    <value>Nouveau mot de passe</value>
+  </data>
+  <data name="OldPasswordLabel" xml:space="preserve">
+    <value>Ancien mot de passe</value>
+  </data>
+  <data name="ConfirmPasswordLabel" xml:space="preserve">
+    <value>Confirmer le mot de passe</value>
+  </data>
+  <data name="EmailLabel" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="NewEmailLabel" xml:space="preserve">
+    <value>Nouvelle adresse e-mail</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Nom d'utilisateur</value>
+  </data>
+  <data name="PhoneNumberLabel" xml:space="preserve">
+    <value>Numéro de téléphone</value>
+  </data>
+  <data name="PasswordLengthError" xml:space="preserve">
+    <value>Le {0} doit contenir au moins {2} et au maximum {1} caractères.</value>
+  </data>
+  <data name="PasswordMismatchError" xml:space="preserve">
+    <value>Le mot de passe et sa confirmation ne correspondent pas.</value>
+  </data>
+  <data name="InvalidLogin" xml:space="preserve">
+    <value>Erreur : Identifiants invalides.</value>
+  </data>
+  <data name="ForgotPasswordTitle" xml:space="preserve">
+    <value>Mot de passe oublié ?</value>
+  </data>
+  <data name="EnterYourEmail" xml:space="preserve">
+    <value>Saisissez votre adresse e-mail.</value>
+  </data>
+  <data name="ResetPasswordBtn" xml:space="preserve">
+    <value>Réinitialiser le mot de passe</value>
+  </data>
+  <data name="BackToLogin" xml:space="preserve">
+    <value>Retour à la connexion</value>
+  </data>
+  <data name="ForgotPasswordConfirmTitle" xml:space="preserve">
+    <value>Confirmation de réinitialisation</value>
+  </data>
+  <data name="ForgotPasswordConfirmText" xml:space="preserve">
+    <value>Veuillez consulter votre boîte e-mail pour réinitialiser votre mot de passe.</value>
+  </data>
+  <data name="InitPasswordTitle" xml:space="preserve">
+    <value>Initialisation du mot de passe</value>
+  </data>
+  <data name="InitPasswordText" xml:space="preserve">
+    <value>Saisissez votre adresse e-mail pour initialiser votre mot de passe.</value>
+  </data>
+  <data name="InitPasswordBtn" xml:space="preserve">
+    <value>Initialiser le mot de passe</value>
+  </data>
+  <data name="InitPasswordConfirmTitle" xml:space="preserve">
+    <value>Confirmation d'initialisation</value>
+  </data>
+  <data name="InitPasswordConfirmText" xml:space="preserve">
+    <value>Veuillez consulter votre boîte e-mail pour initialiser votre mot de passe.</value>
+  </data>
+  <data name="ResetPasswordTitle" xml:space="preserve">
+    <value>Réinitialisation du mot de passe</value>
+  </data>
+  <data name="ChooseNewPassword" xml:space="preserve">
+    <value>Choisissez un nouveau mot de passe.</value>
+  </data>
+  <data name="ResetBtn" xml:space="preserve">
+    <value>Réinitialiser</value>
+  </data>
+  <data name="PasswordResetTitle" xml:space="preserve">
+    <value>Mot de passe réinitialisé</value>
+  </data>
+  <data name="PasswordResetText" xml:space="preserve">
+    <value>Votre mot de passe a bien été réinitialisé.</value>
+  </data>
+  <data name="ClickHereToLogin" xml:space="preserve">
+    <value>Cliquez ici pour vous connecter</value>
+  </data>
+  <data name="AdminSendResetTitle" xml:space="preserve">
+    <value>Envoyer un lien de réinitialisation</value>
+  </data>
+  <data name="AdminSendResetDesc" xml:space="preserve">
+    <value>Saisir l'adresse e-mail de l'utilisateur pour lui envoyer un lien de réinitialisation de mot de passe.</value>
+  </data>
+  <data name="AdminSendResetBtn" xml:space="preserve">
+    <value>Envoyer le lien</value>
+  </data>
+  <data name="AdminSendResetSuccess" xml:space="preserve">
+    <value>L'e-mail de réinitialisation a été envoyé à {0}.</value>
+  </data>
+  <data name="AdminSendResetUserNotFound" xml:space="preserve">
+    <value>Aucun utilisateur trouvé avec cette adresse e-mail.</value>
+  </data>
+  <data name="AdminSendResetError" xml:space="preserve">
+    <value>Une erreur s'est produite lors de l'envoi de l'e-mail.</value>
+  </data>
+  <data name="AdminSendResetNav" xml:space="preserve">
+    <value>Réinitialisation MDP</value>
+  </data>
+  <data name="AccessDeniedTitle" xml:space="preserve">
+    <value>Accès refusé</value>
+  </data>
+  <data name="AccessDeniedText" xml:space="preserve">
+    <value>Vous n'avez pas accès à cette ressource.</value>
+  </data>
+  <data name="LockoutTitle" xml:space="preserve">
+    <value>Compte verrouillé</value>
+  </data>
+  <data name="LockoutText" xml:space="preserve">
+    <value>Ce compte a été verrouillé. Veuillez réessayer ultérieurement.</value>
+  </data>
+  <data name="InvalidPasswordResetTitle" xml:space="preserve">
+    <value>Réinitialisation invalide</value>
+  </data>
+  <data name="InvalidPasswordResetText" xml:space="preserve">
+    <value>Le lien de réinitialisation du mot de passe est invalide.</value>
+  </data>
+  <data name="InvalidUserTitle" xml:space="preserve">
+    <value>Utilisateur invalide</value>
+  </data>
+  <data name="ConfirmEmailTitle" xml:space="preserve">
+    <value>Confirmation de l'adresse e-mail</value>
+  </data>
+  <data name="ConfirmEmailSuccess" xml:space="preserve">
+    <value>Merci d'avoir confirmé votre adresse e-mail.</value>
+  </data>
+  <data name="ConfirmEmailError" xml:space="preserve">
+    <value>Erreur lors de la confirmation de l'adresse e-mail.</value>
+  </data>
+  <data name="ConfirmEmailChangeTitle" xml:space="preserve">
+    <value>Confirmation du changement d'adresse e-mail</value>
+  </data>
+  <data name="EmailChangeSuccess" xml:space="preserve">
+    <value>Merci d'avoir confirmé le changement de votre adresse e-mail.</value>
+  </data>
+  <data name="EmailChangeError" xml:space="preserve">
+    <value>Erreur lors du changement d'adresse e-mail.</value>
+  </data>
+  <data name="EmailChangeUserNameError" xml:space="preserve">
+    <value>Erreur lors du changement du nom d'utilisateur.</value>
+  </data>
+  <data name="InvalidEmailChangeLink" xml:space="preserve">
+    <value>Erreur : Lien de confirmation invalide.</value>
+  </data>
+  <data name="RegisterTitle" xml:space="preserve">
+    <value>Créer un compte</value>
+  </data>
+  <data name="CreateNewAccount" xml:space="preserve">
+    <value>Créer un nouveau compte.</value>
+  </data>
+  <data name="RegisterBtn" xml:space="preserve">
+    <value>S'inscrire</value>
+  </data>
+  <data name="UseAnotherService" xml:space="preserve">
+    <value>Utiliser un autre service pour s'inscrire.</value>
+  </data>
+  <data name="RegisterConfirmationTitle" xml:space="preserve">
+    <value>Confirmation d'inscription</value>
+  </data>
+  <data name="RegisterConfirmCheckEmail" xml:space="preserve">
+    <value>Veuillez consulter votre boîte e-mail pour confirmer votre compte.</value>
+  </data>
+  <data name="ConfirmAccountLink" xml:space="preserve">
+    <value>Cliquez ici pour confirmer votre compte</value>
+  </data>
+  <data name="ResendEmailTitle" xml:space="preserve">
+    <value>Renvoyer la confirmation par e-mail</value>
+  </data>
+  <data name="ResendBtn" xml:space="preserve">
+    <value>Renvoyer</value>
+  </data>
+  <data name="VerificationEmailSent" xml:space="preserve">
+    <value>E-mail de vérification envoyé. Veuillez consulter votre boîte e-mail.</value>
+  </data>
+  <data name="ManageAccountTitle" xml:space="preserve">
+    <value>Gérer votre compte</value>
+  </data>
+  <data name="ChangeAccountSettings" xml:space="preserve">
+    <value>Modifier les paramètres du compte</value>
+  </data>
+  <data name="ProfileNav" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="EmailNav" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="PasswordNav" xml:space="preserve">
+    <value>Mot de passe</value>
+  </data>
+  <data name="ExternalLoginsNav" xml:space="preserve">
+    <value>Connexions externes</value>
+  </data>
+  <data name="TwoFactorAuthNav" xml:space="preserve">
+    <value>Authentification à deux facteurs</value>
+  </data>
+  <data name="PersonalDataNav" xml:space="preserve">
+    <value>Données personnelles</value>
+  </data>
+  <data name="ChangePasswordTitle" xml:space="preserve">
+    <value>Changer le mot de passe</value>
+  </data>
+  <data name="UpdatePasswordBtn" xml:space="preserve">
+    <value>Mettre à jour le mot de passe</value>
+  </data>
+  <data name="PasswordChangedSuccess" xml:space="preserve">
+    <value>Votre mot de passe a été modifié.</value>
+  </data>
+  <data name="ProfileTitle" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="ProfileUpdatedSuccess" xml:space="preserve">
+    <value>Votre profil a été mis à jour.</value>
+  </data>
+  <data name="FailedSetPhone" xml:space="preserve">
+    <value>Erreur : Impossible de définir le numéro de téléphone.</value>
+  </data>
+  <data name="ManageEmailTitle" xml:space="preserve">
+    <value>Gérer l'adresse e-mail</value>
+  </data>
+  <data name="SendVerificationEmail" xml:space="preserve">
+    <value>Envoyer l'e-mail de vérification</value>
+  </data>
+  <data name="ChangeEmailBtn" xml:space="preserve">
+    <value>Changer l'adresse e-mail</value>
+  </data>
+  <data name="EmailUnchanged" xml:space="preserve">
+    <value>Votre adresse e-mail est inchangée.</value>
+  </data>
+  <data name="ChangeEmailLinkSent" xml:space="preserve">
+    <value>Lien de confirmation envoyé. Veuillez consulter votre boîte e-mail.</value>
+  </data>
+  <data name="SetPasswordTitle" xml:space="preserve">
+    <value>Définir votre mot de passe</value>
+  </data>
+  <data name="SetPasswordInfo" xml:space="preserve">
+    <value>Vous n'avez pas de compte local sur ce site. Ajoutez un compte local pour vous connecter sans connexion externe.</value>
+  </data>
+  <data name="SetPasswordBtn" xml:space="preserve">
+    <value>Définir le mot de passe</value>
+  </data>
+  <data name="PasswordSetSuccess" xml:space="preserve">
+    <value>Votre mot de passe a été défini.</value>
+  </data>
+  <data name="DeletePersonalDataTitle" xml:space="preserve">
+    <value>Supprimer les données personnelles</value>
+  </data>
+  <data name="DeleteDataWarning" xml:space="preserve">
+    <value>La suppression de ces données supprimera définitivement votre compte et ne pourra pas être récupérée.</value>
+  </data>
+  <data name="DeleteDataBtn" xml:space="preserve">
+    <value>Supprimer les données et fermer mon compte</value>
+  </data>
+  <data name="IncorrectPassword" xml:space="preserve">
+    <value>Erreur : Mot de passe incorrect.</value>
+  </data>
+  <data name="PersonalDataTitle" xml:space="preserve">
+    <value>Données personnelles</value>
+  </data>
+  <data name="PersonalDataDesc" xml:space="preserve">
+    <value>Votre compte contient des données personnelles que vous nous avez fournies. Cette page vous permet de télécharger ou de supprimer ces données.</value>
+  </data>
+  <data name="DeleteBtn" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="TwoFactorTitle" xml:space="preserve">
+    <value>Authentification à deux facteurs (2FA)</value>
+  </data>
+  <data name="NoRecoveryCodesLeft" xml:space="preserve">
+    <value>Vous n'avez plus aucun code de récupération.</value>
+  </data>
+  <data name="MustGenerateCodesBefore" xml:space="preserve">
+    <value>Vous devez</value>
+  </data>
+  <data name="BeforeLoginWithRecovery" xml:space="preserve">
+    <value>avant de pouvoir vous connecter avec un code de récupération.</value>
+  </data>
+  <data name="OneRecoveryCodeLeft" xml:space="preserve">
+    <value>Il vous reste 1 code de récupération.</value>
+  </data>
+  <data name="CanGenerateCodes" xml:space="preserve">
+    <value>Vous pouvez</value>
+  </data>
+  <data name="FewRecoveryCodesLeft" xml:space="preserve">
+    <value>Il vous reste {0} codes de récupération.</value>
+  </data>
+  <data name="ShouldGenerateCodes" xml:space="preserve">
+    <value>Vous devriez</value>
+  </data>
+  <data name="GenerateNewRecoveryCodes" xml:space="preserve">
+    <value>générer un nouveau jeu de codes de récupération</value>
+  </data>
+  <data name="ForgetBrowserBtn" xml:space="preserve">
+    <value>Oublier ce navigateur</value>
+  </data>
+  <data name="Disable2faBtn" xml:space="preserve">
+    <value>Désactiver la 2FA</value>
+  </data>
+  <data name="ResetRecoveryCodes" xml:space="preserve">
+    <value>Réinitialiser les codes de récupération</value>
+  </data>
+  <data name="AuthenticatorAppSection" xml:space="preserve">
+    <value>Application d'authentification</value>
+  </data>
+  <data name="AddAuthenticatorApp" xml:space="preserve">
+    <value>Ajouter une application d'authentification</value>
+  </data>
+  <data name="SetUpAuthenticatorApp" xml:space="preserve">
+    <value>Configurer l'application d'authentification</value>
+  </data>
+  <data name="ResetAuthenticatorAppBtn" xml:space="preserve">
+    <value>Réinitialiser l'application d'authentification</value>
+  </data>
+  <data name="PrivacyNotAccepted" xml:space="preserve">
+    <value>La politique de confidentialité et de cookies n'a pas été acceptée.</value>
+  </data>
+  <data name="MustAcceptPolicy" xml:space="preserve">
+    <value>Vous devez accepter la politique avant d'activer l'authentification à deux facteurs.</value>
+  </data>
+  <data name="Disable2faTitle" xml:space="preserve">
+    <value>Désactiver l'authentification à deux facteurs (2FA)</value>
+  </data>
+  <data name="Disable2faOnlyWarning" xml:space="preserve">
+    <value>Cette action désactive uniquement la 2FA.</value>
+  </data>
+  <data name="Disable2faNote" xml:space="preserve">
+    <value>Désactiver la 2FA ne modifie pas les clés utilisées dans les applications d'authentification. Si vous souhaitez changer la clé, vous devez</value>
+  </data>
+  <data name="ResetAuthenticatorKeys" xml:space="preserve">
+    <value>réinitialiser vos clés d'authentification</value>
+  </data>
+  <data name="Disable2faSuccess" xml:space="preserve">
+    <value>La 2FA a été désactivée. Vous pouvez la réactiver en configurant une application d'authentification.</value>
+  </data>
+  <data name="EnableAuthenticatorTitle" xml:space="preserve">
+    <value>Configurer l'application d'authentification</value>
+  </data>
+  <data name="EnableAuthStep1" xml:space="preserve">
+    <value>Téléchargez une application d'authentification à deux facteurs comme Microsoft Authenticator pour</value>
+  </data>
+  <data name="EnableAuthStep1Or" xml:space="preserve">
+    <value>ou Google Authenticator pour</value>
+  </data>
+  <data name="EnableAuthStep2Prefix" xml:space="preserve">
+    <value>Scannez le code QR ou saisissez cette clé</value>
+  </data>
+  <data name="EnableAuthStep2Suffix" xml:space="preserve">
+    <value>dans votre application d'authentification. Les espaces et la casse n'ont pas d'importance.</value>
+  </data>
+  <data name="EnableQrCodeInfoPrefix" xml:space="preserve">
+    <value>Découvrez comment</value>
+  </data>
+  <data name="EnableQrCodeInfoLink" xml:space="preserve">
+    <value>activer la génération de code QR</value>
+  </data>
+  <data name="EnableAuthStep3" xml:space="preserve">
+    <value>Une fois que vous avez scanné le code QR ou saisi la clé ci-dessus, votre application d'authentification vous fournira un code unique. Saisissez ce code dans la zone de confirmation ci-dessous.</value>
+  </data>
+  <data name="VerificationCode" xml:space="preserve">
+    <value>Code de vérification</value>
+  </data>
+  <data name="VerifyBtn" xml:space="preserve">
+    <value>Vérifier</value>
+  </data>
+  <data name="VerificationCodeInvalid" xml:space="preserve">
+    <value>Erreur : Code de vérification invalide.</value>
+  </data>
+  <data name="AuthenticatorVerified" xml:space="preserve">
+    <value>Votre application d'authentification a été vérifiée.</value>
+  </data>
+  <data name="ManageExternalLoginsTitle" xml:space="preserve">
+    <value>Gérer vos connexions externes</value>
+  </data>
+  <data name="RegisteredLogins" xml:space="preserve">
+    <value>Connexions enregistrées</value>
+  </data>
+  <data name="RemoveLoginBtn" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="AddAnotherService" xml:space="preserve">
+    <value>Ajouter un autre service de connexion.</value>
+  </data>
+  <data name="GenerateRecoveryCodesTitle" xml:space="preserve">
+    <value>Générer des codes de récupération 2FA</value>
+  </data>
+  <data name="PutCodesInSafePlace" xml:space="preserve">
+    <value>Conservez ces codes dans un endroit sûr.</value>
+  </data>
+  <data name="LoseDeviceWarning" xml:space="preserve">
+    <value>Si vous perdez votre appareil et n'avez pas les codes de récupération, vous perdrez l'accès à votre compte.</value>
+  </data>
+  <data name="GeneratingCodesNote" xml:space="preserve">
+    <value>La génération de nouveaux codes de récupération ne modifie pas les clés utilisées dans les applications d'authentification. Si vous souhaitez changer la clé, vous devez</value>
+  </data>
+  <data name="GenerateRecoveryCodesBtn" xml:space="preserve">
+    <value>Générer les codes de récupération</value>
+  </data>
+  <data name="NewRecoveryCodesGenerated" xml:space="preserve">
+    <value>Vous avez généré de nouveaux codes de récupération.</value>
+  </data>
+  <data name="ResetAuthenticatorTitle" xml:space="preserve">
+    <value>Réinitialiser la clé d'authentification</value>
+  </data>
+  <data name="ResetAuthenticatorWarning" xml:space="preserve">
+    <value>Si vous réinitialisez votre clé d'authentification, votre application ne fonctionnera plus jusqu'à ce que vous la reconfiguriez.</value>
+  </data>
+  <data name="ResetAuthenticatorNote" xml:space="preserve">
+    <value>Ce processus désactive la 2FA jusqu'à ce que vous vérifiiez votre application d'authentification. Si vous ne terminez pas la configuration, vous risquez de perdre l'accès à votre compte.</value>
+  </data>
+  <data name="ResetAuthenticatorKeyBtn" xml:space="preserve">
+    <value>Réinitialiser la clé d'authentification</value>
+  </data>
+  <data name="AuthenticatorKeyReset" xml:space="preserve">
+    <value>Votre clé d'authentification a été réinitialisée. Vous devez reconfigurer votre application d'authentification avec la nouvelle clé.</value>
+  </data>
+  <data name="RecoveryCodesTitle" xml:space="preserve">
+    <value>Codes de récupération</value>
+  </data>
+  <data name="TwoFactorLoginTitle" xml:space="preserve">
+    <value>Authentification à deux facteurs</value>
+  </data>
+  <data name="TwoFactorLoginDesc" xml:space="preserve">
+    <value>Votre connexion est protégée par une application d'authentification. Saisissez votre code d'authentification ci-dessous.</value>
+  </data>
+  <data name="AuthenticatorCode" xml:space="preserve">
+    <value>Code d'authentification</value>
+  </data>
+  <data name="RememberMachine" xml:space="preserve">
+    <value>Se souvenir de cet appareil</value>
+  </data>
+  <data name="LoginBtn" xml:space="preserve">
+    <value>Se connecter</value>
+  </data>
+  <data name="NoAccessToAuthenticatorPrefix" xml:space="preserve">
+    <value>Vous n'avez pas accès à votre appareil d'authentification ? Vous pouvez</value>
+  </data>
+  <data name="LoginWithRecoveryCodeLink" xml:space="preserve">
+    <value>vous connecter avec un code de récupération</value>
+  </data>
+  <data name="InvalidAuthenticatorCode" xml:space="preserve">
+    <value>Erreur : Code d'authentification invalide.</value>
+  </data>
+  <data name="RecoveryCodeLoginTitle" xml:space="preserve">
+    <value>Vérification par code de récupération</value>
+  </data>
+  <data name="RecoveryCodeLoginDesc" xml:space="preserve">
+    <value>Vous avez demandé à vous connecter avec un code de récupération. Cette connexion ne sera pas mémorisée jusqu'à ce que vous fournissiez un code d'authentification lors de la connexion ou désactiviez la 2FA.</value>
+  </data>
+  <data name="RecoveryCode" xml:space="preserve">
+    <value>Code de récupération</value>
+  </data>
+  <data name="InvalidRecoveryCode" xml:space="preserve">
+    <value>Erreur : Code de récupération invalide.</value>
+  </data>
+  <data name="FirstConnexion" xml:space="preserve">
+    <value>Première connexion ?</value>
+  </data>
 </root>

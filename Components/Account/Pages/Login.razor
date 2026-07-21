@@ -224,7 +224,7 @@
                     </svg>
                 </div>
                 <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="login-form-input" autocomplete="current-password" aria-required="true" placeholder="password" />
-                <label for="Input.Password" class="form-label">Mot de passe</label>
+                <label for="Input.Password" class="form-label">@L["Password"]</label>
                 <ValidationMessage For="() => Input.Password" class="text-danger" />
             </div>
             
@@ -233,7 +233,8 @@
             </div>
             <div>
                 <p>
-                    <a href="Account/ForgotPassword" class="forgot-password">@L["ForgotPassword"]</a>
+                    <a href="Account/ForgotPassword" class="forgot-password">@L["ForgotPassword"]</a><br/>
+                    <a href="Account/InitPassword" class="forgot-password">@L["FirstConnexion"]</a>
                 </p>
             </div>
             <div>
@@ -329,7 +330,7 @@
         }
         else
         {
-            errorMessage = "Error: Invalid login attempt.";
+            errorMessage = L["InvalidLogin"];
         }
     }
 
