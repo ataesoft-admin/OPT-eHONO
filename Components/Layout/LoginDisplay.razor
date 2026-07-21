@@ -1,4 +1,4 @@
-﻿@using ApsExternPortal.ApsWeb
+@using ApsExternPortal.ApsWeb
 @using eHONO.Data
 @using eHONO.Services
 @using Microsoft.AspNetCore.Components.Authorization
@@ -15,19 +15,38 @@
 <AuthorizeView>
     <Authorized>
         <div class="d-flex align-items-center">
-            <span class="me-3 user-info">
-                <svg viewBox="0 0 24 24" class="icon-user" style="width: 28px; height: 28px; stroke: white; fill: white; flex-shrink: 0;">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-                <span class="user-text">
-                    <span class="user-name">@Session.UserDisplayName</span>
-                    @if (!string.IsNullOrEmpty(supplierName))
+            <details class="user-menu me-3">
+                <summary class="user-info">
+                    <svg viewBox="0 0 24 24" class="icon-user" style="width: 28px; height: 28px; stroke: white; fill: white; flex-shrink: 0;">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span class="user-text">
+                        <span class="user-name">@Session.UserDisplayName</span>
+                        @if (!string.IsNullOrEmpty(supplierName))
+                        {
+                            <span class="user-supplier" title="@supplierCode">@supplierName</span>
+                        }
+                    </span>
+                </summary>
+
+                <div class="user-menu-popup">
+                    <div class="user-menu-title">@L["MySuppliersTitle"]</div>
+                    @if (fournisseurs.Count > 0)
                     {
-                        <span class="user-supplier" title="@supplierCode">@supplierName</span>
+                        <ul class="user-menu-suppliers">
+                            @foreach (ApsKeyValue f in fournisseurs)
+                            {
+                                <li>
+                                    <span class="supplier-code">@f.Name</span>
+                                    <span class="supplier-name">@f.Value</span>
+                                </li>
+                            }
+                        </ul>
                     }
-                </span>
-            </span>
+                    <a href="/Account/Manage/ChangePassword" class="user-menu-btn">@L["ChangePasswordTitle"]</a>
+                </div>
+            </details>
             <form method="post" action="/Account/Logout" class="d-inline">
                 <AntiforgeryToken />
                 <input type="hidden" name="ReturnUrl" value="/" />
@@ -46,11 +65,21 @@
 </AuthorizeView>
 
 <style>
+    .user-menu {
+        position: relative;
+    }
+
     .user-info {
         display: flex;
         align-items: center;
         gap: 8px;
+        cursor: pointer;
+        list-style: none;
     }
+
+        .user-info::-webkit-details-marker {
+            display: none;
+        }
 
     .user-text {
         display: flex;
@@ -63,9 +92,99 @@
         font-weight: 400;
         color: rgba(255, 255, 255, 0.75);
     }
+
+    .user-menu-popup {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        z-index: 30;
+        width: 300px;
+        max-width: 90vw;
+        background: #fff;
+        color: var(--clr-navy, #0B2A4A);
+        border-radius: 14px;
+        box-shadow: 0 16px 32px rgba(11,42,74,.22);
+        padding: 14px;
+    }
+
+    .user-menu-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--clr-text-secondary, #4C6478);
+        margin-bottom: 8px;
+    }
+
+    .user-menu-suppliers {
+        list-style: none;
+        margin: 0 0 12px;
+        padding: 0;
+        max-height: 220px;
+        overflow-y: auto;
+    }
+
+        .user-menu-suppliers li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 8px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+            .user-menu-suppliers li:hover {
+                background: var(--clr-primary-bg, #E7F2FC);
+            }
+
+    .supplier-code {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--clr-primary, #1C7ED6);
+        flex-shrink: 0;
+    }
+
+    .supplier-name {
+        flex: 1;
+        text-align: right;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .user-menu-btn {
+        display: block;
+        text-align: center;
+        padding: 9px 12px;
+        border-radius: 999px;
+        background: var(--clr-primary, #1C7ED6);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        border-top: 1px solid var(--clr-border, #e2e8f0);
+    }
+
+        .user-menu-btn:hover {
+            background: var(--clr-primary-hover, #145FA8);
+            color: #fff;
+        }
 </style>
 
+<script>
+    // Ferme le menu utilisateur quand on clique en dehors.
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('details.user-menu[open]').forEach(function (el) {
+            if (!el.contains(e.target)) {
+                el.removeAttribute('open');
+            }
+        });
+    });
+</script>
+
 @code {
+    private List<ApsKeyValue> fournisseurs = new();
     private string? supplierName;
     private string? supplierCode;
 
@@ -75,7 +194,7 @@
         ApplicationUser? currentUser = await UserManager.GetUserAsync(authState.User);
         if (currentUser != null)
         {
-            List<ApsKeyValue> fournisseurs = await FactureService.GetCodeFournisseurs(currentUser.UserName ?? "");
+            fournisseurs = await FactureService.GetCodeFournisseurs(currentUser.UserName ?? "");
             ApsKeyValue? first = fournisseurs.FirstOrDefault();
             if (first != null)
             {

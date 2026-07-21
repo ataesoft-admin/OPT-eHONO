@@ -603,6 +603,9 @@
   <data name="ChangePasswordTitle" xml:space="preserve">
     <value>Change password</value>
   </data>
+  <data name="MySuppliersTitle" xml:space="preserve">
+    <value>My suppliers</value>
+  </data>
   <data name="UpdatePasswordBtn" xml:space="preserve">
     <value>Update password</value>
   </data>
