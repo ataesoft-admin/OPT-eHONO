@@ -2,16 +2,19 @@
 @layout eHONO.Components.Layout.MainLayout
 
 <div class="manage-shell">
+    <div class="page-back-row">
+        <BackButton Href="/" Label="@L["BackToHome"]" />
+    </div>
     <h1>@L["ManageAccountTitle"]</h1>
 
     <div class="manage-card">
         <h2>@L["ChangeAccountSettings"]</h2>
         <hr />
-        <div class="row">
-            <div class="col-lg-3">
+        <div class="manage-grid">
+            <div class="manage-nav-col">
                 <ManageNavMenu />
             </div>
-            <div class="col-lg-9">
+            <div class="manage-content-col">
                 @Body
             </div>
         </div>
@@ -37,6 +40,7 @@
         border-radius: 20px;
         box-shadow: 0 10px 24px rgba(11,42,74,.08);
         padding: 28px 32px;
+        overflow: hidden;
     }
 
     .manage-card h2 {
@@ -48,5 +52,84 @@
     .manage-card hr {
         border-color: #D7E7F5;
         opacity: 1;
+        margin: 16px 0 24px;
+    }
+
+    /* Grille CSS dédiée — évite les marges négatives de .row/.col-* de Bootstrap
+       qui débordaient du cadre arrondi et provoquaient des chevauchements. */
+    .manage-grid {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 32px;
+        align-items: start;
+    }
+
+    .manage-content-col {
+        min-width: 0;
+    }
+
+    @@media (max-width: 700px) {
+        .manage-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+    }
+
+    /* ── Habillage des pages enfants (@@Body) : titres, champs, boutons ── */
+    .manage-content-col h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0B2A4A;
+        margin: 0 0 20px;
+    }
+
+    .manage-content-col .row {
+        margin: 0;
+    }
+
+    .manage-content-col .row > [class*="col-"] {
+        width: 100%;
+        max-width: 420px;
+        padding: 0;
+    }
+
+    .manage-content-col .form-control,
+    .manage-content-col .form-select {
+        border: 1.5px solid #D7E7F5;
+        border-radius: 10px;
+    }
+
+    .manage-content-col .form-control:focus,
+    .manage-content-col .form-select:focus {
+        border-color: #1C7ED6;
+        box-shadow: 0 0 0 3px rgba(28,126,214,.12);
+    }
+
+    .manage-content-col .form-floating > label {
+        color: #7A8CA0;
+    }
+
+    .manage-content-col .btn-primary,
+    .manage-content-col .btn.btn-lg {
+        background: linear-gradient(90deg, #1C7ED6, #34C4E8);
+        border: none;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 12px 20px;
+        box-shadow: 0 8px 16px rgba(28,126,214,.24);
+        white-space: normal;
+        transition: all .15s ease;
+    }
+
+        .manage-content-col .btn-primary:hover,
+        .manage-content-col .btn.btn-lg:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(28,126,214,.3);
+        }
+
+    .manage-content-col .btn-outline-secondary,
+    .manage-content-col .btn-link {
+        border-radius: 999px;
     }
 </style>

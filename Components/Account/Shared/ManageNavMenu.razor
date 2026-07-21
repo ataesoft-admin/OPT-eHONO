@@ -8,9 +8,6 @@
         <NavLink class="nav-link" href="Account/Manage" Match="NavLinkMatch.All">@L["ProfileNav"]</NavLink>
     </li>
     <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/Email">@L["EmailNav"]</NavLink>
-    </li>
-    <li class="nav-item">
         <NavLink class="nav-link" href="Account/Manage/ChangePassword">@L["PasswordNav"]</NavLink>
     </li>
     @if (hasExternalLogins)
@@ -19,12 +16,6 @@
             <NavLink class="nav-link" href="Account/Manage/ExternalLogins">@L["ExternalLoginsNav"]</NavLink>
         </li>
     }
-    <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/TwoFactorAuthentication">@L["TwoFactorAuthNav"]</NavLink>
-    </li>
-    <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/PersonalData">@L["PersonalDataNav"]</NavLink>
-    </li>
 </ul>
 
 <style>

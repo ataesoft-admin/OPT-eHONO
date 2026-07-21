@@ -604,7 +604,7 @@
     <value>Changer le mot de passe</value>
   </data>
   <data name="MySuppliersTitle" xml:space="preserve">
-    <value>Mes fournisseurs</value>
+    <value>Mes sociétés</value>
   </data>
   <data name="UpdatePasswordBtn" xml:space="preserve">
     <value>Mettre à jour le mot de passe</value>

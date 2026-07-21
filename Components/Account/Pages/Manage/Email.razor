@@ -27,24 +27,22 @@
             <ValidationSummary class="text-danger" role="alert" />
             @if (isEmailConfirmed)
             {
-                <div class="form-floating mb-3 input-group">
-                    <input type="text" value="@email" id="email" class="form-control" placeholder="@L["EmailLabel"]" disabled />
-                    <div class="input-group-append">
-                        <span class="h-100 input-group-text text-success font-weight-bold">✓</span>
-                    </div>
+                <div class="form-floating mb-3 email-confirmed-field">
+                    <input type="text" value="@email" id="email" class="form-control" placeholder=" " disabled />
                     <label for="email" class="form-label">@L["EmailLabel"]</label>
+                    <span class="email-confirmed-badge" title="Email confirmé">✓</span>
                 </div>
             }
             else
             {
                 <div class="form-floating mb-3">
-                    <input type="text" value="@email" id="email" class="form-control" placeholder="@L["EmailLabel"]" disabled />
+                    <input type="text" value="@email" id="email" class="form-control" placeholder=" " disabled />
                     <label for="email" class="form-label">@L["EmailLabel"]</label>
                     <button type="submit" class="btn btn-link" form="send-verification-form">@L["SendVerificationEmail"]</button>
                 </div>
             }
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.NewEmail" id="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder="@L["NewEmailLabel"]" />
+                <InputText @bind-Value="Input.NewEmail" id="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder=" " />
                 <label for="Input.NewEmail" class="form-label">@L["NewEmailLabel"]</label>
                 <ValidationMessage For="() => Input.NewEmail" class="text-danger" />
             </div>
@@ -52,6 +50,22 @@
         </EditForm>
     </div>
 </div>
+
+<style>
+    .email-confirmed-field {
+        position: relative;
+    }
+
+    .email-confirmed-badge {
+        position: absolute;
+        top: 50%;
+        right: 14px;
+        transform: translateY(-50%);
+        color: #16a34a;
+        font-weight: 700;
+        pointer-events: none;
+    }
+</style>
 
 @code {
     private string? message;
