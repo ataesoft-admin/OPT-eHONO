@@ -121,13 +121,22 @@ body {
 .status-badge {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 10px;
+    gap: 6px;
+    padding: 4px 11px;
     border-radius: var(--radius-full);
     font-size: var(--text-xs);
     font-weight: 600;
     letter-spacing: .02em;
     text-transform: uppercase;
+    white-space: nowrap;
+}
+.status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
 }
 .status-badge--success { background: var(--clr-success-bg); color: var(--clr-success); border: 1px solid var(--clr-success-border); }
 .status-badge--warning { background: var(--clr-warning-bg); color: var(--clr-warning); border: 1px solid var(--clr-warning-border); }
@@ -170,30 +179,6 @@ a, .btn-link {
 }
 
 /* ── Bootstrap — alignement sur le thème "La Vague" ── */
-.table-primary,
-.table-primary > th,
-.table-primary > td {
-    background-color: var(--clr-primary-bg);
-    color: var(--clr-navy);
-    border-color: var(--clr-primary-border);
-}
-
-.badge.bg-info {
-    background-color: var(--clr-primary-2) !important;
-    color: #072033 !important;
-}
-
-.btn-info {
-    color: #072033;
-    background-color: var(--clr-primary-2);
-    border-color: var(--clr-primary-2);
-}
-.btn-info:hover {
-    color: #072033;
-    background-color: #1C9FC4;
-    border-color: #1C9FC4;
-}
-
 .page-link {
     color: var(--clr-primary);
 }

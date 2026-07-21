@@ -29,78 +29,79 @@
 
     <!-- Grille de données -->
     <div class="table-responsive">
-        <table class="table table-striped table-hover">
-            <thead class="table-primary">
-                <tr>
+        <table class="table table-striped table-hover grid-table">
+            <thead class="grid-thead">
+                <tr class="grid-header-row">
                     @foreach (var column in Columns)
                     {
                         <th style="@(column.Width != null ? $"width: {column.Width};" : "")">
-                            @if (!column.IsActionColumn)
+                            @if (!column.IsActionColumn && column.Sortable)
                             {
-                                <div class="d-flex align-items-center justify-content-between">
-                                    @if (column.Sortable)
-                                    {
-                                        <span @onclick="() => SortBy(column.PropertyName)" style="cursor: pointer;">
-                                            @column.Header @GetSortIcon(column.PropertyName)
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span>@column.Header</span>
-                                    }
-                                </div>
+                                <span @onclick="() => SortBy(column.PropertyName)" class="grid-sort">
+                                    @column.Header @GetSortIcon(column.PropertyName)
+                                </span>
                             }
                             else
                             {
-                                <div>@column.Header</div>
-                            }
-                            @if (column.Filterable && !column.IsActionColumn)
-                            {
-                                @if (column.FilterType == ColumnFilterType.Text)
-                                {
-                                    <input type="text" class="form-control form-control-sm mt-1" 
-                                           value="@GetColumnFilter(column.PropertyName)"
-                                           @oninput="e => UpdateColumnFilter(column.PropertyName, e.Value?.ToString())"
-                                           placeholder="Filtrer..." />
-                                }
-                                else if (column.FilterType == ColumnFilterType.Number)
-                                {
-                                    <input type="number" class="form-control form-control-sm mt-1" 
-                                           value="@GetColumnFilter(column.PropertyName)"
-                                           @oninput="e => UpdateColumnFilter(column.PropertyName, e.Value?.ToString())"
-                                           placeholder="Min..." />
-                                }
-                                else if (column.FilterType == ColumnFilterType.Select && column.SelectOptions != null)
-                                {
-                                    <select class="form-select form-select-sm mt-1" 
-                                            value="@GetColumnFilter(column.PropertyName)"
-                                            @onchange="e => UpdateColumnFilter(column.PropertyName, e.Value?.ToString())">
-                                        <option value="">Tous</option>
-                                        @foreach (var option in column.SelectOptions)
-                                        {
-                                            <option value="@option">@option</option>
-                                        }
-                                    </select>
-                                }
-                                else if (column.FilterType == ColumnFilterType.Date)
-                                {
-                                    var propNameStart = column.PropertyName + "_start";
-                                    var propNameEnd = column.PropertyName + "_end";
-                                    <div class="d-flex gap-1 mt-1">
-                                        <input type="date" class="form-control form-control-sm" 
-                                               value="@GetColumnFilter(propNameStart)"
-                                               @onchange="@(e => UpdateColumnFilter(propNameStart, e.Value?.ToString()))"
-                                               title="Date début" />
-                                        <input type="date" class="form-control form-control-sm" 
-                                               value="@GetColumnFilter(propNameEnd)"
-                                               @onchange="@(e => UpdateColumnFilter(propNameEnd, e.Value?.ToString()))"
-                                               title="Date fin" />
-                                    </div>
-                                }
+                                <span>@column.Header</span>
                             }
                         </th>
                     }
                 </tr>
+                @if (Columns.Any(c => c.Filterable && !c.IsActionColumn))
+                {
+                    <tr class="grid-filter-row">
+                        @foreach (var column in Columns)
+                        {
+                            <th>
+                                @if (column.Filterable && !column.IsActionColumn)
+                                {
+                                    @if (column.FilterType == ColumnFilterType.Text)
+                                    {
+                                        <input type="text" class="form-control form-control-sm"
+                                               value="@GetColumnFilter(column.PropertyName)"
+                                               @oninput="e => UpdateColumnFilter(column.PropertyName, e.Value?.ToString())"
+                                               placeholder="Filtrer..." />
+                                    }
+                                    else if (column.FilterType == ColumnFilterType.Number)
+                                    {
+                                        <input type="number" class="form-control form-control-sm"
+                                               value="@GetColumnFilter(column.PropertyName)"
+                                               @oninput="e => UpdateColumnFilter(column.PropertyName, e.Value?.ToString())"
+                                               placeholder="Min..." />
+                                    }
+                                    else if (column.FilterType == ColumnFilterType.Select && column.SelectOptions != null)
+                                    {
+                                        <select class="form-select form-select-sm"
+                                                value="@GetColumnFilter(column.PropertyName)"
+                                                @onchange="e => UpdateColumnFilter(column.PropertyName, e.Value?.ToString())">
+                                            <option value="">Tous</option>
+                                            @foreach (var option in column.SelectOptions)
+                                            {
+                                                <option value="@option">@option</option>
+                                            }
+                                        </select>
+                                    }
+                                    else if (column.FilterType == ColumnFilterType.Date)
+                                    {
+                                        var propNameStart = column.PropertyName + "_start";
+                                        var propNameEnd = column.PropertyName + "_end";
+                                        <div class="d-flex gap-1">
+                                            <input type="date" class="form-control form-control-sm"
+                                                   value="@GetColumnFilter(propNameStart)"
+                                                   @onchange="@(e => UpdateColumnFilter(propNameStart, e.Value?.ToString()))"
+                                                   title="Date début" />
+                                            <input type="date" class="form-control form-control-sm"
+                                                   value="@GetColumnFilter(propNameEnd)"
+                                                   @onchange="@(e => UpdateColumnFilter(propNameEnd, e.Value?.ToString()))"
+                                                   title="Date fin" />
+                                        </div>
+                                    }
+                                }
+                            </th>
+                        }
+                    </tr>
+                }
             </thead>
             <tbody>
                 @if (paginatedData.Any())
@@ -191,16 +192,56 @@
 </div>
 
 <style>
-    .table th {
-        vertical-align: top;
+    /* ── En-tête : ton neutre, discret, qui ne concurrence pas les données ── */
+    .grid-thead th {
+        vertical-align: middle;
+        background: #F6FAFD;
+        border-bottom: 2px solid var(--clr-primary-border, #BFE0F5);
     }
-    
-    .table th span {
+
+    .grid-header-row th {
+        padding: 12px 14px 8px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--clr-navy, #0B2A4A);
+        text-transform: uppercase;
+        letter-spacing: .02em;
+        white-space: nowrap;
+    }
+
+    .grid-filter-row th {
+        padding: 0 14px 10px;
+        background: #F6FAFD;
+        border-bottom: 1px solid var(--clr-primary-border, #BFE0F5);
+        font-weight: 400;
+    }
+
+    .grid-sort {
+        cursor: pointer;
         user-select: none;
     }
-    
-    .table th span:hover {
+
+    .grid-sort:hover {
+        color: var(--clr-primary, #1C7ED6);
         text-decoration: underline;
+    }
+
+    /* ── Lignes plus aérées ── */
+    .grid-table > tbody > tr > td {
+        padding: 14px;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .grid-table > tbody > tr:hover {
+        background-color: var(--clr-primary-bg, #E7F2FC);
+    }
+
+    /* ── Montants alignés proprement ── */
+    .grid-table td.text-end {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        color: var(--clr-navy, #0B2A4A);
     }
 </style>
 
