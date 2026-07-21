@@ -244,13 +244,31 @@
     <value>Invoices processed over 6 months ago</value>
   </data>
   <data name="WelcomeTitle" xml:space="preserve">
-    <value>Welcome to e-Hono, the OPT Group supplier portal</value>
+    <value>Welcome to</value>
   </data>
   <data name="WelcomeText" xml:space="preserve">
     <value>To simplify business operations and reduce payment delays, OPT has set up e-Hono for receiving invoices from their suppliers.</value>
   </data>
-  <data name="LoginInstruction" xml:space="preserve">
-    <value>Click on the relevant logo to log in and submit your invoices</value>
+  <data name="FeatureSecureTitle" xml:space="preserve">
+    <value>Secure portal</value>
+  </data>
+  <data name="FeatureSecureText" xml:space="preserve">
+    <value>Your data is protected</value>
+  </data>
+  <data name="FeatureTimeTitle" xml:space="preserve">
+    <value>Save time</value>
+  </data>
+  <data name="FeatureTimeText" xml:space="preserve">
+    <value>Simplified invoice tracking</value>
+  </data>
+  <data name="FeatureHelpTitle" xml:space="preserve">
+    <value>Need help?</value>
+  </data>
+  <data name="FeatureHelpText" xml:space="preserve">
+    <value>Contact our support team</value>
+  </data>
+  <data name="FooterRights" xml:space="preserve">
+    <value>OPT Group — All rights reserved</value>
   </data>
   <data name="Warning" xml:space="preserve">
     <value>Warning</value>

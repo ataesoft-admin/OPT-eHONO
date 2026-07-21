@@ -244,13 +244,31 @@
     <value>Factures traitées de plus de 6 mois</value>
   </data>
   <data name="WelcomeTitle" xml:space="preserve">
-    <value>Bienvenue sur e-Hono, le portail fournisseurs du Groupe OPT</value>
+    <value>Bienvenue sur</value>
   </data>
   <data name="WelcomeText" xml:space="preserve">
     <value>Afin de simplifier la vie des entreprises et de réduire les délais de paiement, l'OPT a mis en place e-Hono pour la réception des factures de leurs fournisseurs.</value>
   </data>
-  <data name="LoginInstruction" xml:space="preserve">
-    <value>Cliquez sur le logo concerné pour vous connecter et déposer vos factures</value>
+  <data name="FeatureSecureTitle" xml:space="preserve">
+    <value>Portail sécurisé</value>
+  </data>
+  <data name="FeatureSecureText" xml:space="preserve">
+    <value>Vos données protégées</value>
+  </data>
+  <data name="FeatureTimeTitle" xml:space="preserve">
+    <value>Gain de temps</value>
+  </data>
+  <data name="FeatureTimeText" xml:space="preserve">
+    <value>Suivi simplifié de vos factures</value>
+  </data>
+  <data name="FeatureHelpTitle" xml:space="preserve">
+    <value>Besoin d'aide ?</value>
+  </data>
+  <data name="FeatureHelpText" xml:space="preserve">
+    <value>Contactez notre support</value>
+  </data>
+  <data name="FooterRights" xml:space="preserve">
+    <value>Groupe OPT — Tous droits réservés</value>
   </data>
   <data name="Warning" xml:space="preserve">
     <value>Attention</value>
