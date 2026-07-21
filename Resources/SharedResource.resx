@@ -135,6 +135,9 @@
   <data name="BackToList" xml:space="preserve">
     <value>Retour à la liste</value>
   </data>
+  <data name="BackToHome" xml:space="preserve">
+    <value>Retour à l'accueil</value>
+  </data>
   <data name="Cancel" xml:space="preserve">
     <value>Annuler</value>
   </data>
@@ -288,20 +291,38 @@
   <data name="SubmitInvoice" xml:space="preserve">
     <value>Déposer une facture</value>
   </data>
+  <data name="SubmitInvoiceSubtitle" xml:space="preserve">
+    <value>Déposez facilement vos factures en quelques clics.</value>
+  </data>
   <data name="ProcessingInvoices" xml:space="preserve">
     <value>Factures en cours de traitement</value>
+  </data>
+  <data name="ProcessingInvoicesSubtitle" xml:space="preserve">
+    <value>Consultez vos factures actuellement en cours de traitement.</value>
   </data>
   <data name="DisputeInvoices" xml:space="preserve">
     <value>Factures en litige/attente</value>
   </data>
+  <data name="DisputeInvoicesSubtitle" xml:space="preserve">
+    <value>Suivez les factures nécessitant une action ou une information.</value>
+  </data>
   <data name="AllInvoicesBtn" xml:space="preserve">
     <value>Voir toutes les factures</value>
+  </data>
+  <data name="AllInvoicesSubtitle" xml:space="preserve">
+    <value>Accédez à l'ensemble de vos factures.</value>
   </data>
   <data name="RecentInvoices" xml:space="preserve">
     <value>Factures traitées de moins de 6 mois</value>
   </data>
+  <data name="RecentInvoicesSubtitle" xml:space="preserve">
+    <value>Consultez les factures traitées au cours des 6 derniers mois.</value>
+  </data>
   <data name="OldInvoices" xml:space="preserve">
     <value>Factures traitées de plus de 6 mois</value>
+  </data>
+  <data name="OldInvoicesSubtitle" xml:space="preserve">
+    <value>Accédez aux factures traitées il y a plus de 6 mois.</value>
   </data>
   <data name="AttachReference" xml:space="preserve">
     <value>Sélectionnez comment rattacher votre facture* :</value>

@@ -1,7 +1,15 @@
 @inject IJSRuntime JSRuntime
-@inject NavigationManager Navigation
 
-<button class="btn-back" @onclick="GoBack">← @Label</button>
+@* Un <a> classique fonctionne même sur les pages sans mode interactif (ex. Login) ;
+   le bouton @@onclick + history.back() nécessite un circuit interactif. *@
+@if (!string.IsNullOrEmpty(Href))
+{
+    <a href="@Href" class="btn-back">← @Label</a>
+}
+else
+{
+    <button type="button" class="btn-back" @onclick="GoBack">← @Label</button>
+}
 
 @code {
     [Parameter] public string Label { get; set; } = "Retour";
@@ -11,13 +19,6 @@
 
     private async Task GoBack()
     {
-        if (!string.IsNullOrEmpty(Href))
-        {
-            Navigation.NavigateTo(Href);
-        }
-        else
-        {
-            await JSRuntime.InvokeVoidAsync("history.back");
-        }
+        await JSRuntime.InvokeVoidAsync("history.back");
     }
 }

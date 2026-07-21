@@ -135,6 +135,9 @@
   <data name="BackToList" xml:space="preserve">
     <value>Back to list</value>
   </data>
+  <data name="BackToHome" xml:space="preserve">
+    <value>Back to home</value>
+  </data>
   <data name="Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -288,20 +291,38 @@
   <data name="SubmitInvoice" xml:space="preserve">
     <value>Submit an invoice</value>
   </data>
+  <data name="SubmitInvoiceSubtitle" xml:space="preserve">
+    <value>Submit your invoices easily in a few clicks.</value>
+  </data>
   <data name="ProcessingInvoices" xml:space="preserve">
     <value>Invoices being processed</value>
+  </data>
+  <data name="ProcessingInvoicesSubtitle" xml:space="preserve">
+    <value>View your invoices currently being processed.</value>
   </data>
   <data name="DisputeInvoices" xml:space="preserve">
     <value>Disputed / pending invoices</value>
   </data>
+  <data name="DisputeInvoicesSubtitle" xml:space="preserve">
+    <value>Track invoices that need action or information.</value>
+  </data>
   <data name="AllInvoicesBtn" xml:space="preserve">
     <value>View all invoices</value>
+  </data>
+  <data name="AllInvoicesSubtitle" xml:space="preserve">
+    <value>Access all of your invoices.</value>
   </data>
   <data name="RecentInvoices" xml:space="preserve">
     <value>Invoices processed within 6 months</value>
   </data>
+  <data name="RecentInvoicesSubtitle" xml:space="preserve">
+    <value>View invoices processed within the last 6 months.</value>
+  </data>
   <data name="OldInvoices" xml:space="preserve">
     <value>Invoices processed over 6 months ago</value>
+  </data>
+  <data name="OldInvoicesSubtitle" xml:space="preserve">
+    <value>Access invoices processed more than 6 months ago.</value>
   </data>
   <data name="AttachReference" xml:space="preserve">
     <value>Select how to attach your invoice* :</value>

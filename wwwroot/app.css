@@ -429,104 +429,6 @@ h1:focus {
     font-weight: 600;
     margin: 0;
 }*/
-/* Home Portal */
-.search-bar {
-    position: relative;
-    margin-bottom: 30px;
-}
-
-.search-input {
-    width: 100%;
-    padding: 15px 50px 15px 20px;
-    border: 2px solid #e2e8f0;
-    border-radius: 10px;
-    font-size: 16px;
-}
-
-    .search-input:focus {
-        outline: none;
-        border-color: #4299e1;
-    }
-
-.search-icon {
-    position: absolute;
-    right: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 24px;
-}
-.actions-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    margin-bottom: 40px;
-}
-
-.action-card {
-    background: white;
-    border: none;
-    border-radius: 15px;
-    padding: 30px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 15px;
-    min-height: 150px;
-}
-
-    .action-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-    }
-.action-deposit {
-    background: var(--grad-primary);
-    color: white;
-}
-
-.action-processing {
-    background: linear-gradient(135deg, #1C7ED6 0%, #145FA8 100%);
-    color: white;
-}
-
-.action-pending {
-    background: linear-gradient(135deg, #34C4E8 0%, #1C9FC4 100%);
-    color: white;
-}
-.action-all {
-    background: linear-gradient(135deg, #1C7ED6 0%, #34C4E8 100%);
-    color: white;
-}
-
-.action-old {
-    background: linear-gradient(135deg, #1C7ED6 0%, #145FA8 100%);
-    color: white;
-}
-
-.action-older {
-    background: linear-gradient(135deg, #34C4E8 0%, #1C9FC4 100%);
-    color: white;
-}
-
-.action-icon {
-    font-size: 48px;
-}
-
-.action-text {
-    text-align: center;
-    font-weight: 600;
-    font-size: 16px;
-    line-height: 1.4;
-}
-
-.factures-list {
-    background: white;
-    border-radius: 15px;
-    padding: 30px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-}
 /* Home (End) */
 
 /* Bouton Retour — style global partagé */
@@ -540,6 +442,7 @@ h1:focus {
     border-radius: var(--radius-full);
     font-size: 13.5px;
     font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
     transition: all 0.15s ease;
 }
