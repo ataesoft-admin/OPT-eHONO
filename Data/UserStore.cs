@@ -50,7 +50,7 @@ namespace eHONO.Data
             return IdentityResult.Success;
         }
 
-        public async Task<ApplicationUser> FindByIdAsync(string userId, CancellationToken cancellationToken)
+        public async Task<ApplicationUser?> FindByIdAsync(string userId, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -63,7 +63,7 @@ namespace eHONO.Data
             return await _AppQueryService.FindUserByIdAsync(userId, cancellationToken);
         }
 
-        public async Task<ApplicationUser> FindByNameAsync(string normalizedUserName, CancellationToken cancellationToken)
+        public async Task<ApplicationUser?> FindByNameAsync(string normalizedUserName, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -76,7 +76,7 @@ namespace eHONO.Data
             return await _AppQueryService.FindUserByNameAsync(normalizedUserName, cancellationToken);
         }
 
-        public Task<string> GetNormalizedUserNameAsync(ApplicationUser user, CancellationToken cancellationToken)
+        public Task<string?> GetNormalizedUserNameAsync(ApplicationUser user, CancellationToken cancellationToken)
         {
             return Task.FromResult(user.NormalizedUserName);
         }
@@ -86,18 +86,18 @@ namespace eHONO.Data
             return Task.FromResult(user.Id.ToString());
         }
 
-        public Task<string> GetUserNameAsync(ApplicationUser user, CancellationToken cancellationToken)
+        public Task<string?> GetUserNameAsync(ApplicationUser user, CancellationToken cancellationToken)
         {
             return Task.FromResult(user.UserName);
         }
 
-        public Task SetNormalizedUserNameAsync(ApplicationUser user, string normalizedName, CancellationToken cancellationToken)
+        public Task SetNormalizedUserNameAsync(ApplicationUser user, string? normalizedName, CancellationToken cancellationToken)
         {
             user.NormalizedUserName = normalizedName;
             return Task.FromResult(0);
         }
 
-        public Task SetUserNameAsync(ApplicationUser user, string userName, CancellationToken cancellationToken)
+        public Task SetUserNameAsync(ApplicationUser user, string? userName, CancellationToken cancellationToken)
         {
             user.UserName = userName;
             return Task.FromResult(0);
@@ -119,7 +119,7 @@ namespace eHONO.Data
             //    user.ClearNewValues();
             //}
 
-            string s = await _AppQueryService.UpdateUserInfoAsync(user);
+            string? s = await _AppQueryService.UpdateUserInfoAsync(user);
             if (s != null && s != "OK")
             {
                 return IdentityResult.Failed(new IdentityError { Code = "ApsException", Description = s });
@@ -129,15 +129,15 @@ namespace eHONO.Data
             return IdentityResult.Success;
         }
 
-        public Task SetEmailAsync(ApplicationUser user, string email, CancellationToken cancellationToken)
+        public Task SetEmailAsync(ApplicationUser user, string? email, CancellationToken cancellationToken)
         {
             user.Email = email;
             return Task.FromResult(0);
         }
 
-        public Task<string> GetEmailAsync(ApplicationUser user, CancellationToken cancellationToken)
+        public Task<string?> GetEmailAsync(ApplicationUser user, CancellationToken cancellationToken)
         {
-            return Task.FromResult(user.Email ?? string.Empty);
+            return Task.FromResult(user.Email);
         }
 
         public Task<bool> GetEmailConfirmedAsync(ApplicationUser user, CancellationToken cancellationToken)
@@ -151,7 +151,7 @@ namespace eHONO.Data
             return Task.FromResult(0);
         }
 
-        public async Task<ApplicationUser> FindByEmailAsync(string normalizedEmail, CancellationToken cancellationToken)
+        public async Task<ApplicationUser?> FindByEmailAsync(string normalizedEmail, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -164,25 +164,25 @@ namespace eHONO.Data
             return await _AppQueryService.FindUserByEmailAsync(normalizedEmail, cancellationToken);
         }
 
-        public Task<string> GetNormalizedEmailAsync(ApplicationUser user, CancellationToken cancellationToken)
+        public Task<string?> GetNormalizedEmailAsync(ApplicationUser user, CancellationToken cancellationToken)
         {
-            return Task.FromResult(user.NormalizedEmail ?? "");
+            return Task.FromResult(user.NormalizedEmail);
         }
 
-        public Task SetNormalizedEmailAsync(ApplicationUser user, string normalizedEmail, CancellationToken cancellationToken)
+        public Task SetNormalizedEmailAsync(ApplicationUser user, string? normalizedEmail, CancellationToken cancellationToken)
         {
             user.NormalizedEmail = normalizedEmail;
             return Task.FromResult(0);
         }
 
-        public Task SetPhoneNumberAsync(ApplicationUser user, string phoneNumber, CancellationToken cancellationToken)
+        public Task SetPhoneNumberAsync(ApplicationUser user, string? phoneNumber, CancellationToken cancellationToken)
         {
             user.PhoneNumber = phoneNumber;
             //user.SetNewValueFor("NewPhoneNumber", phoneNumber);
             return Task.FromResult(0);
         }
 
-        public Task<string> GetPhoneNumberAsync(ApplicationUser user, CancellationToken cancellationToken)
+        public Task<string?> GetPhoneNumberAsync(ApplicationUser user, CancellationToken cancellationToken)
         {
             return Task.FromResult(user.PhoneNumber);
         }
@@ -209,7 +209,7 @@ namespace eHONO.Data
             return Task.FromResult(user.TwoFactorEnabled);
         }
 
-        public Task SetPasswordHashAsync(ApplicationUser user, string passwordHash, CancellationToken cancellationToken)
+        public Task SetPasswordHashAsync(ApplicationUser user, string? passwordHash, CancellationToken cancellationToken)
         {
             //string newPassword = user.GetNewValueFor("NewPassword");
             //if (!string.IsNullOrEmpty(newPassword))

@@ -52,10 +52,10 @@
 
     public class ApsRowFile
     {
-        public string Id { get; set; }
-        public string FileName { get; set; }
-        public string DateUpdated { get; set; }
-        public string LocalPath { get; set; }
+        public string Id { get; set; } = string.Empty;
+        public string FileName { get; set; } = string.Empty;
+        public string DateUpdated { get; set; } = string.Empty;
+        public string LocalPath { get; set; } = string.Empty;
         public DateTime DateDownloaded { get; set; } = DateTime.MinValue;
 
         public ApsRowFile()

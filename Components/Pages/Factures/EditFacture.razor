@@ -583,13 +583,14 @@
                 // Charger la facture depuis le service
                 factureModel = await FactureService.GetFacture(currentUser.UserName ?? "", FactureId);
 
-                formModel.ReferenceFacture = factureModel.NumeroFacture;
-                formModel.DateFacture = factureModel.DateFacture.Value;
-                formModel.Devise = factureModel.Devise;
-                formModel.MontantHT = factureModel.MontantHT;
-                formModel.MontantTTC = factureModel.MontantTTC;
-
-
+                if (factureModel != null)
+                {
+                    formModel.ReferenceFacture = factureModel.NumeroFacture;
+                    formModel.DateFacture = factureModel.DateFacture ?? DateTime.Today;
+                    formModel.Devise = factureModel.Devise;
+                    formModel.MontantHT = factureModel.MontantHT;
+                    formModel.MontantTTC = factureModel.MontantTTC;
+                }
             }
             else
             {
@@ -720,6 +721,9 @@
     {
         // Empêcher les soumissions multiples
         if (isSubmitting)
+            return;
+
+        if (factureModel == null)
             return;
 
         // Fichier requis seulement si la zone d'upload est affichée (champ non déjà rempli)

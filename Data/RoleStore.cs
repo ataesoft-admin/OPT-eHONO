@@ -71,29 +71,29 @@ namespace eHONO.Data
             return Task.FromResult(role.Id.ToString());
         }
 
-        public Task<string> GetRoleNameAsync(AvanteamRole role, CancellationToken cancellationToken)
+        public Task<string?> GetRoleNameAsync(AvanteamRole role, CancellationToken cancellationToken)
         {
-            return Task.FromResult(role.Name);
+            return Task.FromResult<string?>(role.Name);
         }
 
-        public Task SetRoleNameAsync(AvanteamRole role, string roleName, CancellationToken cancellationToken)
+        public Task SetRoleNameAsync(AvanteamRole role, string? roleName, CancellationToken cancellationToken)
         {
-            role.Name = roleName;
+            role.Name = roleName ?? string.Empty;
             return Task.FromResult(0);
         }
 
-        public Task<string> GetNormalizedRoleNameAsync(AvanteamRole role, CancellationToken cancellationToken)
+        public Task<string?> GetNormalizedRoleNameAsync(AvanteamRole role, CancellationToken cancellationToken)
         {
-            return Task.FromResult(role.NormalizedName);
+            return Task.FromResult<string?>(role.NormalizedName);
         }
 
-        public Task SetNormalizedRoleNameAsync(AvanteamRole role, string normalizedName, CancellationToken cancellationToken)
+        public Task SetNormalizedRoleNameAsync(AvanteamRole role, string? normalizedName, CancellationToken cancellationToken)
         {
-            role.NormalizedName = normalizedName;
+            role.NormalizedName = normalizedName ?? string.Empty;
             return Task.FromResult(0);
         }
 
-        public async Task<AvanteamRole> FindByIdAsync(string roleId, CancellationToken cancellationToken)
+        public async Task<AvanteamRole?> FindByIdAsync(string roleId, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -107,7 +107,7 @@ namespace eHONO.Data
             return new AvanteamRole { Id = roleId, Name = s, NormalizedName = s };
         }
 
-        public async Task<AvanteamRole> FindByNameAsync(string normalizedRoleName, CancellationToken cancellationToken)
+        public async Task<AvanteamRole?> FindByNameAsync(string normalizedRoleName, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
 

@@ -106,7 +106,7 @@ namespace eHONO.Services
             if( SetupQueryClient(appName))
             {
                 string sessionID = _SessionIdService.GetOrCreateSessionId();
-                _SessionStorage.SetParameter(sessionID, "CurrentAppName", _CurrentAppName);
+                _SessionStorage.SetParameter(sessionID, "CurrentAppName", _CurrentAppName!);
                 return true;
             }
             

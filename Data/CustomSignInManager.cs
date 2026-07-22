@@ -44,7 +44,7 @@ namespace eHONO.Data
         public override async Task<SignInResult> CheckPasswordSignInAsync(ApplicationUser user, string password, bool lockoutOnFailure)
         {
             //return Task.FromResult(SignInResult.Success);
-            string s = await _AppQueryService.LoginAsync(user.UserName, password);
+            string s = await _AppQueryService.LoginAsync(user.UserName ?? string.Empty, password);
             if (!string.IsNullOrEmpty(s) && s.StartsWith("OK="))
             {
                 user.PasswordHash = s.Substring("OK=".Length);
