@@ -3,47 +3,268 @@
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Identity
 @using eHONO.Data
+@using eHONO.Services
 
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<LoginWith2fa> Logger
+@inject ISessionIdService SessionIdService
+@inject ISessionStorageService SessionStorage
 
 <PageTitle>@L["TwoFactorLoginTitle"]</PageTitle>
+<style>
+    .login-page {
+        position: relative;
+        flex: 1;
+        width: 100%;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background:
+            radial-gradient(ellipse 70% 45% at 12% 100%, rgba(28,126,214,.16), transparent 62%),
+            radial-gradient(ellipse 60% 50% at 92% 6%, rgba(52,196,232,.18), transparent 60%),
+            #EAF4FC;
+    }
 
-<h1>@L["TwoFactorLoginTitle"]</h1>
-<hr />
-<StatusMessage Message="@message" />
-<p>@L["TwoFactorLoginDesc"]</p>
-<div class="row">
-    <div class="col-md-4">
-        <EditForm Model="Input" FormName="login-with-2fa" OnValidSubmit="OnValidSubmitAsync" method="post">
+    .login-back {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+    }
+
+    .login-container {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 20px;
+        padding: 32px 28px;
+        background-color: #FFFFFF;
+        box-shadow: 0 10px 24px rgba(11, 42, 74, 0.10);
+    }
+
+    .logo-container {
+        width: 96px;
+        height: 96px;
+        margin: 0 auto 24px;
+        background-color: white;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 18px rgba(11, 42, 74, 0.12);
+        border: 2px solid #D7E7F5;
+    }
+
+    .logo-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .login-form-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0B2A4A;
+    }
+
+    .login-input-wrapper {
+        position: relative;
+    }
+
+    .login-input-icon {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, #1C7ED6, #34C4E8);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+    }
+
+        .login-input-icon svg {
+            width: 18px;
+            height: 18px;
+            color: white;
+        }
+
+    .login-form-input {
+        width: 100%;
+        padding: 14px 14px 14px 62px;
+        background: #F5F9FD;
+        border: 1.5px solid #D7E7F5;
+        border-radius: 10px;
+        color: #0B2A4A;
+        font-size: 15px;
+        transition: all 0.2s ease;
+    }
+
+        .login-form-input::placeholder {
+            color: #7A8CA0;
+        }
+
+        .login-form-input:focus {
+            outline: none;
+            border-color: #1C7ED6;
+            background: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(28,126,214,.15);
+        }
+
+    .login-checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: #4C6478;
+    }
+
+        .login-checkbox-row input {
+            cursor: pointer;
+        }
+
+        .login-checkbox-row label {
+            cursor: pointer;
+            margin: 0;
+        }
+
+    .forgot-password {
+        text-align: center;
+    }
+
+        .forgot-password a {
+            color: #4C6478;
+            text-decoration: underline;
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+            .forgot-password a:hover {
+                color: #1C7ED6;
+            }
+
+    .submit-button-container {
+        margin-top: 12px;
+    }
+
+    .submit-button {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(90deg, #1C7ED6, #34C4E8);
+        border: none;
+        border-radius: 999px;
+        color: white;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 16px rgba(28,126,214,.28);
+        transition: all 0.2s ease;
+    }
+
+        .submit-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(28,126,214,.34);
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
+        }
+
+    .icon-stroke {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .error-message {
+        background: #dc2626;
+        color: white;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        text-align: center;
+    }
+</style>
+
+<div class="login-page">
+
+    <div class="login-back">
+        <BackButton Href="Account/Login" Label="@L["BackToLogin"]" />
+    </div>
+
+    <div class="login-container">
+
+        <!-- Logo -->
+        <div class="logo-container">
+            <div class="logo-icon">
+                <img src="@UrlImgLogo" alt="Logo" class="logo-image" />
+            </div>
+        </div>
+
+        <h2 class="text-center mb-3">@L["TwoFactorLoginTitle"]</h2>
+        <p class="text-center">@L["TwoFactorLoginDesc"]</p>
+
+        <StatusMessage Message="@message" />
+
+        <!-- 2FA Form -->
+        <EditForm Model="Input" FormName="login-with-2fa" OnValidSubmit="OnValidSubmitAsync" method="post" class="login-form">
             <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
             <input type="hidden" name="RememberMe" value="@RememberMe" />
             <DataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert" />
-            <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.TwoFactorCode" id="Input.TwoFactorCode" class="form-control" autocomplete="off" />
-                <label for="Input.TwoFactorCode" class="form-label">@L["AuthenticatorCode"]</label>
+
+            <!-- Authenticator Code Input -->
+            <div class="login-input-group">
+                <label for="Input.TwoFactorCode" class="login-form-label">@L["AuthenticatorCode"]</label>
+                <div class="login-input-wrapper">
+                    <div class="login-input-icon">
+                        <svg viewBox="0 0 24 24" class="icon-stroke">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <InputText @bind-Value="Input.TwoFactorCode" id="Input.TwoFactorCode" class="login-form-input" autocomplete="off" />
+                </div>
                 <ValidationMessage For="() => Input.TwoFactorCode" class="text-danger" />
             </div>
-            <div class="checkbox mb-3">
-                <label for="remember-machine" class="form-label">
-                    <InputCheckbox @bind-Value="Input.RememberMachine" />
-                    @L["RememberMachine"]
-                </label>
+
+            <div class="login-checkbox-row">
+                <InputCheckbox @bind-Value="Input.RememberMachine" id="remember-machine" />
+                <label for="remember-machine">@L["RememberMachine"]</label>
             </div>
-            <div>
-                <button type="submit" class="w-100 btn btn-lg btn-primary">@L["LoginBtn"]</button>
+
+            <div class="submit-button-container">
+                <button type="submit" class="submit-button">@L["LoginBtn"]</button>
+            </div>
+
+            <div class="forgot-password">
+                @L["NoAccessToAuthenticatorPrefix"] <a href="Account/LoginWithRecoveryCode?ReturnUrl=@ReturnUrl">@L["LoginWithRecoveryCodeLink"]</a>
             </div>
         </EditForm>
     </div>
 </div>
-<p>
-    @L["NoAccessToAuthenticatorPrefix"] <a href="Account/LoginWithRecoveryCode?ReturnUrl=@ReturnUrl">@L["LoginWithRecoveryCodeLink"]</a>.
-</p>
 
 @code {
+    private string CurrentAppName = "";
+    private string UrlImgLogo = "";
     private string? message;
     private ApplicationUser user = default!;
 
@@ -58,6 +279,22 @@
 
     protected override async Task OnInitializedAsync()
     {
+        string sessionID = SessionIdService.GetOrCreateSessionId();
+        CurrentAppName = SessionStorage.GetParameter(sessionID, "CurrentAppName") ?? "";
+        switch (CurrentAppName)
+        {
+            case "OPT":
+            case "OPTLocal":
+                UrlImgLogo = "/images/logo-opt.png";
+                break;
+            case "FareRata":
+                UrlImgLogo = "/images/logo-farerata.png";
+                break;
+            case "ONATi":
+                UrlImgLogo = "/images/logo-onati.png";
+                break;
+        }
+
         user = await SignInManager.GetTwoFactorAuthenticationUserAsync() ??
             throw new InvalidOperationException("Unable to load two-factor authentication user.");
     }
