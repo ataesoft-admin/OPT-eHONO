@@ -69,6 +69,7 @@ builder.Services.AddIdentityCore<ApplicationUser>()
 // JR
 builder.Services.AddScoped<UserSession>();
 //builder.Services.AddScoped<UserSessionInitializer>();
+builder.Services.AddHttpClient();
 builder.Services.AddScoped<AppQueryService>();//builder.Services.AddScoped<IAppQueryService, AppQueryService>();
 
 

@@ -1,5 +1,6 @@
 ﻿using ApsExternPortal.ApsWeb;
 using eHONO.Data;
+using Microsoft.Extensions.Caching.Distributed;
 using System.Net.Http.Headers;
 using System.Text.Json;
 
@@ -10,6 +11,8 @@ namespace eHONO.Services
         #region Private Fields
         private readonly ISessionIdService _SessionIdService;
         private readonly ISessionStorageService _SessionStorage;
+        private readonly IDistributedCache _Cache;
+        private readonly IHttpClientFactory _HttpClientFactory;
         private string? _CurrentAppName;
         private string? _CodeFour;
         private bool isInitialized = false;
@@ -37,10 +40,12 @@ namespace eHONO.Services
         #endregion Properties
 
 
-        public AppQueryService(IConfiguration configuration, ISessionIdService SessionIdService, ISessionStorageService SessionStorage)
+        public AppQueryService(IConfiguration configuration, ISessionIdService SessionIdService, ISessionStorageService SessionStorage, IDistributedCache cache, IHttpClientFactory httpClientFactory)
         {
             _SessionIdService = SessionIdService;
             _SessionStorage = SessionStorage;
+            _Cache = cache;
+            _HttpClientFactory = httpClientFactory;
             InitializeMe();
             AddConnexion(configuration, "OPT");
             AddConnexion(configuration, "FareRata");
@@ -74,10 +79,8 @@ namespace eHONO.Services
                 ApsConnectionString cnx = new ApsConnectionString(_CurrentAppName, _DicoUrls[_CurrentAppName]);
                 _Name = _CurrentAppName;
                 _CnxInfo = cnx;
-                _QueryClient = new HttpClient
-                {
-                    BaseAddress = new Uri(cnx.UrlApp),
-                };
+                _QueryClient = _HttpClientFactory.CreateClient();
+                _QueryClient.BaseAddress = new Uri(cnx.UrlApp);
                 _QueryClient.DefaultRequestHeaders.Accept.Clear();
                 _QueryClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
@@ -544,6 +547,58 @@ namespace eHONO.Services
             }
         }
 
+        #region Cache
+        private static readonly string[] _FactureViews = { "FacturesEnCours", "FacturesEnLitige", "Factures", "FacturesTraiteesMoins6", "FacturesTraiteesPlus6" };
+
+        private async Task<T> GetCachedAsync<T>(string key, TimeSpan ttl, Func<Task<T>> fetch)
+        {
+            try
+            {
+                string? cached = await _Cache.GetStringAsync(key).ConfigureAwait(false);
+                if (!string.IsNullOrEmpty(cached))
+                {
+                    T? value = JsonSerializer.Deserialize<T>(cached);
+                    if (value != null)
+                        return value;
+                }
+            }
+            catch (Exception)
+            {
+                // Cache indisponible ou entrée corrompue : on retombe sur l'appel réseau.
+            }
+
+            T result = await fetch().ConfigureAwait(false);
+            try
+            {
+                await _Cache.SetStringAsync(
+                    key,
+                    JsonSerializer.Serialize(result),
+                    new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = ttl }
+                ).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                // Échec d'écriture du cache : sans conséquence, la donnée a déjà été renvoyée.
+            }
+            return result;
+        }
+
+        private async Task InvalidateFacturesCache(string userName)
+        {
+            foreach (string view in _FactureViews)
+            {
+                try
+                {
+                    await _Cache.RemoveAsync($"aps:{_CurrentAppName}:factures:{userName}:{view}").ConfigureAwait(false);
+                }
+                catch (Exception)
+                {
+                    // Non bloquant : au pire la donnée restera en cache jusqu'à expiration (90s).
+                }
+            }
+        }
+        #endregion //Cache
+
         #region Facture
         /// <summary>
         /// Get List Docs
@@ -552,6 +607,13 @@ namespace eHONO.Services
         /// <param name="nameList"></param>
         /// <returns></returns>
         public async Task<List<ApsDoc>> GetListDocsAsync(string userName, string nameList)
+        {
+            return await GetCachedAsync(
+                $"aps:{_CurrentAppName}:factures:{userName}:{nameList}",
+                TimeSpan.FromSeconds(90),
+                () => FetchListDocsAsync(userName, nameList)).ConfigureAwait(false);
+        }
+        private async Task<List<ApsDoc>> FetchListDocsAsync(string userName, string nameList)
         {
             List<ApsDoc> list = new List<ApsDoc>();
             try
@@ -590,6 +652,13 @@ namespace eHONO.Services
         /// <param name="userName"></param>
         /// <returns></returns>
         public async Task<List<ApsKeyValue>> GetListNumeroCommandeAsync(string userName)
+        {
+            return await GetCachedAsync(
+                $"aps:{_CurrentAppName}:numcommande:{userName}",
+                TimeSpan.FromMinutes(10),
+                () => FetchListNumeroCommandeAsync(userName)).ConfigureAwait(false);
+        }
+        private async Task<List<ApsKeyValue>> FetchListNumeroCommandeAsync(string userName)
         {
             List<ApsKeyValue> list = new List<ApsKeyValue>();
             try
@@ -630,6 +699,13 @@ namespace eHONO.Services
         /// <returns></returns>
         public async Task<List<ApsKeyValue>> GetListContratAsync(string userName)
         {
+            return await GetCachedAsync(
+                $"aps:{_CurrentAppName}:contrat:{userName}",
+                TimeSpan.FromMinutes(10),
+                () => FetchListContratAsync(userName)).ConfigureAwait(false);
+        }
+        private async Task<List<ApsKeyValue>> FetchListContratAsync(string userName)
+        {
             List<ApsKeyValue> list = new List<ApsKeyValue>();
             try
             {
@@ -669,6 +745,13 @@ namespace eHONO.Services
         /// <returns></returns>
         public async Task<List<ApsKeyValue>> GetListSansReferenceAsync(string userName)
         {
+            return await GetCachedAsync(
+                $"aps:{_CurrentAppName}:sansref:{userName}",
+                TimeSpan.FromMinutes(10),
+                () => FetchListSansReferenceAsync(userName)).ConfigureAwait(false);
+        }
+        private async Task<List<ApsKeyValue>> FetchListSansReferenceAsync(string userName)
+        {
             List<ApsKeyValue> list = new List<ApsKeyValue>();
             try
             {
@@ -702,6 +785,13 @@ namespace eHONO.Services
             }
         }
         public async Task<List<ApsKeyValue>> GetListCodeFournisseursAsync(string userName)
+        {
+            return await GetCachedAsync(
+                $"aps:{_CurrentAppName}:fournisseurs:{userName}",
+                TimeSpan.FromMinutes(10),
+                () => FetchListCodeFournisseursAsync(userName)).ConfigureAwait(false);
+        }
+        private async Task<List<ApsKeyValue>> FetchListCodeFournisseursAsync(string userName)
         {
             List<ApsKeyValue> list = new List<ApsKeyValue>();
             try
@@ -779,6 +869,13 @@ namespace eHONO.Services
         /// <param name="userName"></param>
         /// <returns></returns>
         public async Task<string> GetDefaultDeviseAsync(string userName)
+        {
+            return await GetCachedAsync(
+                $"aps:{_CurrentAppName}:devise:{userName}",
+                TimeSpan.FromMinutes(10),
+                () => FetchDefaultDeviseAsync(userName)).ConfigureAwait(false);
+        }
+        private async Task<string> FetchDefaultDeviseAsync(string userName)
         {
             try
             {
@@ -864,9 +961,13 @@ namespace eHONO.Services
                     ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
                     if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
                     {
-                        return JsonSerializer.Deserialize<bool>(apsResp.ReturnValue);
+                        bool ok = JsonSerializer.Deserialize<bool>(apsResp.ReturnValue);
+                        if (ok)
+                            await InvalidateFacturesCache(userName).ConfigureAwait(false);
+                        return ok;
                     }
                 }
+                await InvalidateFacturesCache(userName).ConfigureAwait(false);
                 return true;
             }
             catch (Exception)
@@ -875,7 +976,7 @@ namespace eHONO.Services
             }
         }
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="userName"></param>
         /// <param name="idDoc"></param>
