@@ -162,7 +162,7 @@
                 Header = L["ColStatus"],
                 Width = "200px",
                 FilterType = ColumnFilterType.Select,
-                SelectOptions = new List<string> { "En traitement", "Litige/Attente complément", "payée" },
+                SelectOptions = new List<string> { "En traitement", "Litige/Attente complément", "En cours de paiement", "Payée" },
                 Template = item => @<span class="status-badge status-badge--@GetStatusVariant(item.StatutExterne)">@item.StatutExterne</span>
             },
             new()

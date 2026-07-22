@@ -589,7 +589,7 @@
                 formModel.MontantHT = factureModel.MontantHT;
                 formModel.MontantTTC = factureModel.MontantTTC;
 
- 
+
             }
             else
             {
@@ -760,7 +760,7 @@
                 factureModel.MontantTTC = formModel.MontantTTC;
 
             Console.WriteLine($"Facture soumise: {factureModel.NumeroFacture}");
-            
+
 
             Console.WriteLine($"Date: {factureModel.DateFacture:dd/MM/yyyy}");
             Console.WriteLine($"Devise: {factureModel.Devise}");
@@ -782,7 +782,7 @@
 
             if (currentUser != null)
             {
-                await FactureService.SaveFacture(currentUser.UserName ?? "", factureModel, "PortailValider", "Portail (mise à jour)");
+                await FactureService.SaveFacture(currentUser.UserName ?? "", factureModel); //, "PortailValider", "Portail (mise à jour)");
                 Navigation.NavigateTo("/");
             }
         }
