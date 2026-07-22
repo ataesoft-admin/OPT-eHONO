@@ -13,6 +13,7 @@ namespace eHONO.Services
         private readonly ISessionStorageService _SessionStorage;
         private readonly IDistributedCache _Cache;
         private readonly IHttpClientFactory _HttpClientFactory;
+        private readonly ILogger<AppQueryService> _Logger;
         private string? _CurrentAppName;
         private string? _CodeFour;
         private bool isInitialized = false;
@@ -40,12 +41,13 @@ namespace eHONO.Services
         #endregion Properties
 
 
-        public AppQueryService(IConfiguration configuration, ISessionIdService SessionIdService, ISessionStorageService SessionStorage, IDistributedCache cache, IHttpClientFactory httpClientFactory)
+        public AppQueryService(IConfiguration configuration, ISessionIdService SessionIdService, ISessionStorageService SessionStorage, IDistributedCache cache, IHttpClientFactory httpClientFactory, ILogger<AppQueryService> logger)
         {
             _SessionIdService = SessionIdService;
             _SessionStorage = SessionStorage;
             _Cache = cache;
             _HttpClientFactory = httpClientFactory;
+            _Logger = logger;
             InitializeMe();
             AddConnexion(configuration, "OPT");
             AddConnexion(configuration, "FareRata");
@@ -144,8 +146,9 @@ namespace eHONO.Services
                 }
                 return string.Empty;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.FindRoleByIdAsync a échoué (id={Id})", id);
                 return string.Empty;
             }
         }
@@ -176,8 +179,9 @@ namespace eHONO.Services
                 }
                 return string.Empty;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.FindRoleByNameAsync a échoué (name={Name})", name);
                 return string.Empty;
             }
         }
@@ -207,8 +211,9 @@ namespace eHONO.Services
                 }
                 return null;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.FindUserByEmailAsync a échoué (email={Email})", email);
                 return null;
             }
         }
@@ -236,8 +241,9 @@ namespace eHONO.Services
                 }
                 return null;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.FindUserByIdAsync a échoué (userId={UserId})", userId);
                 return null;
             }
         }
@@ -268,8 +274,9 @@ namespace eHONO.Services
                 }
                 return null;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.FindUserByNameAsync a échoué (userName={UserName})", userName);
                 return null;
             }
         }
@@ -301,8 +308,9 @@ namespace eHONO.Services
                 }
                 return list;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.GetUserRolesAsync a échoué (nameUser={NameUser})", nameUser);
                 return list;
             }
         }
@@ -333,8 +341,9 @@ namespace eHONO.Services
                 }
                 return list;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.GetUsersInRolesAsync a échoué (roleName={RoleName})", roleName);
                 return list;
             }
         }
@@ -365,8 +374,9 @@ namespace eHONO.Services
                 }
                 return string.Empty;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.LoginAsync a échoué (userName={UserName})", userName);
                 return string.Empty;
             }
         }
@@ -399,8 +409,9 @@ namespace eHONO.Services
                 }
                 return string.Empty;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.ChangePasswordAsync a échoué (userName={UserName})", userName);
                 return string.Empty;
             }
         }
@@ -433,8 +444,9 @@ namespace eHONO.Services
                 }
                 return string.Empty;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.UpdateUserInfoAsync a échoué (email={Email})", apsUser.Email);
                 return string.Empty;
             }
         }
@@ -468,8 +480,9 @@ namespace eHONO.Services
                 }
                 return false;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.SendEmailAsync a échoué (email={Email})", email);
                 return false;
             }
         }
@@ -496,13 +509,14 @@ namespace eHONO.Services
                 }
                 return null;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.GetEmailTemplateAsync a échoué (nameTemplate={NameTemplate})", nameTemplate);
                 return null;
             }
         }
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="userName"></param>
         /// <param name="nameQuery"></param>
@@ -541,8 +555,9 @@ namespace eHONO.Services
                 }
                 return null;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.RunQueryAsync a échoué (nameQuery={NameQuery})", nameQuery);
                 return null;
             }
         }
@@ -562,9 +577,9 @@ namespace eHONO.Services
                         return value;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // Cache indisponible ou entrée corrompue : on retombe sur l'appel réseau.
+                _Logger.LogWarning(ex, "AppQueryService.GetCachedAsync: lecture du cache en échec (key={Key})", key);
             }
 
             T result = await fetch().ConfigureAwait(false);
@@ -576,9 +591,9 @@ namespace eHONO.Services
                     new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = ttl }
                 ).ConfigureAwait(false);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // Échec d'écriture du cache : sans conséquence, la donnée a déjà été renvoyée.
+                _Logger.LogWarning(ex, "AppQueryService.GetCachedAsync: écriture du cache en échec (key={Key})", key);
             }
             return result;
         }
@@ -591,9 +606,10 @@ namespace eHONO.Services
                 {
                     await _Cache.RemoveAsync($"aps:{_CurrentAppName}:factures:{userName}:{view}").ConfigureAwait(false);
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
                     // Non bloquant : au pire la donnée restera en cache jusqu'à expiration (90s).
+                    _Logger.LogWarning(ex, "AppQueryService.InvalidateFacturesCache: échec pour la vue {View} (userName={UserName})", view, userName);
                 }
             }
         }
@@ -641,13 +657,14 @@ namespace eHONO.Services
                 }
                 return list;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.FetchListDocsAsync a échoué (userName={UserName}, nameList={NameList})", userName, nameList);
                 return list;
             }
         }
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="userName"></param>
         /// <returns></returns>
@@ -687,13 +704,14 @@ namespace eHONO.Services
                 }
                 return list;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.FetchListNumeroCommandeAsync a échoué (userName={UserName})", userName);
                 return list;
             }
         }
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="userName"></param>
         /// <returns></returns>
@@ -733,13 +751,14 @@ namespace eHONO.Services
                 }
                 return list;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.FetchListContratAsync a échoué (userName={UserName})", userName);
                 return list;
             }
         }
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="userName"></param>
         /// <returns></returns>
@@ -779,8 +798,9 @@ namespace eHONO.Services
                 }
                 return list;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.FetchListSansReferenceAsync a échoué (userName={UserName})", userName);
                 return list;
             }
         }
@@ -819,13 +839,14 @@ namespace eHONO.Services
                 }
                 return list;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.FetchListCodeFournisseursAsync a échoué (userName={UserName})", userName);
                 return list;
             }
         }
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="userName"></param>
         /// <returns></returns>
@@ -858,13 +879,14 @@ namespace eHONO.Services
                 }
                 return list;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.GetListDeviseAsync a échoué (userName={UserName})", userName);
                 return list;
             }
         }
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="userName"></param>
         /// <returns></returns>
@@ -903,13 +925,14 @@ namespace eHONO.Services
                 }
                 return string.Empty;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.FetchDefaultDeviseAsync a échoué (userName={UserName})", userName);
                 return string.Empty;
             }
         }
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="userName"></param>
         /// <param name="valeurs"></param>
@@ -970,8 +993,9 @@ namespace eHONO.Services
                 await InvalidateFacturesCache(userName).ConfigureAwait(false);
                 return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.SaveDocumentAsync a échoué (userName={UserName})", userName);
                 return false;
             }
         }
@@ -1011,13 +1035,14 @@ namespace eHONO.Services
                 }
                 return null;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.GetDocAsync a échoué (userName={UserName}, idDoc={IdDoc})", userName, idDoc);
                 return null;
             }
         }
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="userName"></param>
         /// <param name="idObj"></param>
@@ -1045,8 +1070,9 @@ namespace eHONO.Services
                 }
                 return null;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _Logger.LogWarning(ex, "AppQueryService.GetFileAsync a échoué (userName={UserName}, idObj={IdObj})", userName, idObj);
                 return null;
             }
         }
