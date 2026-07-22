@@ -18,48 +18,37 @@ namespace eHONO.Services
         Task ClearSessionAsync(string sessionId);
         Task<Dictionary<string, string>> GetAllParametersAsync(string sessionId);
     }
-    public class SessionStorageService : ISessionStorageService
+    public class SessionStorageService : ISessionStorageService, IDisposable
     {
-        private readonly string _dbPath;
+        // LiteDatabase est thread-safe et conçu pour être partagé sur toute la durée de vie
+        // de l'application plutôt que réouvert à chaque appel (coût I/O + recréation d'index).
+        private readonly ILiteDatabase _db;
+        private readonly ILiteCollection<SessionParameter> _col;
 
         public SessionStorageService(IConfiguration configuration)
         {
-            _dbPath = configuration.GetConnectionString("LocalDB") ?? "session.db";
+            string dbPath = configuration.GetConnectionString("LocalDB") ?? "session.db";
+            _db = new LiteDatabase(dbPath);
+            _col = _db.GetCollection<SessionParameter>("sessionParameters");
+            _col.EnsureIndex(x => x.SessionId);
+            _col.EnsureIndex(x => x.ParameterKey);
         }
-        private ILiteDatabase GetDatabase()
-        {
-            return new LiteDatabase(_dbPath);
-        }
+
         #region Sync
         public string? GetParameter(string sessionId, string key)
         {
-
-            using var db = GetDatabase();
-            var col = db.GetCollection<SessionParameter>("sessionParameters");
-
-            // Créer un index sur SessionId et ParameterKey
-            col.EnsureIndex(x => x.SessionId);
-            col.EnsureIndex(x => x.ParameterKey);
-
-            var param = col.FindOne(p => p.SessionId == sessionId && p.ParameterKey == key);
+            var param = _col.FindOne(p => p.SessionId == sessionId && p.ParameterKey == key);
             return param?.ParameterValue;
         }
         public void SetParameter(string sessionId, string key, string value)
         {
-            using var db = GetDatabase();
-            var col = db.GetCollection<SessionParameter>("sessionParameters");
-
-            // Créer des index
-            col.EnsureIndex(x => x.SessionId);
-            col.EnsureIndex(x => x.ParameterKey);
-
-            var param = col.FindOne(p => p.SessionId == sessionId && p.ParameterKey == key);
+            var param = _col.FindOne(p => p.SessionId == sessionId && p.ParameterKey == key);
 
             if (param != null)
             {
                 param.ParameterValue = value;
                 param.UpdatedAt = DateTime.UtcNow;
-                col.Update(param);
+                _col.Update(param);
             }
             else
             {
@@ -71,107 +60,53 @@ namespace eHONO.Services
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                 };
-                col.Insert(param);
+                _col.Insert(param);
             }
         }
         public void DeleteParameter(string sessionId, string key)
         {
-            using var db = GetDatabase();
-            var col = db.GetCollection<SessionParameter>("sessionParameters");
-
-            var param = col.FindOne(p => p.SessionId == sessionId && p.ParameterKey == key);
+            var param = _col.FindOne(p => p.SessionId == sessionId && p.ParameterKey == key);
             if (param != null)
             {
-                col.Delete(param.Id);
+                _col.Delete(param.Id);
             }
         }
         #endregion //Sync
 
         public Task<string?> GetParameterAsync(string sessionId, string key)
         {
-            return Task.Run(() =>
-            {
-                using var db = GetDatabase();
-                var col = db.GetCollection<SessionParameter>("sessionParameters");
-
-                // Créer un index sur SessionId et ParameterKey
-                col.EnsureIndex(x => x.SessionId);
-                col.EnsureIndex(x => x.ParameterKey);
-
-                var param = col.FindOne(p => p.SessionId == sessionId && p.ParameterKey == key);
-                return param?.ParameterValue;
-            });
+            return Task.Run(() => GetParameter(sessionId, key));
         }
 
         public Task SetParameterAsync(string sessionId, string key, string value)
         {
-            return Task.Run(() =>
-            {
-                using var db = GetDatabase();
-                var col = db.GetCollection<SessionParameter>("sessionParameters");
-
-                // Créer des index
-                col.EnsureIndex(x => x.SessionId);
-                col.EnsureIndex(x => x.ParameterKey);
-
-                var param = col.FindOne(p => p.SessionId == sessionId && p.ParameterKey == key);
-
-                if (param != null)
-                {
-                    param.ParameterValue = value;
-                    param.UpdatedAt = DateTime.UtcNow;
-                    col.Update(param);
-                }
-                else
-                {
-                    param = new SessionParameter
-                    {
-                        SessionId = sessionId,
-                        ParameterKey = key,
-                        ParameterValue = value,
-                        CreatedAt = DateTime.UtcNow,
-                        UpdatedAt = DateTime.UtcNow
-                    };
-                    col.Insert(param);
-                }
-            });
+            return Task.Run(() => SetParameter(sessionId, key, value));
         }
 
         public Task DeleteParameterAsync(string sessionId, string key)
         {
-            return Task.Run(() =>
-            {
-                using var db = GetDatabase();
-                var col = db.GetCollection<SessionParameter>("sessionParameters");
-
-                var param = col.FindOne(p => p.SessionId == sessionId && p.ParameterKey == key);
-                if (param != null)
-                {
-                    col.Delete(param.Id);
-                }
-            });
+            return Task.Run(() => DeleteParameter(sessionId, key));
         }
 
         public Task ClearSessionAsync(string sessionId)
         {
             return Task.Run(() =>
             {
-                using var db = GetDatabase();
-                var col = db.GetCollection<SessionParameter>("sessionParameters");
-
-                col.DeleteMany(p => p.SessionId == sessionId);
+                _col.DeleteMany(p => p.SessionId == sessionId);
             });
         }
         public Task<Dictionary<string, string>> GetAllParametersAsync(string sessionId)
         {
             return Task.Run(() =>
             {
-                using var db = GetDatabase();
-                var col = db.GetCollection<SessionParameter>("sessionParameters");
-
-                var parameters = col.Find(p => p.SessionId == sessionId);
+                var parameters = _col.Find(p => p.SessionId == sessionId);
                 return parameters.ToDictionary(p => p.ParameterKey, p => p.ParameterValue);
             });
+        }
+
+        public void Dispose()
+        {
+            _db.Dispose();
         }
     }
 }
