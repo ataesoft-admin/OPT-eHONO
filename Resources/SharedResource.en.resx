@@ -501,6 +501,48 @@
   <data name="AdminSendResetNav" xml:space="preserve">
     <value>Reset Password</value>
   </data>
+  <data name="AdminTestConnectionsTitle" xml:space="preserve">
+    <value>Avanteam connections test</value>
+  </data>
+  <data name="AdminTestConnectionsDesc" xml:space="preserve">
+    <value>Checks the accessibility of the URLs configured in ConnectionStrings (AvanteamConnection_xxx).</value>
+  </data>
+  <data name="ColConnectionName" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="ColConnectionUrl" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="ColConnectionToken" xml:space="preserve">
+    <value>Token</value>
+  </data>
+  <data name="ColConnectionStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="TestAllBtn" xml:space="preserve">
+    <value>Test all</value>
+  </data>
+  <data name="TestBtn" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="Testing" xml:space="preserve">
+    <value>Testing…</value>
+  </data>
+  <data name="NotTested" xml:space="preserve">
+    <value>Not tested</value>
+  </data>
+  <data name="ConnectionOk" xml:space="preserve">
+    <value>Reachable</value>
+  </data>
+  <data name="ConnectionTimeout" xml:space="preserve">
+    <value>Timed out</value>
+  </data>
+  <data name="ConnectionUrlMissing" xml:space="preserve">
+    <value>Missing or malformed URL</value>
+  </data>
+  <data name="NoConnectionsFound" xml:space="preserve">
+    <value>No "AvanteamConnection_xxx" connection found in configuration.</value>
+  </data>
   <data name="AccessDeniedTitle" xml:space="preserve">
     <value>Access denied</value>
   </data>

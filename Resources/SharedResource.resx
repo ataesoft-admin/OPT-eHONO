@@ -501,6 +501,48 @@
   <data name="AdminSendResetNav" xml:space="preserve">
     <value>Réinitialisation MDP</value>
   </data>
+  <data name="AdminTestConnectionsTitle" xml:space="preserve">
+    <value>Test des connexions Avanteam</value>
+  </data>
+  <data name="AdminTestConnectionsDesc" xml:space="preserve">
+    <value>Vérifie l'accessibilité des URLs configurées dans ConnectionStrings (AvanteamConnection_xxx).</value>
+  </data>
+  <data name="ColConnectionName" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="ColConnectionUrl" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="ColConnectionToken" xml:space="preserve">
+    <value>Jeton</value>
+  </data>
+  <data name="ColConnectionStatus" xml:space="preserve">
+    <value>Statut</value>
+  </data>
+  <data name="TestAllBtn" xml:space="preserve">
+    <value>Tout tester</value>
+  </data>
+  <data name="TestBtn" xml:space="preserve">
+    <value>Tester</value>
+  </data>
+  <data name="Testing" xml:space="preserve">
+    <value>Test en cours…</value>
+  </data>
+  <data name="NotTested" xml:space="preserve">
+    <value>Non testé</value>
+  </data>
+  <data name="ConnectionOk" xml:space="preserve">
+    <value>Accessible</value>
+  </data>
+  <data name="ConnectionTimeout" xml:space="preserve">
+    <value>Délai d'attente dépassé (timeout)</value>
+  </data>
+  <data name="ConnectionUrlMissing" xml:space="preserve">
+    <value>URL manquante ou mal formée</value>
+  </data>
+  <data name="NoConnectionsFound" xml:space="preserve">
+    <value>Aucune connexion "AvanteamConnection_xxx" trouvée dans la configuration.</value>
+  </data>
   <data name="AccessDeniedTitle" xml:space="preserve">
     <value>Accès refusé</value>
   </data>
