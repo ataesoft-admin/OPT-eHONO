@@ -3,6 +3,7 @@ using eHONO.Components.Account;
 using eHONO.Data;
 using eHONO.Services;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.WebUtilities;
@@ -36,6 +37,15 @@ builder.Services.AddSession(options =>
     options.Cookie.Name = ".MyApp.Session";
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 }); //JR
+
+// Persiste les clés Data Protection dans le volume Docker (cf. Dockerfile) pour que les tokens
+// (reset password, confirmation email...) restent valides après un redémarrage/recréation du conteneur.
+if (OperatingSystem.IsLinux())
+{
+    builder.Services.AddDataProtection()
+        .SetApplicationName("eHONO")
+        .PersistKeysToFileSystem(new DirectoryInfo("/root/.aspnet/DataProtection-Keys"));
+}
 
 // Ajouter HttpContextAccessor pour le CustomSignInManager
 builder.Services.AddHttpContextAccessor();
