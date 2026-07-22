@@ -36,8 +36,10 @@
 @code {
     private string? message;
 
+#pragma warning disable BL0008 // Repeuplé via le postback avant toute lecture ; l'initialiseur ne pose pas de risque.
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = new();
+#pragma warning restore BL0008
 
     private async Task OnValidSubmitAsync()
     {

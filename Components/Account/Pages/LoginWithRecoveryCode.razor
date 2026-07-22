@@ -34,8 +34,10 @@
     private string? message;
     private ApplicationUser user = default!;
 
+#pragma warning disable BL0008 // Repeuplé via le postback avant toute lecture ; l'initialiseur ne pose pas de risque.
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = new();
+#pragma warning restore BL0008
 
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
