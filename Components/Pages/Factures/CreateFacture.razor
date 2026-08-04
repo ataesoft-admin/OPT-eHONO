@@ -49,17 +49,20 @@
                             </InputSelect>
                         </div>
                     }
-                    <div class="radio-item">
-                        <InputRadio Value="@("Contrat")" />
-                        <label>@L["WithContract"]</label>
-                        <InputSelect @bind-Value="formModel.SelectedContrat" class="inline-select" disabled="@(formModel.ReferenceType != "Contrat")">
-                            <option value="">@L["SelectContract"]</option>
-                            @foreach (var contrat in contratList)
-                            {
-                                <option value="@contrat.Name">@contrat.Value</option>
-                            }
-                        </InputSelect>
-                    </div>
+                    @if (contratList.Count > 0)
+                    {
+                        <div class="radio-item">
+                            <InputRadio Value="@("Contrat")" />
+                            <label>@L["WithContract"]</label>
+                            <InputSelect @bind-Value="formModel.SelectedContrat" class="inline-select" disabled="@(formModel.ReferenceType != "Contrat")">
+                                <option value="">@L["SelectContract"]</option>
+                                @foreach (var contrat in contratList)
+                                {
+                                    <option value="@contrat.Name">@contrat.Value</option>
+                                }
+                            </InputSelect>
+                        </div>
+                    }
                     <div class="radio-item">
                         <InputRadio Value="@("SansReference")" />
                         <label>@L["WithoutRef"]</label>
@@ -639,6 +642,10 @@
             if (bonCommandeList.Count == 0 && formModel.ReferenceType == "BonCommande")
             {
                 formModel.ReferenceType = "Contrat";
+            }
+            if (contratList.Count == 0 && formModel.ReferenceType == "Contrat")
+            {
+                formModel.ReferenceType = "SansReference";
             }
         }
     }
