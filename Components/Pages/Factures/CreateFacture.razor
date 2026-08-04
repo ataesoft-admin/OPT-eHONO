@@ -35,17 +35,20 @@
             </label>
             <div class="radio-group">
                 <InputRadioGroup @bind-Value="formModel.ReferenceType">
-                    <div class="radio-item">
-                        <InputRadio Value="@("BonCommande")" />
-                        <label>@L["WithPO"]</label>
-                        <InputSelect @bind-Value="formModel.SelectedBonCommande" class="inline-select" disabled="@(formModel.ReferenceType != "BonCommande")">
-                            <option value="">@L["SelectPO"]</option>
-                            @foreach (var bc in bonCommandeList)
-                            {
-                                <option value="@bc.Name">@bc.Value</option>
-                            }
-                        </InputSelect>
-                    </div>
+                    @if (bonCommandeList.Count > 0)
+                    {
+                        <div class="radio-item">
+                            <InputRadio Value="@("BonCommande")" />
+                            <label>@L["WithPO"]</label>
+                            <InputSelect @bind-Value="formModel.SelectedBonCommande" class="inline-select" disabled="@(formModel.ReferenceType != "BonCommande")">
+                                <option value="">@L["SelectPO"]</option>
+                                @foreach (var bc in bonCommandeList)
+                                {
+                                    <option value="@bc.Name">@bc.Value</option>
+                                }
+                            </InputSelect>
+                        </div>
+                    }
                     <div class="radio-item">
                         <InputRadio Value="@("Contrat")" />
                         <label>@L["WithContract"]</label>
@@ -633,6 +636,10 @@
             {
                 formModel.Devise = defaultDevise == "" ? "XPF" : defaultDevise;
             }
+            if (bonCommandeList.Count == 0 && formModel.ReferenceType == "BonCommande")
+            {
+                formModel.ReferenceType = "Contrat";
+            }
         }
     }
 
@@ -740,7 +747,7 @@
             var currentUser = await UserManager.GetUserAsync(authState.User);
             if (currentUser != null)
             {
-                await FactureService.SaveFacture(currentUser.UserName ?? "", invoiceModel);
+                await FactureService.SaveFacture(currentUser.UserName ?? "", invoiceModel, "Valider", "Création Portail e-Hono");
                 submitProgress = 100;
                 StateHasChanged();
                 Navigation.NavigateTo("/");
