@@ -20,6 +20,10 @@ namespace eHONO.Services
         {
             return await _AppQueryService.GetDefaultDeviseAsync(userName);
         }
+        public async Task<List<string>> GetListDevise(string userName)
+        {
+            return await _AppQueryService.GetListDeviseAsync(userName);
+        }
         public async Task<List<FactureModel>> GetAllFactures(string userName, string view)
         {
             List<FactureModel> factures = new List<FactureModel>();

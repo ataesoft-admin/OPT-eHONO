@@ -79,14 +79,10 @@
                 <label for="currency">@L["Currency"] * :</label>
                 <InputSelect id="currency" @bind-Value="formModel.Devise" disabled="@(!factureModel.EditableFields.Contains("Devise"))" class="form-select">
                     <option value="">@L["Select"]</option>
-                    <option value="XPF">XPF</option>
-                    <option value="EUR">EUR</option>
-                    <option value="USD">USD</option>
-                    <option value="AUD">AUD</option>
-                    <option value="NZD">NZD</option>
-                    <option value="CHF">CHF</option>
-                    <option value="FJD">FJD</option>
-                    <option value="JPY">JPY</option>
+                    @foreach (var devise in deviseList)
+                    {
+                        <option value="@devise">@devise</option>
+                    }
                 </InputSelect>
                 <ValidationMessage For="@(() => formModel.Devise)" />
             </div>
@@ -536,6 +532,7 @@
     private List<ApsFileToField> uploadFiles = new();
     private List<ApsKeyValue> bonCommandeList = new();
     private List<ApsKeyValue> contratList = new();
+    private List<string> deviseList = new();
     private bool showInvoiceFileError = false;
     private bool isSubmitting = false;
     private bool isLoading = true;
@@ -582,12 +579,17 @@
                 CurrentUserName = currentUser.UserName ?? "";
                 // Charger la facture depuis le service
                 factureModel = await FactureService.GetFacture(currentUser.UserName ?? "", FactureId);
+                deviseList = await FactureService.GetListDevise(currentUser.UserName ?? "");
 
                 if (factureModel != null)
                 {
                     formModel.ReferenceFacture = factureModel.NumeroFacture;
                     formModel.DateFacture = factureModel.DateFacture ?? DateTime.Today;
                     formModel.Devise = factureModel.Devise;
+                    if (!string.IsNullOrEmpty(formModel.Devise) && !deviseList.Contains(formModel.Devise))
+                    {
+                        deviseList.Insert(0, formModel.Devise);
+                    }
                     formModel.MontantHT = factureModel.MontantHT;
                     formModel.MontantTTC = factureModel.MontantTTC;
                 }

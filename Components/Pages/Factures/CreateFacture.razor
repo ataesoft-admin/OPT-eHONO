@@ -96,14 +96,10 @@
             <label for="currency">@L["Currency"] * :</label>
             <InputSelect id="currency" @bind-Value="formModel.Devise" class="form-select">
                 <option value="">@L["Select"]</option>
-                <option value="XPF">XPF</option>
-                <option value="EUR">EUR</option>
-                <option value="USD">USD</option>
-                <option value="AUD">AUD</option>
-                <option value="NZD">NZD</option>
-                <option value="CHF">CHF</option>
-                <option value="FJD">FJD</option>
-                <option value="JPY">JPY</option>
+                @foreach (var devise in deviseList)
+                {
+                    <option value="@devise">@devise</option>
+                }
             </InputSelect>
             <ValidationMessage For="@(() => formModel.Devise)" />
         </div>
@@ -607,6 +603,7 @@
     private List<ApsKeyValue> bonCommandeList   = new();
     private List<ApsKeyValue> contratList       = new();
     private List<ApsKeyValue> sansReferenceList = new();
+    private List<string>      deviseList        = new();
 
     // ── Modèle fichier : bytes lus dès la sélection, jamais de référence IBrowserFile conservée ──
     private record FileEntry(string Name, long Size, byte[] Bytes, string? PreviewUrl);
@@ -634,10 +631,15 @@
             bonCommandeList   = await FactureService.GetListNumeroCommande(currentUser.UserName ?? "");
             contratList       = await FactureService.GetListContrat(currentUser.UserName ?? "");
             sansReferenceList = await FactureService.GetListSansReference(currentUser.UserName ?? "");
+            deviseList        = await FactureService.GetListDevise(currentUser.UserName ?? "");
             defaultDevise = await FactureService.GetDefaultDevise(currentUser.UserName ?? "");
             if(string.IsNullOrEmpty(formModel.Devise))
             {
                 formModel.Devise = defaultDevise == "" ? "XPF" : defaultDevise;
+            }
+            if (!string.IsNullOrEmpty(formModel.Devise) && !deviseList.Contains(formModel.Devise))
+            {
+                deviseList.Insert(0, formModel.Devise);
             }
             if (bonCommandeList.Count == 0 && formModel.ReferenceType == "BonCommande")
             {
