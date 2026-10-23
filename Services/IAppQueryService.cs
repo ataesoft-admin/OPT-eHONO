@@ -79,7 +79,7 @@ namespace eHONO.Services
         /// <returns>Liste des rôles de l'utilisateur </returns>
         public Task<List<ApsKeyValue>> GetListNumeroCommandeAsync(string userName);
         public Task<List<ApsKeyValue>> GetListContratAsync(string userName);
-        public Task<bool> SaveDocumentAsync(string userName, List<ApsKeyValue> valeurs, List<ApsFileToField> files);
+        public Task<string> SaveDocumentAsync(string userName, List<ApsKeyValue> valeurs, List<ApsFileToField> files);
         public Task<ApsDoc?> GetDocAsync(string userName, string idDoc, string nameModelDoc);
         public Task<byte[]?> GetFileAsync(string userName, string idObj, string fieldNames);
         public Task<ApsTable?> RunQueryAsync(string userName, string nameQuery, int start, int max, string filter);

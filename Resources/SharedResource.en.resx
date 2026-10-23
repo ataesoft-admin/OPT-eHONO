@@ -903,4 +903,25 @@
   <data name="FirstConnexion" xml:space="preserve">
     <value>First connexion ?</value>
   </data>
+  <data name="SaveErrorServiceUnavailable" xml:space="preserve">
+    <value>Service unavailable.</value>
+  </data>
+  <data name="SaveErrorHttp" xml:space="preserve">
+    <value>Server error ({0} {1}).</value>
+  </data>
+  <data name="SaveErrorEmptyResponse" xml:space="preserve">
+    <value>Empty response from server.</value>
+  </data>
+  <data name="SaveErrorInvalidResponse" xml:space="preserve">
+    <value>Invalid response from server.</value>
+  </data>
+  <data name="SaveErrorFailed" xml:space="preserve">
+    <value>Saving the document failed.</value>
+  </data>
+  <data name="SubmitError" xml:space="preserve">
+    <value>Error while sending: {0}</value>
+  </data>
+  <data name="SaveError" xml:space="preserve">
+    <value>Error while saving: {0}</value>
+  </data>
 </root>

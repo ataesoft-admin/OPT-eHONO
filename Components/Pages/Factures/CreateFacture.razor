@@ -756,7 +756,14 @@
             var currentUser = await UserManager.GetUserAsync(authState.User);
             if (currentUser != null)
             {
-                await FactureService.SaveFacture(currentUser.UserName ?? "", invoiceModel, "Valider", "Création Portail e-Hono");
+                string saveError = await FactureService.SaveFacture(currentUser.UserName ?? "", invoiceModel, "Valider", "Création Portail e-Hono");
+                if (!string.IsNullOrEmpty(saveError))
+                {
+                    validationError = L["SubmitError", saveError];
+                    isSubmitting = false;
+                    StateHasChanged();
+                    return;
+                }
                 submitProgress = 100;
                 StateHasChanged();
                 Navigation.NavigateTo("/");
@@ -765,7 +772,7 @@
         catch (Exception ex)
         {
             Console.WriteLine($"Erreur soumission : {ex.Message}");
-            validationError = $"Erreur lors de l'envoi : {ex.Message}";
+            validationError = L["SubmitError", ex.Message];
             isSubmitting = false;
             StateHasChanged();
         }

@@ -55,7 +55,7 @@ namespace eHONO.Services
 
             return factures;
         }
-        public async Task<bool> SaveFacture(string userName, FactureModel facture, string? wkfAction=null, string? wkfComment=null)
+        public async Task<string> SaveFacture(string userName, FactureModel facture, string? wkfAction=null, string? wkfComment=null)
         {
             List<ApsKeyValue> values = new List<ApsKeyValue>();
             //Header Fields

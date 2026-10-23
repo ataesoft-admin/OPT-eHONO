@@ -1,6 +1,7 @@
 ﻿using ApsExternPortal.ApsWeb;
 using eHONO.Data;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Localization;
 using System.Net.Http.Headers;
 using System.Text.Json;
 
@@ -14,6 +15,7 @@ namespace eHONO.Services
         private readonly IDistributedCache _Cache;
         private readonly IHttpClientFactory _HttpClientFactory;
         private readonly ILogger<AppQueryService> _Logger;
+        private readonly IStringLocalizer<SharedResource> _L;
         private string? _CurrentAppName;
         private string? _CodeFour;
         private bool isInitialized = false;
@@ -41,13 +43,14 @@ namespace eHONO.Services
         #endregion Properties
 
 
-        public AppQueryService(IConfiguration configuration, ISessionIdService SessionIdService, ISessionStorageService SessionStorage, IDistributedCache cache, IHttpClientFactory httpClientFactory, ILogger<AppQueryService> logger)
+        public AppQueryService(IConfiguration configuration, ISessionIdService SessionIdService, ISessionStorageService SessionStorage, IDistributedCache cache, IHttpClientFactory httpClientFactory, ILogger<AppQueryService> logger, IStringLocalizer<SharedResource> localizer)
         {
             _SessionIdService = SessionIdService;
             _SessionStorage = SessionStorage;
             _Cache = cache;
             _HttpClientFactory = httpClientFactory;
             _Logger = logger;
+            _L = localizer;
             InitializeMe();
             AddConnexion(configuration, "OPT");
             AddConnexion(configuration, "FareRata");
@@ -937,13 +940,13 @@ namespace eHONO.Services
         /// <param name="userName"></param>
         /// <param name="valeurs"></param>
         /// <param name="files"></param>
-        /// <returns></returns>
-        public async Task<bool> SaveDocumentAsync(string userName, List<ApsKeyValue> valeurs, List<ApsFileToField> files)
+        /// <returns>Message d'erreur, ou chaîne vide si l'enregistrement a réussi</returns>
+        public async Task<string> SaveDocumentAsync(string userName, List<ApsKeyValue> valeurs, List<ApsFileToField> files)
         {
             try
             {
                 if (QueryClient == null)
-                    return false;
+                    return _L["SaveErrorServiceUnavailable"];
 
                 ApsAction apsAct = new ApsAction
                 {
@@ -976,27 +979,28 @@ namespace eHONO.Services
                 {
                     response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
                 }
-                if (response.IsSuccessStatusCode)
-                {
-                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-                    if (string.IsNullOrEmpty(resultat))
-                        return false;
-                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
-                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
-                    {
-                        bool ok = JsonSerializer.Deserialize<bool>(apsResp.ReturnValue);
-                        if (ok)
-                            await InvalidateFacturesCache(userName).ConfigureAwait(false);
-                        return ok;
-                    }
-                }
+                if (!response.IsSuccessStatusCode)
+                    return _L["SaveErrorHttp", (int)response.StatusCode, response.ReasonPhrase ?? ""];
+
+                string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                if (string.IsNullOrEmpty(resultat))
+                    return _L["SaveErrorEmptyResponse"];
+                ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                if (apsResp == null)
+                    return _L["SaveErrorInvalidResponse"];
+                if (!string.IsNullOrEmpty(apsResp.ErrorCode))
+                    return !string.IsNullOrEmpty(apsResp.ErrorMessage) ? apsResp.ErrorMessage : apsResp.ErrorCode;
+
+                bool ok = JsonSerializer.Deserialize<bool>(apsResp.ReturnValue);
+                if (!ok)
+                    return _L["SaveErrorFailed"];
                 await InvalidateFacturesCache(userName).ConfigureAwait(false);
-                return true;
+                return string.Empty;
             }
             catch (Exception ex)
             {
                 _Logger.LogWarning(ex, "AppQueryService.SaveDocumentAsync a échoué (userName={UserName})", userName);
-                return false;
+                return ex.Message;
             }
         }
         /// <summary>
