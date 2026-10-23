@@ -565,6 +565,37 @@ namespace eHONO.Services
             }
         }
 
+        public async Task<bool> RelancePortailAsync(string userName, string idDoc, string nameModelEmail)
+        {
+            try
+            {
+                if (QueryClient == null)
+                    return false;
+                ApsAction apsAct = new ApsAction { Action = "RelancePortail" };
+                apsAct.KeyValues.Add(new ApsKeyValue { Name = "IdDoc", Value = idDoc });
+                if (string.IsNullOrEmpty(nameModelEmail) == false)
+                    apsAct.KeyValues.Add(new ApsKeyValue { Name = "NameTemplate", Value = nameModelEmail });
+                HttpResponseMessage response = await QueryClient.PostAsJsonAsync("?Run", apsAct).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string resultat = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(resultat))
+                        return false;
+                    ApsResponse? apsResp = JsonSerializer.Deserialize<ApsResponse>(resultat);
+                    if (apsResp != null && string.IsNullOrEmpty(apsResp.ErrorCode))
+                    {
+                        return apsResp.ReturnValue == "Success";
+                    }
+                }
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _Logger.LogWarning(ex, "AppQueryService.RelancePortailAsync a échoué (idDoc={idDoc})", idDoc);
+                return false;
+            }
+        }
+
         #region Cache
         private static readonly string[] _FactureViews = { "FacturesEnCours", "FacturesEnLitige", "Factures", "FacturesTraiteesMoins6", "FacturesTraiteesPlus6" };
 

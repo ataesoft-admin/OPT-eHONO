@@ -106,13 +106,13 @@
 
         <div class="form-group">
             <label for="amountHT">@L["AmountHT"] * :</label>
-            <InputNumber id="amountHT" @bind-Value="formModel.MontantHT" class="form-input" />
+            <InputNumber id="amountHT" @bind-Value="formModel.MontantHT" class="form-input" onfocus="if(this.value=='0'){this.value='';}" />
             <ValidationMessage For="@(() => formModel.MontantHT)" />
         </div>
 
         <div class="form-group">
             <label for="amountTTC">@L["AmountTTC"] * :</label>
-            <InputNumber id="amountTTC" @bind-Value="formModel.MontantTTC" class="form-input" />
+            <InputNumber id="amountTTC" @bind-Value="formModel.MontantTTC" class="form-input" onfocus="if(this.value=='0'){this.value='';}" />
             <ValidationMessage For="@(() => formModel.MontantTTC)" />
         </div>
 

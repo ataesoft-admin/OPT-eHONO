@@ -50,8 +50,12 @@
             <form method="post" action="/Account/Logout" class="d-inline">
                 <AntiforgeryToken />
                 <input type="hidden" name="ReturnUrl" value="/" />
-                <button type="submit" class="btn btn-outline-secondary btn-sm">
-                    @L["Logout"]
+                <button type="submit" class="logout-btn">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
+                        <path d="M6 12.5a.5.5 0 0 0 .5.5h6a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-6a.5.5 0 0 0-.5.5v2a.5.5 0 0 1-1 0v-2A1.5 1.5 0 0 1 6 2h6a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 12.5v-2a.5.5 0 0 1 1 0z" />
+                        <path d="M.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L1.707 7.5H10.5a.5.5 0 0 1 0 1H1.707l2.147 2.146a.5.5 0 0 1-.708.708z" />
+                    </svg>
+                    <span>@L["Logout"]</span>
                 </button>
             </form>
 
@@ -169,6 +173,31 @@
         .user-menu-btn:hover {
             background: var(--clr-primary-hover, #145FA8);
             color: #fff;
+        }
+
+    .logout-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: none;
+        background: #e64848;
+        color: #fff;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,.18);
+        transition: background .15s ease, transform .15s ease;
+    }
+
+        .logout-btn:hover {
+            background: #cc3333;
+            transform: translateY(-1px);
+        }
+
+        .logout-btn:active {
+            transform: translateY(0);
         }
 </style>
 

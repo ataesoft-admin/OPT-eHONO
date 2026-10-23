@@ -62,6 +62,16 @@
         border-color: var(--clr-primary);
         color: var(--clr-primary);
     }
+
+    .grid-action-btn--relance {
+        background: #fff4e5;
+        color: #b25e00;
+        border-color: #f3c584;
+    }
+    .grid-action-btn--relance:hover {
+        background: #b25e00;
+        color: #fff;
+    }
 </style>
 <div class="page-body">
     <div class="page-back-row">
@@ -73,6 +83,11 @@
             <p class="page-subtitle">@string.Format(L["InvoicesFound"], factures.Count)</p>
         </div>
     </div>
+
+    @if (!string.IsNullOrEmpty(relanceMessage))
+    {
+        <div class="alert @(relanceSuccess ? "alert-success" : "alert-danger")">@relanceMessage</div>
+    }
 
     <div class="card grid-card" style="padding: 0; overflow: hidden;">
         <DataGrid TItem="FactureModel"
@@ -87,6 +102,9 @@
     private List<FactureModel> factures = new();
     private List<GridColumn<FactureModel>> columns = new();
     public string? Title { get; set; }
+    private string? relanceMessage;
+    private bool relanceSuccess;
+    private readonly HashSet<string> relanceReussies = new();
     //private bool isLoading = true;
     [Parameter]
     public string? View { get; set; }
@@ -169,7 +187,7 @@
             {
                 PropertyName = "Actions",
                 Header = L["ColActions"],
-                Width = "200px",
+                Width = "280px",
                 IsActionColumn = true,
                 Filterable = false,
                 Sortable = false,
@@ -192,10 +210,24 @@
                             </svg>
                             <span>Voir</span>
                         </button>
+
+                    @if (CanRelancer(item) && !relanceReussies.Contains(item.IdDoc))
+                    {
+                        <button class="grid-action-btn grid-action-btn--relance" title="Relancer la facture" @onclick="() => RelancerFacture(item)">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z" />
+                                <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z" />
+                            </svg>
+                            <span>Relancer</span>
+                        </button>
+                    }
                     </div>
             }
         };
     }
+    private static bool CanRelancer(FactureModel item) =>
+        item.DateReception.HasValue && item.DateReception.Value.AddDays(30) < DateTime.Today && item.PortailExt_DateRelance != null && item.PortailExt_DateRelance.Value.AddDays(7) < DateTime.Today;
+
     private static string GetStatusVariant(string? status) => status switch
     {
         "En traitement" => "primary",
@@ -211,5 +243,18 @@
     private void EditFacture(FactureModel item)
     {
         Navigation.NavigateTo($"/Factures/EditFacture/{item.IdDoc}?returnUrl={Uri.EscapeDataString($"/Factures/GridFactures/{View}")}");
+    }
+    private async Task RelancerFacture(FactureModel item)
+    {
+        relanceMessage = null;
+        AuthenticationState? authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        ApplicationUser? currentUser = await UserManager.GetUserAsync(authState.User);
+        bool ok = await FactureService.RelancerFacture(currentUser?.UserName ?? "", item.IdDoc);
+        relanceSuccess = ok;
+        if (ok)
+            relanceReussies.Add(item.IdDoc);
+        relanceMessage = ok
+            ? $"Relance envoyée pour la facture {item.NumeroFacture}."
+            : $"Échec de la relance pour la facture {item.NumeroFacture}.";
     }
 }

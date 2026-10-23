@@ -24,6 +24,8 @@ namespace eHONO.Models
         [DefaultValue("")]
         public string StatutExterne { get; set; } = string.Empty;
 
+        public DateTime? PortailExt_DateRelance { get; set; }
+
         [Display(Name = "N° de commande (CACxxxxOTITxxxxxx)")]
         [Required]
         public string NumeroCommande { get; set; } = string.Empty;

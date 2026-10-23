@@ -12,6 +12,13 @@ RUN dotnet publish -c Release -o out
 
 # Utilise l'image runtime ASP.NET Core 10 pour l'exécution
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
+
+# Installation du CA personnalisé dans le runtime
+COPY ca_opt.crt /usr/local/share/ca-certificates/ca_opt.crt
+RUN apt-get update \
+ && apt-get install -y ca-certificates \
+ && update-ca-certificates
+
 WORKDIR /app
 COPY --from=build-env /app/out .
 

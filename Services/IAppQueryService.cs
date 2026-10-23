@@ -83,6 +83,7 @@ namespace eHONO.Services
         public Task<ApsDoc?> GetDocAsync(string userName, string idDoc, string nameModelDoc);
         public Task<byte[]?> GetFileAsync(string userName, string idObj, string fieldNames);
         public Task<ApsTable?> RunQueryAsync(string userName, string nameQuery, int start, int max, string filter);
+        public Task<bool> RelancePortailAsync(string userName, string idDoc, string nameModelEmail);
         #endregion //Facture
 
     }

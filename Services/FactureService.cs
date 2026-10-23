@@ -49,6 +49,7 @@ namespace eHONO.Services
                     facture.MontantHT = doc.GetDoubleValue("MontantHTDevise") ?? 0;
                     facture.MontantTTC = doc.GetDoubleValue("MontantTTCDevise") ?? 0;
                     facture.StatutExterne = doc.GetStringValue("StatutExterne");
+                    facture.PortailExt_DateRelance = doc.GetDateValue("PortailExt_DateRelance");
                     factures.Add(facture);
                 }
             }
@@ -121,6 +122,10 @@ namespace eHONO.Services
                 return facture;
             }
             return null;
+        }
+        public async Task<bool> RelancerFacture(string userName, string idDoc)
+        {
+            return await _AppQueryService.RelancePortailAsync(userName, idDoc,"");
         }
         public async Task<byte[]?> GetFile(string userName, string idFile)
         {

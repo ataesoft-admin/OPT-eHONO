@@ -382,7 +382,7 @@
     <value>1. Standard login</value>
   </data>
   <data name="StandardLoginDesc" xml:space="preserve">
-    <value>Enter the email address associated with your supplier account. The initial password was sent to you by email.</value>
+    <value>Enter the email address associated with your supplier account. The password reset link will be sent to you by email.</value>
   </data>
   <data name="NoEmail" xml:space="preserve">
     <value>2. No associated email address?</value>
